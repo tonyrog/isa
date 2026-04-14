@@ -1,0 +1,29 @@
+#
+# test of various forms
+#
+endian little
+
+table op4
+  0b00 sty
+  0b01 ldy
+
+table op5
+  0b10 cpy
+  0b11 cpx
+
+table mode1 d
+  0b001 $d   d:8
+  0b111 $d+x d:16
+
+table mode2 d
+  0b001 $d   d:16
+  0b111 $d+x d:8
+
+opcode 1:1,@op4:2,$m:3,0b00:2,@mode1[v,m]
+   $op4
+   $mode1 $v
+
+opcode 0:1,@op4:2,$m:3,$n:3,0b00:2,@mode1[v,m],@mode2[w,n]
+   $op4
+   $mode1 $v
+   $mode2 $w

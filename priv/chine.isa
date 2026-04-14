@@ -1,0 +1,110 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+
+machine = chine;
+wordsize = 8;
+endian = little;
+endian = big;
+
+table op03 {
+    0  dup,        // dup: ( a -- a a )
+    1  rot,        // rot: ( a b c  -- b c a )  ( down )
+    2  over,       // over: ( a b -- b a )
+    3  drop,       // drop: ( a -- )
+    4  swap,       // swap: ( a b -- b a )
+    5  sub,        // -: ( a b -- [ a-b ] )
+    6  add,        // +:  ( x1 x2 -- (x1+x2) )
+    7  mul,        // *: ( x1 x2 -- (x1*x2) )
+    // opcode0
+    8  nop,        // nop: ( -- )
+    9  and,        // and: ( a b -- (a&b) )
+    10  or,       // or: ( a b -- (a|b) )
+    11  xor,       // ^: ( a b -- (a^b) )
+    12  zeq,       // 0=:  ( a -- (a==0) )
+    13  zlt,       // 0<:  ( a -- (a<0) )
+    14  not,       // not: ( a -- (~a) )
+    // 15 unassigned
+    16  negate,    // negate: ( a -- (-a) )
+    17  div,       // / ( a b -- (a/b) )
+    18  shft,      // shift ( a n -- ( a << n, n>=0 ) | ( a >> -n, n<0) )
+    19  '!',         // ! ( a i -- )
+    20  '@',         // @ ( i -- a )
+    21  '>r',        // >r ( n -- ) R: ( -- n )
+    22  'r>',       // r> R: ( n -- ) ( -- n )
+    23  'r@',      // r@: R: ( n -- n ) ( -- n )
+    24  exit,      // exit/; ( -- ) R: ( addr -- )
+    25  sys,       // sys ( x1 .. xn -- y1 )
+    26  yield,     // ( -- )
+    27  '[]',      // [] ( a* i -- n )
+    28  execute,   // execute ( a* i -- )
+    29  'fp@',     // fp@ ( -- fp )
+    30  'fp!',     // fp! ( fp -- )
+    31  'sp@',     // sp@ ( -- sp )
+    32  'sp!',      // sp! ( sp -- )
+    // 33..63 unassigned
+}
+
+table op3a {
+    0  dup,        // dup: ( a -- a a )
+    1  rot,        // rot: ( a b c  -- b c a )  ( down )
+    2  over,       // over: ( a b -- b a )
+    3  drop,       // drop: ( a -- )
+    4  swap,       // swap: ( a b -- b a )
+    5  sub,        // -: ( a b -- [ a-b ] )
+    6  add,        // +:  ( x1 x2 -- (x1+x2) )
+    7  mul,        // *: ( x1 x2 -- (x1*x2) )
+}
+
+table op3b {
+    0  dup,        // dup: ( a -- a a )
+    1  rot,        // rot: ( a b c  -- b c a )  ( down )
+    2  over,       // over: ( a b -- b a )
+    3  drop,       // drop: ( a -- )
+    4  swap,       // swap: ( a b -- b a )
+    5  sub,        // -: ( a b -- [ a-b ] )
+    6  add,        // +:  ( x1 x2 -- (x1+x2) )
+    7  mul,        // *: ( x1 x2 -- (x1*x2) )
+}
+
+table op12 {
+    0  jmpz,
+    1  jmpnz,
+    2  jnext,
+    3  jlz,
+    4  jmp,
+    5  call,
+    6  literal,
+    7  array,
+}
+
+opcode <<0b00:2,op:6>>> {
+    name op03[op];
+}
+
+opcode <<0b0100:4,op:4,a:8/signed>> {
+    name op12[op];
+    imm8 a;
+}      
+
+opcode <<0b0101:4,op:4,a:16/signed>> {
+    name op12[op];
+    imm16 a;
+}      
+
+opcode <<0b0110:4,op:4,a:32/signed>> {
+    name op12[op];
+    imm32 a;
+}
+
+opcode <<0b10:2,op:3,a:3/signed>> {
+    name op12[op];
+    imm8 a;
+}
+
+// note! compressed double op
+opcode <<0b11:2,@op1:3,@op2:3>> {
+    // op1
+    name op3a[op1];
+    // op2
+    name op3b[op2];
+}
