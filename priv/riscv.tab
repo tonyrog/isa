@@ -23,7 +23,7 @@
 // - Relaxed memory model (needs fences)
 //
 // ============================================================================
-
+version = 0;
 machine = riscv32;
 endian = little;
 wordsize = 32;
@@ -886,7 +886,7 @@ opcode 0b0000:4,pred:4,succ:4,0b00000:5,0b000:3,0b00000:5,0b0001111:7 {
 
 // FENCE.I - Instruction Fence
 opcode 0b000000000000:12,0b00000:5,0b001:3,0b00000:5,0b0001111:7 {
-  name fence.i;
+  name 'fence.i';
   sem {
     instruction_fence();
   }
@@ -1176,7 +1176,7 @@ opcode 0b0000001:7,rs2:5,rs1:5,0b111:3,rd:5,0b0110011:7 {
 
 // LR.W rd, (rs1) - Load Reserved Word
 opcode 0b00010:5,aq:1,rl:1,0b00000:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name lr.w;
+  name 'lr.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1190,7 +1190,7 @@ opcode 0b00010:5,aq:1,rl:1,0b00000:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // SC.W rd, rs2, (rs1) - Store Conditional Word
 opcode 0b00011:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name sc.w;
+  name 'sc.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1209,7 +1209,7 @@ opcode 0b00011:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 }
 // AMOSWAP.W rd, rs2, (rs1) - Atomic Swap
 opcode 0b00001:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amoswap.w;
+  name 'amoswap.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1224,7 +1224,7 @@ opcode 0b00001:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 }
 // AMOADD.W rd, rs2, (rs1) - Atomic Add
 opcode 0b00000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amoadd.w;
+  name 'amoadd.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1239,7 +1239,7 @@ opcode 0b00000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 }
 // AMOXOR.W rd, rs2, (rs1) - Atomic XOR
 opcode 0b00100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amoxor.w;
+  name 'amoxor.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1255,7 +1255,7 @@ opcode 0b00100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // AMOAND.W rd, rs2, (rs1) - Atomic AND
 opcode 0b01100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amoand.w;
+  name 'amoand.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1271,7 +1271,7 @@ opcode 0b01100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // AMOOR.W rd, rs2, (rs1) - Atomic OR
 opcode 0b01000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amoor.w;
+  name 'amoor.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1287,7 +1287,7 @@ opcode 0b01000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // AMOMIN.W rd, rs2, (rs1) - Atomic Min (signed)
 opcode 0b10000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amomin.w;
+  name 'amomin.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1304,7 +1304,7 @@ opcode 0b10000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // AMOMAX.W rd, rs2, (rs1) - Atomic Max (signed)
 opcode 0b10100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amomax.w;
+  name 'amomax.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1321,7 +1321,7 @@ opcode 0b10100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // AMOMINU.W rd, rs2, (rs1) - Atomic Min Unsigned
 opcode 0b11000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amominu.w;
+  name 'amominu.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1338,7 +1338,7 @@ opcode 0b11000:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
 
 // AMOMAXU.W rd, rs2, (rs1) - Atomic Max Unsigned
 opcode 0b11100:5,aq:1,rl:1,rs2:5,rs1:5,0b010:3,rd:5,0b0101111:7 {
-  name amomaxu.w;
+  name 'amomaxu.w';
   suffix.aq $aq;
   suffix.rl $rl;
   reg $gpr[$rd];
@@ -1363,9 +1363,9 @@ opcode 0b0011000:7,0b00010:5,0b00000:5,0b000:3,0b00000:5,0b1110011:7 {
     // Return from machine trap handler
     pc = mepc;
     // Restore privilege mode from mstatus.MPP
-    privilege = mstatus.MPP;
-    mstatus.MIE = mstatus.MPIE;
-    mstatus.MPIE = 1;
+    privilege = 'mstatus.MPP';
+    'mstatus.MIE' = 'mstatus.MPIE';
+    'mstatus.MPIE' = 1;
   }
 }
 // SRET - Supervisor Return
@@ -1374,9 +1374,9 @@ opcode 0b0001000:7,0b00010:5,0b00000:5,0b000:3,0b00000:5,0b1110011:7 {
   sem {
     // Return from supervisor trap handler
     pc = sepc;
-    privilege = mstatus.SPP;
-    mstatus.SIE = mstatus.SPIE;
-    mstatus.SPIE = 1;
+    privilege = 'mstatus.SPP';
+    'mstatus.SIE' = 'mstatus.SPIE';
+    'mstatus.SPIE' = 1;
   }
 }
 // WFI - Wait For Interrupt
@@ -1389,7 +1389,7 @@ opcode 0b0001000:7,0b00101:5,0b00000:5,0b000:3,0b00000:5,0b1110011:7 {
 }
 // SFENCE.VMA - Supervisor Fence Virtual Memory
 opcode 0b0001001:7,rs2:5,rs1:5,0b000:3,0b00000:5,0b1110011:7 {
-  name sfence.vma;
+  name 'sfence.vma';
   reg $gpr[$rs1];
   reg $gpr[$rs2];
   sem {

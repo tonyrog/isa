@@ -16,9 +16,10 @@
 include "x86_16.tab"
 
 // Override machine properties
-set machine = x86_32;
-set wordsize = 32;
-set addrsize = 32;
+version = 0;
+machine = x86_32;
+wordsize = 32;
+addrsize = 32;
 
 // ============================================================================
 // 32-BIT REGISTERS
@@ -138,11 +139,11 @@ mode modrm32 (reg_field, rm_operand) {
     reg_field = reg;
     if (rm == 0b100) {
       // SIB byte follows
-      enc_extra = "sib_scale:2, sib_index:3, sib_base:3";
+      enc_extra = sib_scale:2, sib_index:3, sib_base:3;
       rm_operand = sib_address(0b00, sib_scale, sib_index, sib_base, 0);
     } else if (rm == 0b101) {
       // Direct address [disp32]
-      enc_extra = "disp:32";
+      enc_extra = disp:32;
       rm_operand = [disp32];
     } else {
       rm_operand = [$reg32[rm]];
@@ -155,10 +156,10 @@ mode modrm32 (reg_field, rm_operand) {
     reg_field = reg;
     if (rm == 0b100) {
       // SIB + disp8
-      enc_extra = "sib_scale:2, sib_index:3, sib_base:3, disp:8/signed";
+      enc_extra = sib_scale:2, sib_index:3, sib_base:3, disp:8/signed;
       rm_operand = sib_address(0b01, sib_scale, sib_index, sib_base, disp);
     } else {
-      enc_extra = "disp:8/signed";
+      enc_extra = disp:8/signed;
       rm_operand = [$reg32[rm] + disp8];
     }
     rm_is_reg = false;
@@ -169,10 +170,10 @@ mode modrm32 (reg_field, rm_operand) {
     reg_field = reg;
     if (rm == 0b100) {
       // SIB + disp32
-      enc_extra = "sib_scale:2, sib_index:3, sib_base:3, disp:32";
+      enc_extra = sib_scale:2, sib_index:3, sib_base:3, disp:32;
       rm_operand = sib_address(0b10, sib_scale, sib_index, sib_base, disp);
     } else {
-      enc_extra = "disp:32";
+      enc_extra = disp:32;
       rm_operand = [$reg32[rm] + disp32];
     }
     rm_is_reg = false;
@@ -1385,8 +1386,8 @@ opcode 0x0F:8,0x01:8,mod:2,0b010:3,rm:3 {
   mem @modrm32[$mod,$rm];
   sem {
     addr = effective_address32(mod, rm, disp);
-    gdtr.limit = mem16[addr];
-    gdtr.base = mem32[addr + 2];
+    'gdtr.limit' = mem16[addr];
+    'gdtr.base' = mem32[addr + 2];
   }
 
 }
@@ -1397,8 +1398,8 @@ opcode 0x0F:8,0x01:8,mod:2,0b000:3,rm:3 {
   mem @modrm32[$mod,$rm];
   sem {
     addr = effective_address32(mod, rm, disp);
-    mem16[addr] = gdtr.limit;
-    mem32[addr + 2] = gdtr.base;
+    mem16[addr] = 'gdtr.limit';
+    mem32[addr + 2] = 'gdtr.base';
   }
 
 }
@@ -1409,8 +1410,8 @@ opcode 0x0F:8,0x01:8,mod:2,0b011:3,rm:3 {
   mem @modrm32[$mod,$rm];
   sem {
     addr = effective_address32(mod, rm, disp);
-    idtr.limit = mem16[addr];
-    idtr.base = mem32[addr + 2];
+    'idtr.limit' = mem16[addr];
+    'idtr.base' = mem32[addr + 2];
   }
 
 }
@@ -1421,8 +1422,8 @@ opcode 0x0F:8,0x01:8,mod:2,0b001:3,rm:3 {
   mem @modrm32[$mod,$rm];
   sem {
     addr = effective_address32(mod, rm, disp);
-    mem16[addr] = idtr.limit;
-    mem32[addr + 2] = idtr.base;
+    mem16[addr] = 'idtr.limit';
+    mem32[addr + 2] = 'idtr.base';
   }
 
 }
@@ -1583,7 +1584,7 @@ opcode 0x0F:8,0x33:8 {
 }
 // UD2 - Undefined Instruction (generates #UD exception)
 opcode 0x0F:8,0x0B:8 {
-  ud2;
+  name ud2;
   sem { raise_exception(INVALID_OPCODE); }
 
 }

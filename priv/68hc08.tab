@@ -1,19 +1,19 @@
 // -*- mode: c++ -*-
 // -*- tab-width: 2; -*-
 // 68HC08
-
+version = 0;
 machine =  m68hc08;
 wordsize = 8;
 
 opcode 0x00:8,arg1:8,arg2:8 {
-  name brset.0;
+  name 'brset.0';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x10:8,arg1:8 {
-  name bset.0;
+  name 'bset.0';
   abs8 $arg1;
   cycles = 4;
 }
@@ -118,14 +118,14 @@ opcode 0xF0:8 {
 }
 
 opcode 0x01:8,arg1:8,arg2:8 {
-  name brclr.0;
+  name 'brclr.0';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x11:8,arg1:8 {
-  name bclr.0;
+  name 'bclr.0';
   abs8 $arg1;
   cycles = 4;
 }
@@ -238,14 +238,14 @@ opcode 0xF1:8 {
 }
 
 opcode 0x02:8,arg1:8,arg2:8 {
-  name brset.1;
+  name 'brset.1';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x12:8,arg1:8 {
-  name bset.1;
+  name 'bset.1';
   abs8 $arg1;
   cycles = 4;
 }
@@ -346,14 +346,14 @@ opcode 0xF2:8 {
 }
 
 opcode 0x03:8,arg1:8,arg2:8 {
-  name brclr.1;
+  name 'brclr.1';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x13:8,arg1:8 {
-  name bclr.1;
+  name 'bclr.1';
   abs8 $arg1;
   cycles = 4;
 }
@@ -458,14 +458,14 @@ opcode 0xF3:8 {
 }
 
 opcode 0x04:8,arg1:8,arg2:8 {
-  name brset.2;
+  name 'brset.2';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x14:8,arg1:8 {
-  name bset.2;
+  name 'bset.2';
   abs8 $arg1;
   cycles = 4;
 }
@@ -569,14 +569,14 @@ opcode 0xF4:8 {
 }
 
 opcode 0x05:8,arg1:8,arg2:8 {
-  name brclr.2;
+  name 'brclr.2';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x15:8,arg1:8 {
-  name bclr.2;
+  name 'bclr.2';
   abs8 $arg1;
   cycles = 4;
 }
@@ -681,14 +681,14 @@ opcode 0xF5:8 {
 }
 
 opcode 0x06:8,arg1:8,arg2:8 {
-  name brset.3;
+  name 'brset.3';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x16:8,arg1:8 {
-  name bset.3;
+  name 'bset.3';
   abs8 $arg1;
   cycles = 4;
 }
@@ -792,14 +792,14 @@ opcode 0xF6:8 {
 }
 
 opcode 0x07:8,arg1:8,arg2:8 {
-  name brclr.3;
+  name 'brclr.3';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x17:8,arg1:8 {
-  name bclr.3;
+  name 'bclr.3';
   abs8 $arg1;
   cycles = 4;
 }
@@ -903,14 +903,14 @@ opcode 0xF7:8 {
 }
 
 opcode 0x08:8,arg1:8,arg2:8 {
-  name brset.4;
+  name 'brset.4';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x18:8,arg1:8 {
-  name bset.4;
+  name 'bset.4';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1014,14 +1014,14 @@ opcode 0xF8:8 {
 }
 
 opcode 0x09:8,arg1:8,arg2:8 {
-  name brclr.4;
+  name 'brclr.4';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x19:8,arg1:8 {
-  name bclr.4;
+  name 'bclr.4';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1125,14 +1125,14 @@ opcode 0xF9:8 {
 }
 
 opcode 0x0A:8,arg1:8,arg2:8 {
-  name brset.5;
+  name 'brset.5';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x1A:8,arg1:8 {
-  name bset.5;
+  name 'bset.5';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1236,14 +1236,14 @@ opcode 0xFA:8 {
 }
 
 opcode 0x0B:8,arg1:8,arg2:8 {
-  name brclr.5;
+  name 'brclr.5';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x1B:8,arg1:8 {
-  name bclr.5;
+  name 'bclr.5';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1353,14 +1353,14 @@ opcode 0xFB:8 {
 }
 
 opcode 0x0C:8,arg1:8,arg2:8 {
-  name brset.6;
+  name 'brset.6';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x1C:8,arg1:8 {
-  name bset.6;
+  name 'bset.6';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1461,14 +1461,14 @@ opcode 0xFC:8 {
 }
 
 opcode 0x0D:8,arg1:8,arg2:8 {
-  name brclr.6;
+  name 'brclr.6';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x1D:8,arg1:8 {
-  name bclr.6;
+  name 'bclr.6';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1570,14 +1570,14 @@ opcode 0xFD:8 {
 }
 
 opcode 0x0E:8,arg1:8,arg2:8 {
-  name brset.7;
+  name 'brset.7';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x1E:8,arg1:8 {
-  name bset.7;
+  name 'bset.7';
   abs8 $arg1;
   cycles = 4;
 }
@@ -1687,14 +1687,14 @@ opcode 0xFE:8 {
 }
 
 opcode 0x0F:8,arg1:8,arg2:8 {
-  name brclr.7;
+  name 'brclr.7';
   abs8 $arg1;
   disp8 $arg2;
   cycles = 5;
 }
 
 opcode 0x1F:8,arg1:8 {
-  name bclr.7;
+  name 'bclr.7';
   abs8 $arg1;
   cycles = 4;
 }

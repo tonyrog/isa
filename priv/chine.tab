@@ -1,6 +1,6 @@
 // -*- mode: c++ -*-
 // -*- tab-width: 2; -*-
-
+version = 0;
 machine = chine;
 wordsize = 8;
 endian = little;

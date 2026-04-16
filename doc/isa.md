@@ -36,8 +36,8 @@ opcode <<pattern>> { ... }
 
 | Type | Description |
 |------|-------------|
-| `s8`, `s16`, `s32`, `s64` | Signed integer |
-| `u8`, `u16`, `u32`, `u64` | Unsigned integer |
+| `s8`, `s16`, `s32`, `s64` | signed int |
+| `u8`, `u16`, `u32`, `u64` | unsigned int |
 
 ### Semantic Types
 
@@ -117,9 +117,10 @@ Bit patterns use Erlang-inspired binary syntax:
 
 Elements:
 - `0x01:8` - Literal value, 8 bits
-- `0b11:2` - Binary literal, 2 bits  
+- `0b11:2` - Binary literal, 2 bits
+- `123:16` - decimal literal, 16 bits
 - `reg:3` - Variable `reg`, 3 bits
-- `_:5` - Don't care, 5 bits (disassembly only)
+- `_:5` - Don't care, 5 bits (zero in sassembly)
 - `imm:8/signed` - Signed value
 - `imm:8/unsigned` - Unsigned value (default)
 - `disp:32/little` - Explicit little-endian

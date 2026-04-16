@@ -17,7 +17,7 @@
 //   [prefix] opcode [ModR/M] [displacement] [immediate]
 //
 // ============================================================================
-
+version = 0;
 machine = x86_16;
 endian = little;
 wordsize = 16;
@@ -269,7 +269,7 @@ mode modrm16 ( reg_field, rm_operand ) {
      	if (rm == 0b110) {
      	    // Special case: direct address
      	    rm_operand = disp16;
-     	    enc_extra = "disp:16";  // fixme bit encode expression!
+     	    enc_extra = disp:16;  // fixme bit encode expression!
      	}
      	else {
      	    rm_operand = @modrm_mem[rm];
@@ -281,7 +281,7 @@ mode modrm16 ( reg_field, rm_operand ) {
     if (mod == 0b01) {
 	reg_field = reg;
 	rm_operand = @modrm_mem[rm] + disp8;
-	enc_extra = "disp:8/signed";
+	enc_extra = disp:8/signed;
 	rm_is_reg = false;
     }
 
@@ -289,7 +289,7 @@ mode modrm16 ( reg_field, rm_operand ) {
     if (mod == 0b10) {
 	reg_field = reg;
 	rm_operand = @modrm_mem[rm] + disp16;
-	enc_extra = "disp:16";
+	enc_extra = disp:16;
 	rm_is_reg = false;
     }
 }

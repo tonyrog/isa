@@ -16,6 +16,7 @@ NL   = [\n\r]
 Rules.
 
 %% Keywords
+version      : {token, {version, TokenLine}}.
 machine      : {token, {machine, TokenLine}}.
 endian       : {token, {endian, TokenLine}}.
 wordsize     : {token, {wordsize, TokenLine}}.
@@ -31,7 +32,6 @@ pseudo       : {token, {pseudo, TokenLine}}.
 alias        : {token, {alias, TokenLine}}.
 const        : {token, {const, TokenLine}}.
 include      : {token, {include, TokenLine}}.
-set          : {token, {set, TokenLine}}.
 extend       : {token, {extend, TokenLine}}.
 override     : {token, {override, TokenLine}}.
 sem          : {token, {sem, TokenLine}}.
@@ -51,6 +51,7 @@ signed       : {token, {signed, TokenLine}}.
 unsigned     : {token, {unsigned, TokenLine}}.
 expand       : {token, {expand, TokenLine}}.
 enc          : {token, {enc, TokenLine}}.
+enc_extra    : {token, {enc_extra, TokenLine}}.
 fmt          : {token, {fmt, TokenLine}}.
 ea           : {token, {ea, TokenLine}}.
 cycles       : {token, {cycles, TokenLine}}.
@@ -94,7 +95,7 @@ name         : {token, {name, TokenLine}}.
     Name = lists:sublist(TokenChars, 2, TokenLen - 1),
     {token, {table_ref, TokenLine, Name}}.
 
-{L}({L}|{D}|\.|\!)* :
+{L}({L}|{D})* :
     %% Regular identifier (allowing dots for things like "fence.i")
     {token, {id, TokenLine, TokenChars}}.
 
@@ -147,8 +148,10 @@ name         : {token, {name, TokenLine}}.
 \?       : {token, {'?', TokenLine}}.
 #        : {token, {'#', TokenLine}}.
 
-%% Comments (// to end of line) - skip
-//[^\n\r]*         : skip_token.
+%% Comments (// to end of line) 
+//[^\n\r]*         :
+  S = lists:sublist(TokenChars, 3, TokenLen - 2),
+  {token, {comment, TokenLine, S}}.
 
 %% Whitespace
 {WS}+              : skip_token.

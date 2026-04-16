@@ -14,7 +14,7 @@
 // - Block transfer instructions (LDM/STM)
 //
 // ============================================================================
-
+version = 0;
 machine = arm32;
 endian = big;                    // ARM can be either, but big is traditional
 wordsize = 32;
@@ -907,7 +907,7 @@ table stm_mode {
 opcode cond:4,0b100:3,p:1,u:1,0:1,w:1,1:1,rn:4,reglist:16 {
   name ldm;
   suffix $cond[$cond];
-  suffix-mode $ldm_mode[(p << 1) | u];
+  suffix.mode $ldm_mode[(p << 1) | u];
   reg $gpr[$rn];
   writeback $w;
   reglist $reglist;
@@ -946,7 +946,7 @@ opcode cond:4,0b100:3,p:1,u:1,0:1,w:1,1:1,rn:4,reglist:16 {
 opcode cond:4,0b100:3,p:1,u:1,0:1,w:1,0:1,rn:4,reglist:16 {
   name stm;
   suffix $cond[$cond];
-  suffix-mode $stm_mode[(p << 1) | u];
+  suffix.mode $stm_mode[(p << 1) | u];
   reg $gpr[$rn];
   writeback $w;
   reglist $reglist;
@@ -981,12 +981,12 @@ opcode cond:4,0b100:3,p:1,u:1,0:1,w:1,0:1,rn:4,reglist:16 {
 
 // PUSH {register_list} - alias for STMDB SP!, {regs}
 pseudo push $reglist {
-  expand stmdb sp!, $reglist
+  expand stmdb 'sp!', $reglist
 }  
 
 // POP {register_list} - alias for LDMIA SP!, {regs}
 pseudo pop $reglist {
-  expand ldmia sp!, $reglist
+  expand ldmia 'sp!', $reglist
 }
 
 // ============================================================================

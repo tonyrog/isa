@@ -3,7 +3,7 @@
 // ============================================================================
 // Zilog Z80 Instruction Table
 // ============================================================================
-
+version = 0;
 machine = z80;
 endian = little;
 wordsize = 8;
@@ -418,12 +418,12 @@ macro check_cc(cc) {
 
 // LD r, r'
 opcode 0b01:2,dst:3,src:3 {
-  where dst != 6 && src != 6
-  name ld;
-  reg $reg8[$dst];
-  reg $reg8[$src];
-  cycles = 4;
-  sem { $reg8[$dst] = $reg8[$src]; };
+    where dst != 6 && src != 6
+    name ld;
+    reg $reg8[$dst];
+    reg $reg8[$src];
+    cycles = 4;
+    sem { $reg8[$dst] = $reg8[$src]; };
 }
 
 // LD r, n
