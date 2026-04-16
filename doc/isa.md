@@ -14,6 +14,15 @@ A declarative language for describing CPU instruction sets, enabling automatic g
 ## File Structure
 
 ```
+// isa file format declaration
+
+version = <number>
+
+This is the version format of the current file. 0 was the TAB format and
+later versions should have parse/scanner/formatter that can read and format
+next version. The isa and tab files are stored under v0/*.tab, v1/*.isa, v2/*.isa ...
+so do not expect formatting to remain exactly between versions.
+
 // Machine declaration
 machine = <name>;
 wordsize = <bits>;
@@ -78,6 +87,7 @@ get_memory_access(Instr) -> maps:get(ea, Instr).
 ### Machine Declaration
 
 ```
+version = 1;
 machine = x86_32;
 wordsize = 32;
 addrsize = 32;
@@ -300,7 +310,8 @@ const LOCK_PREFIX = 0xF0;
 ## Complete Example: Subset of 6502
 
 ```
-machine = mos6502;
+version = 1;
+machine = m6502;
 wordsize = 8;
 addrsize = 16;
 endian = little;
