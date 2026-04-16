@@ -123,6 +123,15 @@
 	 body   :: [prefix_stmt()]
 	}).
 
+-record(pseudo,
+	{
+	 line :: integer(),
+	 name   :: string(),
+	 params = [] :: [{var,string()}],
+	 constraint = [] :: [term()],
+	 body = [] :: term()  %% single or multi
+	}).
+
 %% semantics defintion
 -record(sem,
 	{

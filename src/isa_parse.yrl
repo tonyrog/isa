@@ -18,7 +18,7 @@ Nonterminals
     prefix_def
         prefix_body prefix_stmt
     pseudo_def
-        pseudo_body pseudo_args pseudo_list
+        pseudo_body pseudo_params pseudo_list
     alias_def
     const_def
     include_def
@@ -41,7 +41,7 @@ Terminals
     version machine endian wordsize addrsize little big
     table mode macro opcode prefix pseudo alias const
     include extend override
-    sem where expand enc enc_extra fmt ea cycles bytes flags
+    sem where expand enc enc_extra fmt ea
     reg mem imm lit suffix name
     signed unsigned
     'if' 'else' switch 'case' default for while do return
@@ -221,11 +221,12 @@ opcode_stmt -> id_or_keyword '=' expr  ';' :
 opcode_stmt -> suffix var_ref  ';' :
     {suffix, line('$1'), {var, name('$2')}}.
 opcode_stmt -> suffix var_ref '[' var_ref ']'  ';' :
-    {suffix, line('$1'), {lookup, name('$2'), {var, name('$4')}}}.
+    {suffix, line('$1'), {lookup, {var,name('$2')}, {var, name('$4')}}}.
 opcode_stmt -> suffix '.' id_or_keyword var_ref  ';' :
     {suffix, line('$1'), name('$3'), {var, name('$4')}}.
 opcode_stmt -> suffix '.' id_or_keyword var_ref '[' expr ']'  ';' :
-    {suffix, line('$1'), name('$3'), {var, name('$4'), '$6'}}.
+    {suffix, line('$1'), name('$3'), {lookup, {var, name('$4')}, {expr,'$6'}}}.
+
 
 opcode_stmt -> sem '{' stmt_list '}' opt_comment :
     #sem{line=line('$1'), body='$3', comment='$5'}.
@@ -253,7 +254,7 @@ operand_def -> reg var_ref '[' var_ref ']' :
 operand_def -> table_ref '[' var_ref ',' id ']' :
     {operand_mode, name('$1'), {var, name('$3')}, name('$5')}.
 operand_def -> table_ref '[' var_ref ',' var_ref ']' :
-    {operand_mode, name('$1'), {var, name('$3')}, name('$5')}.
+    {operand_mode, name('$1'), {var, name('$3')}, {var,name('$5')}}.
 
 %% Named operand with mode call: rm8 @modrm16[$mod,$rm]
 operand_def -> id table_ref '[' var_ref ',' var_ref ']' :
@@ -306,23 +307,25 @@ prefix_stmt ->  comment : '$1'.
 %% ============================================================================
 
 pseudo_def -> pseudo id '{' pseudo_body '}' :
-    {pseudo, line('$1'), name('$2'), [], [], '$4'}.
-pseudo_def -> pseudo id pseudo_args '{' pseudo_body  '}' :
-    {pseudo, line('$1'), name('$2'), '$3', [], '$5'}.
-pseudo_def -> pseudo id pseudo_args '{' constraint pseudo_body '}' :
-    {pseudo, line('$1'), name('$2'), '$3', '$5', '$6'}.
+    #pseudo{line=line('$1'), name=name('$2'), body='$4'}.
+pseudo_def -> pseudo id pseudo_params '{' pseudo_body  '}' :
+    #pseudo{line=line('$1'), name=name('$2'), params='$3', body='$5'}.
+pseudo_def -> pseudo id pseudo_params '{' constraint pseudo_body '}' :
+    #pseudo{ line=line('$1'), name=name('$2'), params='$3', 
+	     constraint='$5', body='$6'}.
 
-pseudo_args -> var_ref : ['$1'].
-pseudo_args -> pseudo_args ',' var_ref : '$1' ++ ['$3'].
+pseudo_params -> var_ref : [{var,name('$1')}].
+pseudo_params -> pseudo_params ',' var_ref : '$1' ++ [{var,name('$3')}].
 
 pseudo_body -> expand id expr_list :
-    {expand_single, name('$2'), '$3'}.
+   {expand_single, name('$2'), '$3'}.
 pseudo_body -> expand '{' pseudo_list '}' :
     {expand_multi, '$3'}.
 
-pseudo_list -> id expr_list ';' : ['$1'].
-pseudo_list -> pseudo_list id expr_list ';' : '$1' ++ ['$2'].
-
+pseudo_list -> id expr_list ';' : 
+		   [{name('$1'),'$2'}].
+pseudo_list -> pseudo_list id expr_list ';' :
+		   '$1' ++ [{name('$2'),'$3'}].
 
 %% ============================================================================
 %% Alias definitions
@@ -402,7 +405,7 @@ stmt -> 'return' expr ';' :
     {'return', line('$1'), '$2'}.
 stmt -> 'return' ';' :
     {'return', line('$1'), undefined}.
-%% fixme: maybe comment comment comment stmt?
+%% fixme: handle comment comment comment stmt as stmt!
 stmt -> comment : '$1'.
      
 %% ============================================================================
@@ -531,9 +534,6 @@ primary_expr -> ea  : {id, "ea"}.
 primary_expr -> fmt : {id, "fmt"}.
 primary_expr -> enc : {id, "enc"}.
 primary_expr -> lit : {id, "lit"}.
-primary_expr -> cycles : {id, "cycles"}.
-primary_expr -> bytes : {id, "bytes"}.
-primary_expr -> flags : {id, "flags"}.
 primary_expr -> signed : {id, "signed"}.
 primary_expr -> unsigned : {id, "unsigned"}.
 
@@ -554,9 +554,6 @@ id_or_keyword -> imm : {id, line('$1'), "imm"}.
 id_or_keyword -> fmt : {id, line('$1'), "fmt"}.
 id_or_keyword -> enc : {id, line('$1'), "enc"}.
 id_or_keyword -> ea : {id, line('$1'), "ea"}.
-id_or_keyword -> cycles : {id, line('$1'), "cycles"}.
-id_or_keyword -> bytes : {id, line('$1'), "bytes"}.
-id_or_keyword -> flags : {id, line('$1'), "flags"}.
 id_or_keyword -> signed : {id, line('$1'), "signed"}.
 id_or_keyword -> unsigned : {id, line('$1'), "unsigned"}.
 id_or_keyword -> mode : {id, line('$1'), "mode"}.

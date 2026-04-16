@@ -54,9 +54,6 @@ enc          : {token, {enc, TokenLine}}.
 enc_extra    : {token, {enc_extra, TokenLine}}.
 fmt          : {token, {fmt, TokenLine}}.
 ea           : {token, {ea, TokenLine}}.
-cycles       : {token, {cycles, TokenLine}}.
-bytes        : {token, {bytes, TokenLine}}.
-flags        : {token, {flags, TokenLine}}.
 reg          : {token, {reg, TokenLine}}.
 mem          : {token, {mem, TokenLine}}.
 imm          : {token, {imm, TokenLine}}.
@@ -70,7 +67,7 @@ name         : {token, {name, TokenLine}}.
     {token, {string, TokenLine, S}}.
 
 %% Single-quoted used as escaped id's (like erlang)
-'(\\.|[^'\\])*' :
+'(\\.|[^'\\])*' :  %% '
     S = unescape(lists:sublist(TokenChars, 2, TokenLen - 2)),
     {token, {id, TokenLine, S}}.
 
@@ -180,35 +177,6 @@ scan_string(Str) ->
         {error, ErrorInfo, _EndLine} ->
             {error, ErrorInfo}
     end.
-
-%% Filter out consecutive newlines and leading newlines, keep one trailing
-%% filter_tokens(Tokens) ->
-%%     filter_tokens(Tokens, []).
-
-%% filter_tokens([], Acc) ->
-%%     %% Keep one trailing newline if we have content
-%%     Result = lists:reverse(drop_extra_trailing_newlines(Acc)),
-%%     ensure_trailing_newline(Result);
-%% filter_tokens([{newline, _} | Rest], []) ->
-%%     %% Skip leading newlines
-%%     filter_tokens(Rest, []);
-%% filter_tokens([{newline, _} | Rest], [{newline, _} | _] = Acc) ->
-%%     %% Skip consecutive newlines
-%%     filter_tokens(Rest, Acc);
-%% filter_tokens([Token | Rest], Acc) ->
-%%     filter_tokens(Rest, [Token | Acc]).
-
-%% drop_extra_trailing_newlines([{newline, _}, {newline, _} | Rest]) ->
-%%     drop_extra_trailing_newlines([{newline, 0} | Rest]);
-%% drop_extra_trailing_newlines(Tokens) ->
-%%     Tokens.
-
-%% ensure_trailing_newline([]) -> [];
-%% ensure_trailing_newline(Tokens) ->
-%%     case lists:last(Tokens) of
-%%         {newline, _} -> Tokens;
-%%         _ -> Tokens ++ [{newline, 0}]
-%%     end.
 
 %% Unescape string literals
 unescape(Str) ->
