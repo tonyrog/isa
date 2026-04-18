@@ -1,0 +1,101 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+// BINÄR ELEKTRONISK SEKVENS KALKYLATOR (BESK)
+
+version = 1;
+revision = "2026-04-18";
+machine = "besk";
+wordsize = 20;
+
+table helord {
+  0 '',
+  1 h,
+}
+
+table zero {
+  0 '',
+  1 z,
+}
+
+table optab {
+  0 band,
+  1 movmr,
+  2 mul,
+  3 mulr,
+  4 ashr,
+  6 addst,
+  7 stora,
+  8 addmr,
+  9 submr,
+  10 jc,
+  11 sub,
+  12 jmp,
+  13 aadd,
+  15 asub,
+  16 add,
+  17 store,
+  18 div,
+  19 rev,
+  20 read5,
+  21 norm,
+  24 func,
+  27 rd,
+  28 write4,
+  29 write,
+  31 wd,
+}
+
+opcode <<k:1, 1:1, h:1, 6:5, as:12>> {
+  name incst;
+  suffix helord[h];
+  lit as;
+}
+
+opcode <<k:1, 1:1, h:1, 4:5, as:12>> {
+  name shr;
+  suffix helord[h];
+  lit as;
+}
+
+opcode <<k:1, 0:1, h:1, 5:5, as:12>> {
+  name shl;
+  suffix helord[h];
+  lit as;
+}
+
+opcode <<k:1, 1:1, h:1, 5:5, as:12>> {
+  name shl40;
+  suffix helord[h];
+  lit as;
+}
+
+opcode <<k:1, 0:1, h:1, 14:5, as:12>> {
+  name jge;
+  suffix helord[h];
+  lit as;
+}
+
+opcode <<k:1, 1:1, h:1, 14:5, as:12>> {
+  name jlt;
+  suffix helord[h];
+  lit as;
+}
+
+opcode <<k:1, z:1, 0:1, 25:5, as:12>> {
+  name read4x10;
+  suffix zero[z];
+  lit as;
+}
+
+opcode <<k:1, z:1, 1:1, 25:5, as:12>> {
+  name read4x1;
+  suffix zero[z];
+  lit as;
+}
+
+opcode <<k:1, z:1, h:1, op:5, as:12>> {
+  name optab[op];
+  suffix helord[h];
+  suffix zero[z];
+  lit as;
+}

@@ -2,6 +2,7 @@
 // -*- tab-width: 2; -*-
 // BINÄR ELEKTRONISK SEKVENS KALKYLATOR (BESK)
 
+version = 0;
 machine = besk;
 wordsize = 20;
 

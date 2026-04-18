@@ -44,7 +44,7 @@ Terminals
     sem where expand enc enc_extra fmt ea
     reg mem imm lit suffix name
     signed unsigned
-    'if' 'else' switch 'case' default for while do return
+    'if' 'else' 'switch' 'case' 'default' 'for' 'while' 'do' 'return'
     true false
     %% Identifiers and literals
     id string %% qstring
@@ -376,35 +376,48 @@ stmt -> postfix_expr ';' : '$1'.
 
 stmt -> 'if' '(' expr ')' stmt :
     {'if', line('$1'), '$3', '$5', []}.
-stmt -> 'if' '(' expr ')' '{' stmt_list '}' :
-    {'if', line('$1'), '$3', '$6', []}.
+%%stmt -> 'if' '(' expr ')' '{' stmt_list '}' :
+%%    {'if', line('$1'), '$3', '$6', []}.
 
 stmt -> 'if' '(' expr ')' stmt 'else' stmt :
     {'if', line('$1'), '$3', '$5', '$7'}.
-stmt -> 'if' '(' expr ')' stmt 'else' '{' stmt_list '}' :
-    {'if', line('$1'), '$3', '$4', '$7'}.
+%%stmt -> 'if' '(' expr ')' stmt 'else' '{' stmt_list '}' :
+%%    {'if', line('$1'), '$3', '$4', '$7'}.
 
-stmt -> 'if' '(' expr ')' '{' stmt_list '}' 'else' stmt :
-    {'if', line('$1'), '$3', '$6', '$9'}.
-stmt -> 'if' '(' expr ')' '{' stmt_list '}' 'else' '{' stmt_list '}' :
-    {'if', line('$1'), '$3', '$6', '$10'}.
+%%stmt -> 'if' '(' expr ')' '{' stmt_list '}' 'else' stmt :
+%%    {'if', line('$1'), '$3', '$6', '$9'}.
+%%stmt -> 'if' '(' expr ')' '{' stmt_list '}' 'else' '{' stmt_list '}' :
+%%    {'if', line('$1'), '$3', '$6', '$10'}.
 
-stmt -> 'switch' '(' expr ')' '{' stmt_list '}' :
-    {'switch', line('$1'), '$3', '$6'}.
+stmt -> 'switch' '(' expr ')' stmt :
+    {'switch', line('$1'), '$3', '$5'}.
 stmt -> 'case' expr ':' stmt :
     {'case', line('$1'), '$2', '$4'}.
 stmt -> 'default' ':' stmt : 
     {'default', line('$1'), '$3'}.
-stmt -> 'while' '(' expr ')' '{' stmt_list '}' :
-    {'while', line('$1'), '$3', '$6'}.
-stmt -> 'do' '{' stmt_list '}' while '(' expr ')' ';' :
-    {'do', line('$1'), '$3', '$7'}.
-stmt -> 'for' '(' expr ';' expr ';' expr ')' '{' stmt_list '}' :
-    {'for', line('$1'), '$3', '$5', '$7', '$10'}.
+stmt -> 'while' '(' expr ')' stmt :
+    {'while', line('$1'), '$3', '$5'}.
+%% stmt -> 'while' '(' expr ')' '{' stmt_list '}' :
+%%    {'while', line('$1'), '$3', '$6'}.
+%% stmt -> 'do' '{' stmt_list '}' while '(' expr ')' ';' :
+%%     {'do', line('$1'), '$3', '$7'}.
+stmt -> 'do' stmt 'while' '(' expr ')' ';' :
+    {'do', line('$1'), '$2', '$5'}.
+
+%%stmt -> 'for' '(' expr ';' expr ';' expr ')' '{' stmt_list '}' :
+%%    {'for', line('$1'), '$3', '$5', '$7', '$10'}.
+
+stmt -> 'for' '(' expr ';' expr ';' expr ')' stmt :
+    {'for', line('$1'), '$3', '$5', '$7', '$9'}.
+
 stmt -> 'return' expr ';' :
     {'return', line('$1'), '$2'}.
 stmt -> 'return' ';' :
     {'return', line('$1'), undefined}.
+stmt -> ';' :
+    {'empty', line('$1') }.	    
+stmt -> '{' stmt_list '}' : {block,line('$1'),'$2'}.
+
 %% fixme: handle comment comment comment stmt as stmt!
 stmt -> comment : '$1'.
      
@@ -564,13 +577,13 @@ id_or_keyword -> mode : {id, line('$1'), "mode"}.
 
 Erlang code.
 
--include("isa_v0.hrl").
+-include("../include/isa.hrl").
 
 -export([file/1, string/1]).
 
 %% Parse a file
 file(Filename) ->
-    case isa_scan_v0:file(Filename) of
+    case isa_scan:file(Filename) of
         {ok, Tokens} ->
             parse(Tokens);
         {error, Reason} ->
@@ -579,7 +592,7 @@ file(Filename) ->
 
 %% Parse from string
 string(Str) ->
-    case isa_scan_v0:scan_string(Str) of
+    case isa_scan:scan_string(Str) of
         {ok, Tokens} ->
             parse(Tokens);
         {error, Reason} ->

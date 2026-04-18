@@ -6,22 +6,26 @@
 %%% @end
 %%% Created : 15 Apr 2026 by Tony Rogvall <tony@rogvall.se>
 
--module(isa_format_v0).
+-module(isa_format).
 
 -export([file/1, file/2]).
 
--include("isa_v0.hrl").
+-include("../include/isa.hrl").
 
 -define(NL, $\n).
 -define(NLNL, [$\n,$\n]).
 -define(BL, $\s).
+-define(COMMA, $,).
+
+indent(I) ->
+    lists:duplicate(I*2, ?BL).
 
 file(Filename) ->
-    {ok, Defs} = isa_parse_v0:file(Filename),
+    {ok, Defs} = isa_parse:file(Filename),
     format(user, Defs).
 
 file(Filename, OutputFilename) ->
-    {ok, Defs} = isa_parse_v0:file(Filename),
+    {ok, Defs} = isa_parse:file(Filename),
     {ok, Fd} = file:open(OutputFilename, [write, exclusive]),
     try format(Fd, Defs) of
 	Res ->
@@ -42,17 +46,17 @@ def({comment,_,Comment}) ->
 def(#include{filename=Filename}) ->
     ["include ", io_lib:format("~tp", [Filename]), ?NL];
 def({version,_,Vsn}) ->
-    ["version = ", format_value(Vsn), $;, ?NL];
+    ["version = ", value(Vsn), $;, ?NL];
 def({machine,_,Mach}) ->
-    ["machine = ", format_value(Mach), $;, ?NL];
+    ["machine = ", value(Mach), $;, ?NL];
 def({endian,_,Endian}) ->
-    ["endian = ", format_value(Endian), $;, ?NL];
+    ["endian = ", value(Endian), $;, ?NL];
 def({wordsize,_,Size}) ->
-    ["wordsize = ", format_value(Size), $;, ?NL];
+    ["wordsize = ", value(Size), $;, ?NL];
 def({addrsize,_,Size}) ->
-    ["addrsize = ", format_value(Size), $;, ?NL];
+    ["addrsize = ", value(Size), $;, ?NL];
 def(#alias{name=Name,value=Value}) ->
-    ["alias ", format_id(Name), ?BL, format_id(Value), $;, ?NL];
+    ["alias ", id(Name), ?BL, id(Value), $;, ?NL];
 def(T=#table{}) ->
     table("table", T#table.name, T#table.entries);
 def(T=#extend_table{}) ->
@@ -75,15 +79,15 @@ def(P=#pseudo{}) ->
 	   P#pseudo.constraint,
 	   P#pseudo.body);
 def(#prefix{pattern=[{N,8}], body=Body}) ->
-    ["prefix ", format_number(N), " {", ?NL,
+    ["prefix ", num(N), " {", ?NL,
      prefix_body(Body),
      "}", ?NLNL];
 
 def(#const{ name=Name, expr=Expr }) ->
-    ["const ", format_id(Name), " = ", expr(Expr), $;, ?NL].
+    ["const ", id(Name), " = ", expr(Expr), $;, ?NL].
 
 prefix_body([{Id,Expr}|Parts]) ->
-    [ ["  ", format_id(Id), " = ", expr(Expr), ";", ?NL] |
+    [ ["  ", id(Id), " = ", expr(Expr), ";", ?NL] |
       prefix_body(Parts)];
 prefix_body([{comment, _, Comment}|Parts]) ->
     [ comment("  ", Comment, "\n") |
@@ -99,41 +103,41 @@ table(Type, Name, Entries) ->
 entry({comment,_,Comment}) ->
     comment("", Comment, "\n");
 entry(E) ->
-    [ format_number(E#entry.key), ?BL,
-      format_id_or_number(E#entry.value),
+    [ num(E#entry.key), ?BL,
+      id_or_num(E#entry.value),
       expr(E#entry.expr),
       ",", comment("  ", E#entry.comment, ""), ?NL].
 
 macro(Type, Name, Params, Body) ->
-    [Type, ?BL, format_id(Name), "(", format_params(Params), ")", " {", ?NL,
-     [["  ",stmt(Stmt),?NL] || Stmt <- Body],
-     "}", ?NLNL].
+    [Type, ?BL, id(Name), $(, params(Params), $), ?BL, ${, ?NL,
+     [[stmt(Stmt,1),?NL] || Stmt <- Body],
+     $}, ?NLNL].
 
 mode(Type, Name, [], Body) ->
-    [Type, ?BL, format_id(Name), " {", ?NL,
-     [["  ",stmt(Stmt),?NL] || Stmt <- Body],
-     "}", ?NLNL];
+    [Type, ?BL, id(Name), ?BL, ${, ?NL,
+     [[stmt(Stmt,1),?NL] || Stmt <- Body],
+     $}, ?NLNL];
 mode(Type, Name, Params, Body) ->
-    [Type, ?BL, format_id(Name), "(", format_params(Params), ")", " {", ?NL,
-     [["  ", stmt(Stmt),?NL] || Stmt <- Body],
-     "}", ?NLNL].
+    [Type, ?BL, id(Name), $(, params(Params), $), ?BL, ${, ?NL,
+     [[stmt(Stmt,1),?NL] || Stmt <- Body],
+     $}, ?NLNL].
 
 pseudo(Type, Name, Params, Constraint, Body) ->
-    [Type, ?BL, format_id(Name)," ",pseudo_params(Params)," {", ?NL,
+    [Type, ?BL, id(Name)," ",pseudo_params(Params),?BL,${, ?NL,
      constraint(Constraint),
      pseudo_body(Body),
-     "}", ?NLNL].
+     $}, ?NLNL].
 
 pseudo_params(Params) ->
-    lists:join(",", [format_var_ref(P) || {var,P} <- Params]).
+    lists:join(",", [var_ref(P) || {var,P} <- Params]).
 
 pseudo_body({expand_single, Name, Exprs}) ->
-    ["  ","expand ", format_id(Name), " ", exprs(Exprs), ?NL ];
+    ["  ","expand ", id(Name), " ", exprs(Exprs), ?NL ];
 pseudo_body({expand_multi, PseudoList}) ->
-    ["  ","expand ", "{", ?NL,
-     [["    ",format_id(Name), " ", exprs(Exprs), ";", ?NL] ||
+    ["  ","expand ", ${, ?NL,
+     [["    ",id(Name), " ", exprs(Exprs), $;, ?NL] ||
 	 {Name,Exprs} <- PseudoList ],
-     "  ", "}",?NL].
+     "  ", $},?NL].
 
 opcode(Type, Pattern, Constraint, Body) ->
     [Type, ?BL, pattern(Pattern), " {", ?NL,
@@ -147,17 +151,17 @@ pattern([F|Fs]) ->
     [bit_field(F),$,,pattern(Fs)].
 
 bit_field({const,N,Size,Opts}) ->
-    [format_number(N), ":", format_number(Size), bit_opts(Opts)];
+    [num(N), ":", num(Size), bit_opts(Opts)];
 bit_field({field,Id,Size,Opts}) ->
-    [format_id(Id), ":", format_number(Size), bit_opts(Opts)];
+    [id(Id), ":", num(Size), bit_opts(Opts)];
 bit_field({table_field,Ref,Size,Opts}) ->
-    [$@,format_id(Ref), ":", format_number(Size), bit_opts(Opts)];
+    [$@,id(Ref), ":", num(Size), bit_opts(Opts)];
 bit_field({table_lookup,Ref,{var,V}}) ->
-    [$@,format_id(Ref), "[", format_var_ref(V), "]"];
+    [$@,id(Ref), "[", var_ref(V), "]"];
 bit_field({table_lookup,Ref,I}) ->
-    [$@,format_id(Ref), "[", format_id(I), "]"];
+    [$@,id(Ref), "[", id(I), "]"];
 bit_field({table_lookup,Ref,I,J}) ->
-    [$@,format_id(Ref), "[", format_id(I), ",", format_id(J), "]"].
+    [$@,id(Ref), "[", id(I), ",", id(J), "]"].
     
 bit_opts([]) -> "";
 bit_opts(Opts) ->
@@ -167,7 +171,7 @@ bit_opt(signed) -> "signed";
 bit_opt(unsigned) -> "unsigned";
 bit_opt(little) -> "little";
 bit_opt(big) ->"big";
-bit_opt(Id) -> format_id(Id).
+bit_opt(Id) -> id(Id).
 
 constraint([]) ->
     "";
@@ -175,111 +179,156 @@ constraint(Expr) ->
     ["where ", expr(Expr), ?NL].
 
 opcode_body(StmtList) ->
-    [ [opcode_stmt(Stmt),";",?NL] || Stmt <- StmtList ].
+    [opcode_stmt_line(Stmt, 1) || Stmt <- StmtList].
 
-opcode_stmt({name, _Line, {lookup,Var,{var,Index}}}) ->
-    ["  ", "name ", format_var_ref(Var), $[, format_id(Index), $]];
-opcode_stmt({name, _Line, {var,Var}}) ->
-    ["  ", "name ", format_var_ref(Var)];
-opcode_stmt({name, _Line, Name}) ->
-    ["  ", "name ", format_id(Name)];
+%% sem blocks don't need trailing semicolon
+opcode_stmt_line(Stmt = #sem{}, I) ->
+    [opcode_stmt(Stmt, I), ?NL];
+opcode_stmt_line(Stmt, I) ->
+    [opcode_stmt(Stmt, I), $;, ?NL].
 
-opcode_stmt({property,_Line,Id,Expr}) ->
-    ["  ", format_id(Id), " = ", expr(Expr)];
+opcode_stmt({name, _Line, {lookup,Var,{var,Index}}},I) ->
+    [indent(I), "name", ?BL, var_ref(Var), $[, id(Index), $]];
+opcode_stmt({name, _Line, {var,Var}},I) ->
+    [indent(I), "name", ?BL, var_ref(Var)];
+opcode_stmt({name, _Line, Name},I) ->
+    [indent(I),"name", ?BL, id(Name)];
 
-opcode_stmt({suffix,_Line,{var,Var}}) ->
-    ["  ", "suffix ", format_var_ref(Var)];
-opcode_stmt({suffix,_Line,{lookup,{var,Id},{var,Var}}}) ->
-    ["  ", "suffix ", format_var_ref(Id), $[, format_var_ref(Var), $]];
-opcode_stmt({suffix, _Line, Suffix, {var,Var}}) ->
-    ["  ", "suffix", $., format_id(Suffix), ?BL, format_var_ref(Var)];
-opcode_stmt({suffix, _Line, Suffix, {lookup,{var, Var},{expr,Index}}}) ->
-    ["  ", "suffix", $., format_id(Suffix), ?BL, format_var_ref(Var),
+opcode_stmt({property,_Line,Id,Expr},I) ->
+    [indent(I),id(Id), " = ", expr(Expr)];
+
+opcode_stmt({suffix,_Line,{var,Var}},I) ->
+    [indent(I), "suffix", ?BL, var_ref(Var)];
+opcode_stmt({suffix,_Line,{lookup,{var,Id},{var,Var}}},I) ->
+    [indent(I), "suffix", ?BL, var_ref(Id), $[, var_ref(Var), $]];
+opcode_stmt({suffix, _Line, Suffix, {var,Var}},I) ->
+    [indent(I), "suffix", $., id(Suffix), ?BL, var_ref(Var)];
+opcode_stmt({suffix, _Line, Suffix, {lookup,{var, Var},{expr,Index}}},I) ->
+    [indent(I), "suffix", $., id(Suffix), ?BL, var_ref(Var),
      $[, expr(Index), $]];
 
-opcode_stmt({operand, Name, {id, Id}}) ->
-    ["  ", format_id(Name), " ", format_id(Id)];
-opcode_stmt({operand, Name, {var, Var}}) ->
-    ["  ", format_id(Name), " ", format_var_ref(Var)];
-opcode_stmt({operand, Name, {lookup, Var, {var, IVar}}}) ->
-    ["  ", format_id(Name), " ", format_var_ref(Var),
-     $[, format_var_ref(IVar), $] ];
+opcode_stmt({operand, Name, {id, Id}},I) ->
+    [indent(I), id(Name), ?BL, id(Id)];
+opcode_stmt({operand, Name, {var, Var}},I) ->
+    [indent(I), id(Name), ?BL, var_ref(Var)];
+opcode_stmt({operand, Name, {lookup, Var, {var, IVar}}},I) ->
+    [indent(I), id(Name), ?BL, var_ref(Var),
+     $[, var_ref(IVar), $] ];
 
-opcode_stmt({operand, Name, Expr}) ->
-    ["  ", format_id(Name), " ", expr(Expr)];
+opcode_stmt({operand, Name, Expr},I) ->
+    [indent(I), id(Name), ?BL, expr(Expr)];
 
-opcode_stmt({operand_fmt, Name, Pat}) ->
-    ["  ", format_id(Name), " ", format_fmt_pattern(Pat)];
+opcode_stmt({operand_fmt, Name, Pat},I) ->
+    [indent(I), id(Name), ?BL, fmt_pattern(Pat)];
 
-opcode_stmt({operand_mode, Name, {var, Var1}, {var,Var2}}) ->
-    ["  ", format_table_ref(Name), " ", 
-     $[, format_var_ref(Var1), ",", format_var_ref(Var2), $]];
+opcode_stmt({operand_mode, Name, {var, Var1}, {var,Var2}},I) ->
+    [indent(I), table_ref(Name), ?BL, 
+     $[, var_ref(Var1), ?COMMA, var_ref(Var2), $]];
 
-opcode_stmt({operand_mode, Name, {var, Var1}, Id}) ->
-    ["  ", format_table_ref(Name), " ", 
-     $[, format_var_ref(Var1), ",", format_id(Id), $]];
+opcode_stmt({operand_mode, Name, {var, Var1}, Id},I) ->
+    [indent(I), table_ref(Name), ?BL, 
+     $[, var_ref(Var1), ?COMMA, id(Id), $]];
 
-opcode_stmt({named_operand_mode, Name, Mode, {var,Var1}, {var, Var2}}) ->
-    ["  ", format_id(Name), " ", format_table_ref(Mode),
-     $[, format_var_ref(Var1), ",", format_var_ref(Var2), $]];
+opcode_stmt({named_operand_mode, Name, Mode, {var,Var1}, {var, Var2}},I) ->
+    [indent(I), id(Name), ?BL, table_ref(Mode),
+     $[, var_ref(Var1), ?COMMA, var_ref(Var2), $]];
 
-opcode_stmt({named_operand, Name, {lookup, Var, {var, IVar}}}) ->
-    ["  ", format_id(Name), " ", format_var_ref(Var),
-     $[, format_var_ref(IVar), $]];
+opcode_stmt({named_operand, Name, {lookup, Var, {var, IVar}}},I) ->
+    [indent(I), id(Name), ?BL, var_ref(Var),
+     $[, var_ref(IVar), $]];
 
 
-opcode_stmt(#sem {body=[]}) ->
-    ["  sem { }"];
-opcode_stmt(#sem {body=[Stmt|StmtList]}) ->
-    ["  sem { ", stmt(Stmt),?NL,
-     [[ "        ",stmt(Stmt1),?NL] || Stmt1 <- StmtList],
-     "  }"].
+opcode_stmt(#sem{body=[]}, I) ->
+    [indent(I), "sem", ?BL, "{ }"];
+opcode_stmt(#sem{body=StmtList}, I) ->
+    [indent(I), "sem", ?BL, "{",
+     [[?NL, stmt(Stmt, I+1)] || Stmt <- StmtList],
+     ?NL, indent(I), "}"].
 
-stmt({'if',_Line,Cond,Then, []}) ->
-    ["if (", expr(Cond), ") ", stmt_list(Then) ];
-stmt({'if',_Line,Cond,Then,Else}) ->
-    ["if (", expr(Cond), ") ", stmt_list(Then),
-     "else ", stmt_list(Else)];
+%% K&R style block formatting
+stmt({'if',_Line,Cond,Then,[]}, I) ->
+    [indent(I), "if", ?BL, $(, expr(Cond), $), ctrl_body(Then, I)];
+stmt({'if',_Line,Cond,Then,Else}, I) ->
+    [indent(I), "if", ?BL, $(, expr(Cond), $), ctrl_body_with_else(Then, Else, I)];
+stmt({'switch',_Line,Expr,Stmt}, I) ->
+    [indent(I), "switch", ?BL, $(, expr(Expr), $), ctrl_body(Stmt, I)];
+stmt({'case',_Line,Expr,Stmt}, I) ->
+    [indent(I), "case", ?BL, expr(Expr), $:, case_body(Stmt, I)];
+stmt({'default',_Line,Stmt}, I) ->
+    [indent(I), "default", $:, case_body(Stmt, I)];
+stmt({'while',_Line,Cond,Stmts}, I) ->
+    [indent(I), "while", ?BL, $(, expr(Cond), $), ctrl_body(Stmts, I)];
+stmt({'do',_Line,Stmts,Cond}, I) ->
+    [indent(I), "do", ctrl_body_inline(Stmts, I), ?BL,
+     "while", ?BL, $(, expr(Cond), $), $;];
+stmt({'for',_Line,Init,Cond,Update,Stmts}, I) ->
+    [indent(I), "for", ?BL, $(, expr(Init), $;, ?BL, expr(Cond), $;, ?BL,
+     expr(Update), $), ctrl_body(Stmts, I)];
+stmt({block,_Line,StmtList}, I) ->
+    [indent(I), ${, block_stmts(StmtList, I+1), ?NL, indent(I), $}];
+stmt({'return',_Line,undefined},I) ->
+    [indent(I),"return",";"];
+stmt({'return',_Line,Expr},I) ->
+    [indent(I),"return ", expr(Expr),";"];
+stmt({comment,_,Comment},I) ->
+    [indent(I), comment("", Comment, "\n")];
+stmt({empty,_Line},I) ->
+    [indent(I),";"];
+stmt(Expr,I) ->
+    [indent(I),expr(Expr),";"].
 
-stmt({'switch',_Line,Expr, Cases}) ->
-    ["switch(", expr(Expr), ")", ?NL, stmt_list(Cases)];
-stmt({'case',_Line,Expr, Stmt}) ->
-    ["  ", "case ", expr(Expr), ": ", stmt(Stmt)];
-stmt({'default',_Line, Stmt}) ->
-    ["  ", "default: ", stmt(Stmt)];
-stmt({'while',_Line,Cond, Stmts}) ->
-    ["while(", expr(Cond), ")", ?NL, stmt_list(Stmts)];
-stmt({'do',_Line,Stmts, Cond}) ->
-    ["do ", stmt_list(Stmts), " while(", expr(Cond), ")", ";"];
-stmt({'for',_Line,Init,Cond,Update,Stmts}) ->
-    ["for (", expr(Init), ";", expr(Cond), ";",
-     expr(Update), ")", stmt_list(Stmts)];
-stmt({'return',_Line,undefined}) ->
-    ["return",";"];
-stmt({'return',_Line,Expr}) ->
-    ["return ", expr(Expr),";"];
-stmt({comment,_,Comment}) ->
-    comment("", Comment, "\n");
-stmt(Expr) ->
-    [expr(Expr),";"].
+%% K&R style: block body for control statements (if/while/for/switch)
+%% Block: opening brace on same line, statements indented, closing on own line
+ctrl_body({block,_Line,StmtList}, I) ->
+    [?BL, ${, block_stmts(StmtList, I+1), ?NL, indent(I), $}];
+%% Single statement: on new line, indented
+ctrl_body(Stmt, I) ->
+    [?NL, stmt(Stmt, I+1)].
 
-stmt_list([]) ->
-    "{}";
-stmt_list(StmtList) when is_list(StmtList) ->
-    ["{ ", [[stmt(Stmt)] || Stmt <- StmtList], "}"];
-stmt_list(Stmt) ->
-    stmt(Stmt).
+%% K&R style: } else { on same line
+ctrl_body_with_else({block,_Line,StmtList}, Else, I) ->
+    [?BL, ${, block_stmts(StmtList, I+1), ?NL, indent(I), $},
+     ?BL, "else", else_body(Else, I)];
+ctrl_body_with_else(Stmt, Else, I) ->
+    [?NL, stmt(Stmt, I+1), ?NL, indent(I), "else", else_body(Else, I)].
 
-format_fmt_pattern([]) ->
+%% else body - handles else-if chains
+else_body({'if',_Line,Cond,Then,[]}, I) ->
+    [?BL, "if", ?BL, $(, expr(Cond), $), ctrl_body(Then, I)];
+else_body({'if',_Line,Cond,Then,Else}, I) ->
+    [?BL, "if", ?BL, $(, expr(Cond), $), ctrl_body_with_else(Then, Else, I)];
+else_body({block,_Line,StmtList}, I) ->
+    [?BL, ${, block_stmts(StmtList, I+1), ?NL, indent(I), $}];
+else_body(Stmt, I) ->
+    [?NL, stmt(Stmt, I+1)].
+
+%% For do-while: need closing brace on same line as while
+ctrl_body_inline({block,_Line,StmtList}, I) ->
+    [?BL, ${, block_stmts(StmtList, I+1), ?NL, indent(I), $}];
+ctrl_body_inline(Stmt, I) ->
+    [?NL, stmt(Stmt, I+1), ?NL, indent(I)].
+
+
+%% case/default body: statement(s) on new line, indented
+case_body({block,_Line,StmtList}, I) ->
+    block_stmts(StmtList, I+1);
+case_body(Stmt, I) ->
+    [?NL, stmt(Stmt, I+1)].
+
+%% statements inside a block
+block_stmts([], _I) ->
     [];
-format_fmt_pattern([E|Es]) ->
-    [format_fmt_elem(E) | format_fmt_pattern(Es)].
+block_stmts(StmtList, I) ->
+    [[?NL, stmt(Stmt, I)] || Stmt <- StmtList].
 
-format_fmt_elem({lit,L}) -> L;
-format_fmt_elem({var,Var}) -> format_var_ref(Var);
-format_fmt_elem({id,Id})   -> format_id(Id);
-format_fmt_elem({group,G}) -> [$(,format_fmt_pattern(G),$)];
-format_fmt_elem({index,G}) -> [$[,format_fmt_pattern(G),$]].
+fmt_pattern([]) -> [];
+fmt_pattern([E|Es]) -> [fmt_elem(E) | fmt_pattern(Es)].
+
+fmt_elem({lit,L}) -> L;
+fmt_elem({var,Var}) -> var_ref(Var);
+fmt_elem({id,Id})   -> id(Id);
+fmt_elem({group,G}) -> [$(,fmt_pattern(G),$)];
+fmt_elem({index,G}) -> [$[,fmt_pattern(G),$]].
 
 -spec expr(Expr::expr()) -> string().
 
@@ -287,35 +336,23 @@ expr(undefined) -> "";
 expr(true) -> "true";
 expr(false) -> "false";
 expr({string,_,S}) -> io_lib:format("~tp", [S]);
-expr(Num={num,_,_,_}) -> format_number(Num);
+expr(Num={num,_,_,_}) -> num(Num);
 expr(N) when is_integer(N) -> [integer_to_list(N)];
-expr({id,Name}) -> 
-    format_id(Name);
-expr({var,Name}) ->
-    ["$",format_id(Name)];
-expr({mem,Expr}) ->
-    ["[",expr(Expr),"]"];
-expr({index,Id,Index}) ->
-    [expr(Id),"[",expr(Index),"]"];
-expr({range,Expr1,Expr2}) ->
-    [expr(Expr1),"..",expr(Expr2)];
-expr({seg,Seg,Id}) when is_list(Id) ->
-    [format_id(Seg),"::",format_id(Id)];
-expr({seg,Seg,Expr}) ->
-    [format_id(Seg),"::(",expr(Expr),")"];
-expr({table_ref,Name}) ->
-    ["@",format_id(Name)];
-expr({table_lookup,Name,Expr}) ->
-    ["@",format_id(Name),"[",expr(Expr),"]"];
+expr({id,Name}) -> id(Name);
+expr({var,Name}) -> var_ref(Name);
+expr({mem,Expr}) -> ["[",expr(Expr),"]"];
+expr({index,Id,Index}) -> [expr(Id),"[",expr(Index),"]"];
+expr({range,Expr1,Expr2}) -> [expr(Expr1),"..",expr(Expr2)];
+expr({seg,Seg,Id}) when is_list(Id) -> [id(Seg),"::",id(Id)];
+expr({seg,Seg,Expr}) -> [id(Seg),"::(",expr(Expr),")"];
+expr({table_ref,Name}) -> table_ref(Name);
+expr({table_lookup,Name,Expr}) -> ["@",id(Name),"[",expr(Expr),"]"];
 expr({table_lookup,Name,Expr1,Expr2}) ->
-    ["@",format_id(Name),"[",expr(Expr1),",",expr(Expr2),"]"];
-expr({modifier, Name, Expr}) ->
-    ["%",format_id(Name), "(", expr(Expr), ")"];   
-    
+    ["@",id(Name),"[",expr(Expr1),",",expr(Expr2),"]"];
+expr({modifier, Name, Expr}) -> ["%",id(Name), $(, expr(Expr), $)];   
 expr(X) when is_integer(X) -> integer_to_list(X);
 expr(X) when is_float(X) -> io_lib_format:fwrite_g(X);
 expr(#id{name=Name}) -> Name;
-
 expr(#op{op='=',args=[L={id,"enc"},R]}) ->
     [expr(L),atom_to_list('='),pattern(R)];
 expr(#op{op='=',args=[L={id,"enc_extra"},R]}) ->
@@ -342,7 +379,7 @@ expr(O=#op{op=Op,args=[Arg1,Arg2]}) ->
 	'[]' ->
 	    [expr(Arg1),"[",expr(Arg2),"]"];
 	cast ->
-	    ["(",format_id(Arg1),")",expr(Arg2)];
+	    [$(,id(Arg1),$),expr(Arg2)];
 	_ ->
 	    P  = prio(O),
 	    P1 = prio(Arg1),
@@ -350,12 +387,12 @@ expr(O=#op{op=Op,args=[Arg1,Arg2]}) ->
 	    %% io:format("~w (~w ~s ~w)\n", [P,P1,Op,P2]),
 	    %% io:format("(arg1=~p op=~s arg2=~p)\n", [Arg1, Op, Arg2]),
 	    [if is_number(P),is_number(P1),P1 > P -> 
-		     ["(",expr(Arg1), ")"];
+		     [$(,expr(Arg1), $)];
 		true -> expr(Arg1)
 	     end,
 	     atom_to_list(Op),
 	     if is_number(P),is_number(P2),P2 > P ->
-		     ["(",expr(Arg2), ")"];
+		     [$(,expr(Arg2),$)];
 		true ->
 		     expr(Arg2)
 	     end]
@@ -363,7 +400,7 @@ expr(O=#op{op=Op,args=[Arg1,Arg2]}) ->
 expr(#op{op='?',args=[C,T,E]}) ->
     [expr(C),"?",expr(T),":",expr(E)];
 expr(#call{func=F, args=Exprs}) ->
-    [expr(F),"(",exprs(Exprs),")"];
+    [expr(F),$(,exprs(Exprs),$)];
 expr({comment, _, String}) ->
     comment("", String, "\n").
 
@@ -372,72 +409,65 @@ expr({comment, _, String}) ->
 exprs(Args) ->
     lists:join(",", [expr(A) || A <- Args]).
 
-format_params(Params) ->
-    lists:join(",", [format_id(P) || P <- Params]).
+params(Params) ->
+    lists:join(",", [id(P) || P <- Params]).
 
 comment(_I, undefined, _E) ->
     "";
 comment(I, Comment, E) when is_list(Comment) -> 
     [I, "//",Comment, E].
 
-format_value(N) when is_integer(N) ->
+value(N) when is_integer(N) ->
     integer_to_list(N);
-format_value(Str) when is_list(Str) ->
+value(Str) when is_list(Str) ->
     io_lib:format("~tp", [Str]);
-format_value(Atm) when is_atom(Atm) ->
+value(Atm) when is_atom(Atm) ->
     io_lib:format("~ts", [Atm]);
-format_value(Num={num,_N,_Base,_Num}) ->
-    format_number(Num).
+value(Num={num,_N,_Base,_Num}) ->
+    num(Num).
 
-format_var_ref(Name) ->
-    [$$|format_id(Name)].
+var_ref(Name) ->
+    [$$|id(Name)].
 
-format_table_ref(Name) ->
-    [$@|format_id(Name)].
+table_ref(Name) ->
+    [$@|id(Name)].
 
-format_id(Id) when is_list(Id) ->
+id(Id) when is_list(Id) ->
     case is_id(Id) of
 	true -> io_lib:format("~ts", [Id]);
 	false -> io_lib:format("'~ts'", [Id])
     end;
-format_id(Id) when is_atom(Id) ->
+id(Id) when is_atom(Id) ->
     case is_id(atom_to_list(Id)) of
 	true -> io_lib:format("~ts", [Id]);
 	false -> io_lib:format("'~ts'", [Id])
     end.
 
-format_id_or_number(N) when is_integer(N) ->
-    format_number(N);
-format_id_or_number(Num={num,_N,_Base,_Num}) ->
-    format_number(Num);
-format_id_or_number(Id) ->
-    format_id(Id).
+id_or_num(N) when is_integer(N) -> num(N);
+id_or_num(Num={num,_N,_Base,_Num}) -> num(Num);
+id_or_num(Id) -> id(Id).
 
-format_number(N) when is_integer(N) -> integer_to_list(N);
-%% format_number({num,_N,16,Num}) -> [$1,$6,$#|Num];
-%% format_number({num,_N,2,Num}) -> [$2,$#|Num];
-format_number({num,_N,16,Num}) -> [$0,$x|Num];
-format_number({num,_N,2,Num}) -> [$0,$b|Num];
-format_number({num,_N,8,Num}) -> Num;
-format_number({num,_N,10,Num}) -> Num.
+num(N) when is_integer(N) -> integer_to_list(N);
+%% num({num,_N,16,Num}) -> [$1,$6,$#|Num];
+%% num({num,_N,2,Num}) -> [$2,$#|Num];
+num({num,_N,16,Num}) -> [$0,$x|Num];
+num({num,_N,2,Num}) -> [$0,$b|Num];
+num({num,_N,8,Num}) -> Num;
+num({num,_N,10,Num}) -> Num.
 
 -define(L(C), ((((C) >= $a) andalso ((C) =< $z)) orelse
 	       (((C) >= $A) andalso ((C) =< $Z)) orelse
 	        ((C) =:= $_))).
 -define(D(C), (((C) >= $0) andalso ((C) =< $9))).
 
-is_id([C|Cs]) when ?L(C) ->
-    is_id_(Cs);
-is_id(_) ->
-    false.
+-spec is_id(String::string()) -> boolean().
 
-is_id_([C|Cs]) when ?L(C); ?D(C) ->
-    is_id_(Cs);
-is_id_([]) ->
-    true;
-is_id_(_) ->
-    false.
+is_id([C|Cs]) when ?L(C) -> is_id_(Cs);
+is_id(_) -> false.
 
+is_id_([C|Cs]) when ?L(C); ?D(C) -> is_id_(Cs);
+is_id_([]) -> true;
+is_id_(_) -> false.
 
 -spec prio(Expr::expr()|number()) -> integer();
 	  (Other::term()) -> false.

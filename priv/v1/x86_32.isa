@@ -1,0 +1,1749 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+// ============================================================================
+// Intel 80386+ (i386) 32-bit Instruction Table
+// ============================================================================
+//
+// Extends x86_16.tab with:
+// - 32-bit registers (EAX, EBX, etc.)
+// - SIB byte addressing
+// - New addressing modes
+// - Protected mode instructions
+// - New 386+ instructions
+//
+// ============================================================================
+include "x86_16.tab"
+// Override machine properties
+version = 1;
+machine = "x86_32";
+wordsize = 32;
+addrsize = 32;
+// ============================================================================
+// 32-BIT REGISTERS
+// ============================================================================
+// Extend 16-bit tables to 32-bit
+extend table reg32 {
+  0b000 eax,
+  0b001 ecx,
+  0b010 edx,
+  0b011 ebx,
+  0b100 esp,
+  0b101 ebp,
+  0b110 esi,
+  0b111 edi,
+}
+
+// 8-bit registers remain the same (reg8)
+// 16-bit registers remain the same (reg16)
+// Segment registers extended
+extend table sreg {
+  0b100 fs,  // 386+
+  0b101 gs,  // 386+
+}
+
+// Control registers
+table creg {
+  0b000 cr0,
+  0b010 cr2,
+  0b011 cr3,
+  0b100 cr4,  // 486+
+}
+
+// Debug registers
+table dreg {
+  0b000 dr0,
+  0b001 dr1,
+  0b010 dr2,
+  0b011 dr3,
+  0b110 dr6,
+  0b111 dr7,
+}
+
+// Test registers (386/486 only, obsolete)
+table treg {
+  0b110 tr6,
+  0b111 tr7,
+}
+
+// ============================================================================
+// ADDITIONAL PREFIXES
+// ============================================================================
+prefix <<0x66:8>> {
+  // Operand-size override
+  // In 32-bit mode: switches to 16-bit operands
+  // In 16-bit mode: switches to 32-bit operands
+  operand_size = toggle;
+}
+
+prefix <<0x67:8>> {
+  // Address-size override
+  // In 32-bit mode: switches to 16-bit addressing
+  // In 16-bit mode: switches to 32-bit addressing
+  address_size = toggle;
+}
+
+prefix <<0x64:8>> {
+  // FS segment override
+  segment = fs;
+}
+
+prefix <<0x65:8>> {
+  // GS segment override
+  segment = gs;
+}
+
+// ============================================================================
+// SIB BYTE (Scale-Index-Base)
+// ============================================================================
+//
+// SIB byte: [scale:2][index:3][base:3]
+//
+// Used when ModR/M r/m = 100 (ESP encoding) in 32-bit mode
+//
+// Effective address = base + (index * scale) + displacement
+//
+// scale: 00=1, 01=2, 10=4, 11=8
+// index: register (ESP=100 means no index)
+// base:  register (EBP=101 with mod=00 means disp32 only)
+//
+table sib_scale {
+  0b00 1,
+  0b01 2,
+  0b10 4,
+  0b11 8,
+}
+
+// ============================================================================
+// 32-BIT ADDRESSING MODES
+// ============================================================================
+mode modrm32(reg_field, rm_operand) <<mod:2, reg:3, rm:3>> {
+  // mod=11: register direct
+
+  if (mod == 0b11) {
+    reg_field = reg;
+    rm_operand = reg32[rm];
+    rm_is_reg = true;
+  }
+  // mod=00: memory, no displacement
+
+  if (mod == 0b00) {
+    reg_field = reg;
+    if (rm == 0b100) {
+      // SIB byte follows
+
+      enc_extra=<<sib_scale:2, sib_index:3, sib_base:3>>;
+      rm_operand = sib_address(0b00, sib_scale, sib_index, sib_base, 0);
+    } else if (rm == 0b101) {
+      // Direct address [disp32]
+
+      enc_extra=<<disp:32>>;
+      rm_operand = [disp32];
+    } else {
+      rm_operand = [reg32[rm]];
+    }
+    rm_is_reg = false;
+  }
+  // mod=01: memory + disp8
+
+  if (mod == 0b01) {
+    reg_field = reg;
+    if (rm == 0b100) {
+      // SIB + disp8
+
+      enc_extra=<<sib_scale:2, sib_index:3, sib_base:3, disp:8/signed>>;
+      rm_operand = sib_address(0b01, sib_scale, sib_index, sib_base, disp);
+    } else {
+      enc_extra=<<disp:8/signed>>;
+      rm_operand = [reg32[rm] + disp8];
+    }
+    rm_is_reg = false;
+  }
+  // mod=10: memory + disp32
+
+  if (mod == 0b10) {
+    reg_field = reg;
+    if (rm == 0b100) {
+      // SIB + disp32
+
+      enc_extra=<<sib_scale:2, sib_index:3, sib_base:3, disp:32>>;
+      rm_operand = sib_address(0b10, sib_scale, sib_index, sib_base, disp);
+    } else {
+      enc_extra=<<disp:32>>;
+      rm_operand = [reg32[rm] + disp32];
+    }
+    rm_is_reg = false;
+  }
+}
+
+// ============================================================================
+// EXTENDED SEMANTIC MACROS
+// ============================================================================
+macro sib_address(mod, scale, index, base, disp) {
+  // Calculate SIB effective address
+
+  addr = 0;
+  // Base register (or disp32 if base=101 and mod=00)
+
+  if (base == 0b101 && mod == 0b00) {
+    addr = disp;
+    // No base, just displacement;
+
+  } else {
+    addr = reg32[base];
+  }
+  // Index register (ESP=100 means no index)
+
+  if (index != 0b100) {
+    scale_factor = 1 << scale;
+    // 1, 2, 4, or 8;
+
+    addr = addr + reg32[index] * scale_factor;
+  }
+  // Add displacement for mod=01/10
+
+  if (mod != 0b00 || base != 0b101) {
+    addr = addr + disp;
+  }
+  return addr;
+}
+
+macro set_flags_add32(a, b, result) {
+  set_flags_add(a, b, result, 32);
+}
+
+macro set_flags_sub32(a, b, result) {
+  set_flags_sub(a, b, result, 32);
+}
+
+macro set_flags_logic32(result) {
+  set_flags_logic(result, 32);
+}
+
+macro sign_extend8to32(v) {
+  if (v & 0x80) {
+    return v | 0xFFFFFF00;
+  }
+  return v;
+}
+
+macro sign_extend16to32(v) {
+  if (v & 0x8000) {
+    return v | 0xFFFF0000;
+  }
+  return v;
+}
+
+macro read_rm32(mod, rm, disp) {
+  if (mod == 0b11) {
+    return reg32[rm];
+  } else {
+    return mem32[effective_address32(mod, rm, disp)];
+  }
+}
+
+macro write_rm32(mod, rm, disp, val) {
+  if (mod == 0b11) {
+    reg32[rm] = val;
+  } else {
+    mem32[effective_address32(mod, rm, disp)] = val;
+  }
+}
+
+// ============================================================================
+// 32-BIT DATA TRANSFER INSTRUCTIONS
+// ============================================================================
+// MOV r/m32, r32
+opcode <<0x89:8, mod:2, reg:3, rm:3>> {
+  name mov;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    write_rm32(mod, rm, disp, reg32[reg]);
+  }
+}
+
+// MOV r32, r/m32
+opcode <<0x8B:8, mod:2, reg:3, rm:3>> {
+  name mov;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    reg32[reg] = read_rm32(mod, rm, disp);
+  }
+}
+
+// MOV EAX, moffs32
+opcode <<0xA1:8, addr:32>> {
+  name mov;
+  reg eax;
+  moffs32 [addr];
+  sem {
+    eax = mem32[addr];
+  }
+}
+
+// MOV moffs32, EAX
+opcode <<0xA3:8, addr:32>> {
+  name mov;
+  moffs32 [addr];
+  reg eax;
+  sem {
+    mem32[addr] = eax;
+  }
+}
+
+// MOV r32, imm32 (short form)
+opcode <<0b10111:5, reg:3, imm:32>> {
+  name mov;
+  reg32 reg32[reg];
+  imm32 imm;
+  sem {
+    reg32[reg] = imm;
+  }
+}
+
+// MOV r/m32, imm32
+opcode <<0xC7:8, mod:2, 0b000:3, rm:3, imm:32>> {
+  name mov;
+  rm32 modrm32[mod, rm];
+  imm32 imm;
+  sem {
+    write_rm32(mod, rm, disp, imm);
+  }
+}
+
+// --- MOVSX (Move with Sign-Extension) ---
+// MOVSX r16, r/m8
+opcode <<0x0F:8, 0xBE:8, mod:2, reg:3, rm:3>> {
+  name movsx;
+  reg16 reg16[reg];
+  rm8 modrm32[mod, rm];
+  sem {
+    reg16[reg] = sign_extend8to16(read_rm8(mod, rm, disp));
+  }
+}
+
+// MOVSX r32, r/m8
+opcode <<0x0F:8, 0xBE:8, mod:2, reg:3, rm:3>> {
+  name movsx;
+  reg32 reg32[reg];
+  rm8 modrm32[mod, rm];
+  sem {
+    reg32[reg] = sign_extend8to32(read_rm8(mod, rm, disp));
+  }
+}
+
+// MOVSX r32, r/m16
+opcode <<0x0F:8, 0xBF:8, mod:2, reg:3, rm:3>> {
+  name movsx;
+  reg32 reg32[reg];
+  rm16 modrm32[mod, rm];
+  sem {
+    reg32[reg] = sign_extend16to32(read_rm16(mod, rm, disp));
+  }
+}
+
+// --- MOVZX (Move with Zero-Extension) ---
+// MOVZX r16, r/m8
+opcode <<0x0F:8, 0xB6:8, mod:2, reg:3, rm:3>> {
+  name movzx;
+  reg16 reg16[reg];
+  rm8 modrm32[mod, rm];
+  sem {
+    reg16[reg] = read_rm8(mod, rm, disp);
+  }
+}
+
+// MOVZX r32, r/m8
+opcode <<0x0F:8, 0xB6:8, mod:2, reg:3, rm:3>> {
+  name movzx;
+  reg32 reg32[reg];
+  rm8 modrm32[mod, rm];
+  sem {
+    reg32[reg] = read_rm8(mod, rm, disp);
+  }
+}
+
+// MOVZX r32, r/m16
+opcode <<0x0F:8, 0xB7:8, mod:2, reg:3, rm:3>> {
+  name movzx;
+  reg32 reg32[reg];
+  rm16 modrm32[mod, rm];
+  sem {
+    reg32[reg] = read_rm16(mod, rm, disp);
+  }
+}
+
+// --- PUSH/POP 32-bit ---
+// PUSH r32 (short form)
+opcode <<0b01010:5, reg:3>> {
+  name push;
+  reg32 reg32[reg];
+  sem {
+    esp = esp - 4;
+    mem32[ss::esp] = reg32[reg];
+  }
+}
+
+// PUSH imm32
+opcode <<0x68:8, imm:32>> {
+  name push;
+  imm32 imm;
+  sem {
+    esp = esp - 4;
+    mem32[ss::esp] = imm;
+  }
+}
+
+// POP r32 (short form)
+opcode <<0b01011:5, reg:3>> {
+  name pop;
+  reg32 reg32[reg];
+  sem {
+    reg32[reg] = mem32[ss::esp];
+    esp = esp + 4;
+  }
+}
+
+// PUSHAD
+opcode <<0x60:8>> {
+  name pushad;
+  sem {
+    tmp = esp;
+    esp = esp - 4;
+    mem32[ss::esp] = eax;
+    esp = esp - 4;
+    mem32[ss::esp] = ecx;
+    esp = esp - 4;
+    mem32[ss::esp] = edx;
+    esp = esp - 4;
+    mem32[ss::esp] = ebx;
+    esp = esp - 4;
+    mem32[ss::esp] = tmp;
+    esp = esp - 4;
+    mem32[ss::esp] = ebp;
+    esp = esp - 4;
+    mem32[ss::esp] = esi;
+    esp = esp - 4;
+    mem32[ss::esp] = edi;
+  }
+}
+
+// POPAD
+opcode <<0x61:8>> {
+  name popad;
+  sem {
+    edi = mem32[ss::esp];
+    esp = esp + 4;
+    esi = mem32[ss::esp];
+    esp = esp + 4;
+    ebp = mem32[ss::esp];
+    esp = esp + 4;
+    esp = esp + 4;
+    // skip ESP
+
+    ebx = mem32[ss::esp];
+    esp = esp + 4;
+    edx = mem32[ss::esp];
+    esp = esp + 4;
+    ecx = mem32[ss::esp];
+    esp = esp + 4;
+    eax = mem32[ss::esp];
+    esp = esp + 4;
+  }
+}
+
+// PUSHFD
+opcode <<0x9C:8>> {
+  name pushfd;
+  sem {
+    esp = esp - 4;
+    mem32[ss::esp] = eflags;
+  }
+}
+
+// POPFD
+opcode <<0x9D:8>> {
+  name popfd;
+  sem {
+    eflags = mem32[ss::esp];
+    esp = esp + 4;
+  }
+}
+
+// --- CWDE/CDQ ---
+// CWDE - Convert Word to Doubleword (sign-extend AX to EAX)
+opcode <<0x98:8>> {
+  name cwde;
+  sem {
+    eax = sign_extend16to32(ax);
+  }
+}
+
+// CDQ - Convert Doubleword to Quadword (sign-extend EAX to EDX:EAX)
+opcode <<0x99:8>> {
+  name cdq;
+  sem {
+    if (eax & 0x80000000) {
+      edx = 0xFFFFFFFF;
+    } else {
+      edx = 0;
+    }
+  }
+}
+
+// --- BSWAP (486+) ---
+// BSWAP r32 - Byte swap
+opcode <<0x0F:8, 0b11001:5, reg:3>> {
+  name bswap;
+  reg32 reg32[reg];
+  sem {
+    v = reg32[reg];
+    reg32[reg] = (v & 0xFF) << 24 | (v & 0xFF00) << 8 | v >> 8 & 0xFF00 | v >> 24 & 0xFF;
+  }
+}
+
+// --- XCHG 32-bit ---
+// XCHG EAX, r32 (short form)
+opcode <<0b10010:5, reg:3>> {
+  name xchg;
+  reg eax;
+  reg32 reg32[reg];
+  sem {
+    tmp = eax;
+    eax = reg32[reg];
+    reg32[reg] = tmp;
+  }
+}
+
+// XCHG r/m32, r32
+opcode <<0x87:8, mod:2, reg:3, rm:3>> {
+  name xchg;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    tmp = read_rm32(mod, rm, disp);
+    write_rm32(mod, rm, disp, reg32[reg]);
+    reg32[reg] = tmp;
+  }
+}
+
+// --- CMPXCHG (486+) ---
+// CMPXCHG r/m8, r8
+opcode <<0x0F:8, 0xB0:8, mod:2, reg:3, rm:3>> {
+  name cmpxchg;
+  rm8 modrm32[mod, rm];
+  reg8 reg8[reg];
+  sem {
+    val = read_rm8(mod, rm, disp);
+    if (al == val) {
+      ZF = 1;
+      write_rm8(mod, rm, disp, reg8[reg]);
+    } else {
+      ZF = 0;
+      al = val;
+    }
+  }
+}
+
+// CMPXCHG r/m32, r32
+opcode <<0x0F:8, 0xB1:8, mod:2, reg:3, rm:3>> {
+  name cmpxchg;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    val = read_rm32(mod, rm, disp);
+    if (eax == val) {
+      ZF = 1;
+      write_rm32(mod, rm, disp, reg32[reg]);
+    } else {
+      ZF = 0;
+      eax = val;
+    }
+  }
+}
+
+// --- XADD (486+) ---
+// XADD r/m8, r8
+opcode <<0x0F:8, 0xC0:8, mod:2, reg:3, rm:3>> {
+  name xadd;
+  rm8 modrm32[mod, rm];
+  reg8 reg8[reg];
+  sem {
+    tmp = read_rm8(mod, rm, disp);
+    write_rm8(mod, rm, disp, tmp + reg8[reg]);
+    reg8[reg] = tmp;
+    set_flags_add(tmp, reg8[reg], tmp + reg8[reg], 8);
+  }
+}
+
+// XADD r/m32, r32
+opcode <<0x0F:8, 0xC1:8, mod:2, reg:3, rm:3>> {
+  name xadd;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    tmp = read_rm32(mod, rm, disp);
+    write_rm32(mod, rm, disp, tmp + reg32[reg]);
+    reg32[reg] = tmp;
+    set_flags_add32(tmp, reg32[reg], tmp + reg32[reg]);
+  }
+}
+
+// ============================================================================
+// 32-BIT ARITHMETIC INSTRUCTIONS
+// ============================================================================
+// ADD r/m32, r32
+opcode <<0x01:8, mod:2, reg:3, rm:3>> {
+  name add;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    a = read_rm32(mod, rm, disp);
+    b = reg32[reg];
+    result = a + b;
+    set_flags_add32(a, b, result);
+    write_rm32(mod, rm, disp, result & 0xFFFFFFFF);
+  }
+}
+
+// ADD r32, r/m32
+opcode <<0x03:8, mod:2, reg:3, rm:3>> {
+  name add;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    a = reg32[reg];
+    b = read_rm32(mod, rm, disp);
+    result = a + b;
+    set_flags_add32(a, b, result);
+    reg32[reg] = result & 0xFFFFFFFF;
+  }
+}
+
+// ADD EAX, imm32
+opcode <<0x05:8, imm:32>> {
+  name add;
+  reg eax;
+  imm32 imm;
+  sem {
+    a = eax;
+    result = a + imm;
+    set_flags_add32(a, imm, result);
+    eax = result & 0xFFFFFFFF;
+  }
+}
+
+// ADD r/m32, imm32
+opcode <<0x81:8, mod:2, 0b000:3, rm:3, imm:32>> {
+  name add;
+  rm32 modrm32[mod, rm];
+  imm32 imm;
+  sem {
+    a = read_rm32(mod, rm, disp);
+    result = a + imm;
+    set_flags_add32(a, imm, result);
+    write_rm32(mod, rm, disp, result & 0xFFFFFFFF);
+  }
+}
+
+// ADD r/m32, imm8 (sign-extended)
+opcode <<0x83:8, mod:2, 0b000:3, rm:3, imm:8/signed>> {
+  name add;
+  rm32 modrm32[mod, rm];
+  imm8 imm;
+  sem {
+    a = read_rm32(mod, rm, disp);
+    b = sign_extend8to32(imm);
+    result = a + b;
+    set_flags_add32(a, b, result);
+    write_rm32(mod, rm, disp, result & 0xFFFFFFFF);
+  }
+}
+
+// SUB r/m32, r32
+opcode <<0x29:8, mod:2, reg:3, rm:3>> {
+  name sub;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    a = read_rm32(mod, rm, disp);
+    b = reg32[reg];
+    result = a - b;
+    set_flags_sub32(a, b, result);
+    write_rm32(mod, rm, disp, result & 0xFFFFFFFF);
+  }
+}
+
+// SUB r32, r/m32
+opcode <<0x2B:8, mod:2, reg:3, rm:3>> {
+  name sub;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    a = reg32[reg];
+    b = read_rm32(mod, rm, disp);
+    result = a - b;
+    set_flags_sub32(a, b, result);
+    reg32[reg] = result & 0xFFFFFFFF;
+  }
+}
+
+// SUB EAX, imm32
+opcode <<0x2D:8, imm:32>> {
+  name sub;
+  reg eax;
+  imm32 imm;
+  sem {
+    a = eax;
+    result = a - imm;
+    set_flags_sub32(a, imm, result);
+    eax = result & 0xFFFFFFFF;
+  }
+}
+
+// CMP r/m32, r32
+opcode <<0x39:8, mod:2, reg:3, rm:3>> {
+  name cmp;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    a = read_rm32(mod, rm, disp);
+    b = reg32[reg];
+    result = a - b;
+    set_flags_sub32(a, b, result);
+  }
+}
+
+// CMP r32, r/m32
+opcode <<0x3B:8, mod:2, reg:3, rm:3>> {
+  name cmp;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    a = reg32[reg];
+    b = read_rm32(mod, rm, disp);
+    result = a - b;
+    set_flags_sub32(a, b, result);
+  }
+}
+
+// CMP EAX, imm32
+opcode <<0x3D:8, imm:32>> {
+  name cmp;
+  reg eax;
+  imm32 imm;
+  sem {
+    a = eax;
+    result = a - imm;
+    set_flags_sub32(a, imm, result);
+  }
+}
+
+// INC r32 (short form)
+opcode <<0b01000:5, reg:3>> {
+  name inc;
+  reg32 reg32[reg];
+  sem {
+    a = reg32[reg];
+    result = a + 1;
+    old_cf = CF;
+    set_flags_add32(a, 1, result);
+    CF = old_cf;
+    reg32[reg] = result & 0xFFFFFFFF;
+  }
+}
+
+// DEC r32 (short form)
+opcode <<0b01001:5, reg:3>> {
+  name dec;
+  reg32 reg32[reg];
+  sem {
+    a = reg32[reg];
+    result = a - 1;
+    old_cf = CF;
+    set_flags_sub32(a, 1, result);
+    CF = old_cf;
+    reg32[reg] = result & 0xFFFFFFFF;
+  }
+}
+
+// MUL r/m32 (EDX:EAX = EAX * r/m32)
+opcode <<0xF7:8, mod:2, 0b100:3, rm:3>> {
+  name mul;
+  rm32 modrm32[mod, rm];
+  sem {
+    result = (uint64_t)eax * read_rm32(mod, rm, disp);
+    eax = result & 0xFFFFFFFF;
+    edx = result >> 32 & 0xFFFFFFFF;
+    CF = edx != 0 ? 1 : 0;
+    OF = CF;
+  }
+}
+
+// IMUL r/m32 (EDX:EAX = EAX * r/m32, signed)
+opcode <<0xF7:8, mod:2, 0b101:3, rm:3>> {
+  name imul;
+  rm32 modrm32[mod, rm];
+  sem {
+    result = (int64_t)(int32_t)eax * (int64_t)(int32_t)read_rm32(mod, rm, disp);
+    eax = result & 0xFFFFFFFF;
+    edx = result >> 32 & 0xFFFFFFFF;
+    CF = edx != (eax & 0x80000000 ? 0xFFFFFFFF : 0) ? 1 : 0;
+    OF = CF;
+  }
+}
+
+// IMUL r32, r/m32 (two-operand form, 386+)
+opcode <<0x0F:8, 0xAF:8, mod:2, reg:3, rm:3>> {
+  name imul;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    result = (int64_t)(int32_t)reg32[reg] * (int64_t)(int32_t)read_rm32(mod, rm, disp);
+    reg32[reg] = result & 0xFFFFFFFF;
+    CF = result != (int64_t)(int32_t)reg32[reg] ? 1 : 0;
+    OF = CF;
+  }
+}
+
+// IMUL r32, r/m32, imm8 (three-operand form, 386+)
+opcode <<0x6B:8, mod:2, reg:3, rm:3, imm:8/signed>> {
+  name imul;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  imm8 imm;
+  sem {
+    result = (int64_t)(int32_t)read_rm32(mod, rm, disp) * (int64_t)(int32_t)sign_extend8to32(imm);
+    reg32[reg] = result & 0xFFFFFFFF;
+    CF = result != (int64_t)(int32_t)reg32[reg] ? 1 : 0;
+    OF = CF;
+  }
+}
+
+// IMUL r32, r/m32, imm32 (three-operand form, 386+)
+opcode <<0x69:8, mod:2, reg:3, rm:3, imm:32>> {
+  name imul;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  imm32 imm;
+  sem {
+    result = (int64_t)(int32_t)read_rm32(mod, rm, disp) * (int64_t)(int32_t)imm;
+    reg32[reg] = result & 0xFFFFFFFF;
+    CF = result != (int64_t)(int32_t)reg32[reg] ? 1 : 0;
+    OF = CF;
+  }
+}
+
+// DIV r/m32 (EAX = EDX:EAX / r/m32, EDX = remainder)
+opcode <<0xF7:8, mod:2, 0b110:3, rm:3>> {
+  name div;
+  rm32 modrm32[mod, rm];
+  sem {
+    divisor = read_rm32(mod, rm, disp);
+    if (divisor == 0) {
+      raise_exception(DIV_BY_ZERO);
+    }
+    dividend = (uint64_t)edx << 32 | eax;
+    quotient = dividend / divisor;
+    remainder = dividend % divisor;
+    if (quotient > 0xFFFFFFFF) {
+      raise_exception(DIV_OVERFLOW);
+    }
+    eax = quotient;
+    edx = remainder;
+  }
+}
+
+// IDIV r/m32 (signed)
+opcode <<0xF7:8, mod:2, 0b111:3, rm:3>> {
+  name idiv;
+  rm32 modrm32[mod, rm];
+  sem {
+    divisor = (int32_t)read_rm32(mod, rm, disp);
+    if (divisor == 0) {
+      raise_exception(DIV_BY_ZERO);
+    }
+    dividend = (int64_t)edx << 32 | eax;
+    quotient = dividend / divisor;
+    remainder = dividend % divisor;
+    if (quotient > 0x7FFFFFFF || quotient < -0x80000000) {
+      raise_exception(DIV_OVERFLOW);
+    }
+    eax = quotient;
+    edx = remainder;
+  }
+}
+
+// ============================================================================
+// 32-BIT LOGICAL INSTRUCTIONS
+// ============================================================================
+// AND r/m32, r32
+opcode <<0x21:8, mod:2, reg:3, rm:3>> {
+  name and;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    result = read_rm32(mod, rm, disp) & reg32[reg];
+    set_flags_logic32(result);
+    write_rm32(mod, rm, disp, result);
+  }
+}
+
+// AND r32, r/m32
+opcode <<0x23:8, mod:2, reg:3, rm:3>> {
+  name and;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    result = reg32[reg] & read_rm32(mod, rm, disp);
+    set_flags_logic32(result);
+    reg32[reg] = result;
+  }
+}
+
+// AND EAX, imm32
+opcode <<0x25:8, imm:32>> {
+  name and;
+  reg eax;
+  imm32 imm;
+  sem {
+    result = eax & imm;
+    set_flags_logic32(result);
+    eax = result;
+  }
+}
+
+// OR r/m32, r32
+opcode <<0x09:8, mod:2, reg:3, rm:3>> {
+  name or;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    result = read_rm32(mod, rm, disp) | reg32[reg];
+    set_flags_logic32(result);
+    write_rm32(mod, rm, disp, result);
+  }
+}
+
+// OR r32, r/m32
+opcode <<0x0B:8, mod:2, reg:3, rm:3>> {
+  name or;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    result = reg32[reg] | read_rm32(mod, rm, disp);
+    set_flags_logic32(result);
+    reg32[reg] = result;
+  }
+}
+
+// OR EAX, imm32
+opcode <<0x0D:8, imm:32>> {
+  name or;
+  reg eax;
+  imm32 imm;
+  sem {
+    result = eax | imm;
+    set_flags_logic32(result);
+    eax = result;
+  }
+}
+
+// XOR r/m32, r32
+opcode <<0x31:8, mod:2, reg:3, rm:3>> {
+  name xor;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    result = read_rm32(mod, rm, disp) ^ reg32[reg];
+    set_flags_logic32(result);
+    write_rm32(mod, rm, disp, result);
+  }
+}
+
+// XOR r32, r/m32
+opcode <<0x33:8, mod:2, reg:3, rm:3>> {
+  name xor;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    result = reg32[reg] ^ read_rm32(mod, rm, disp);
+    set_flags_logic32(result);
+    reg32[reg] = result;
+  }
+}
+
+// XOR EAX, imm32
+opcode <<0x35:8, imm:32>> {
+  name xor;
+  reg eax;
+  imm32 imm;
+  sem {
+    result = eax ^ imm;
+    set_flags_logic32(result);
+    eax = result;
+  }
+}
+
+// TEST r/m32, r32
+opcode <<0x85:8, mod:2, reg:3, rm:3>> {
+  name test;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    result = read_rm32(mod, rm, disp) & reg32[reg];
+    set_flags_logic32(result);
+  }
+}
+
+// TEST EAX, imm32
+opcode <<0xA9:8, imm:32>> {
+  name test;
+  reg eax;
+  imm32 imm;
+  sem {
+    result = eax & imm;
+    set_flags_logic32(result);
+  }
+}
+
+// NOT r/m32
+opcode <<0xF7:8, mod:2, 0b010:3, rm:3>> {
+  name not;
+  rm32 modrm32[mod, rm];
+  sem {
+    write_rm32(mod, rm, disp, ~read_rm32(mod, rm, disp));
+  }
+}
+
+// NEG r/m32
+opcode <<0xF7:8, mod:2, 0b011:3, rm:3>> {
+  name neg;
+  rm32 modrm32[mod, rm];
+  sem {
+    a = read_rm32(mod, rm, disp);
+    result = 0 - a;
+    set_flags_sub32(0, a, result);
+    CF = a != 0 ? 1 : 0;
+    write_rm32(mod, rm, disp, result & 0xFFFFFFFF);
+  }
+}
+
+// ============================================================================
+// BIT MANIPULATION INSTRUCTIONS (386+)
+// ============================================================================
+// BSF r32, r/m32 - Bit Scan Forward
+opcode <<0x0F:8, 0xBC:8, mod:2, reg:3, rm:3>> {
+  name bsf;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    val = read_rm32(mod, rm, disp);
+    if (val == 0) {
+      ZF = 1;
+    } else {
+      ZF = 0;
+      bit = 0;
+      while ((val & 1) == 0) {
+        val = val >> 1;
+        bit = bit + 1;
+      }
+      reg32[reg] = bit;
+    }
+  }
+}
+
+// BSR r32, r/m32 - Bit Scan Reverse
+opcode <<0x0F:8, 0xBD:8, mod:2, reg:3, rm:3>> {
+  name bsr;
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    val = read_rm32(mod, rm, disp);
+    if (val == 0) {
+      ZF = 1;
+    } else {
+      ZF = 0;
+      bit = 31;
+      while ((val & 0x80000000) == 0) {
+        val = val << 1;
+        bit = bit - 1;
+      }
+      reg32[reg] = bit;
+    }
+  }
+}
+
+// BT r/m32, r32 - Bit Test
+opcode <<0x0F:8, 0xA3:8, mod:2, reg:3, rm:3>> {
+  name bt;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    bit = reg32[reg] & 31;
+    CF = read_rm32(mod, rm, disp) >> bit & 1;
+  }
+}
+
+// BT r/m32, imm8
+opcode <<0x0F:8, 0xBA:8, mod:2, 0b100:3, rm:3, imm:8>> {
+  name bt;
+  rm32 modrm32[mod, rm];
+  imm8 imm;
+  sem {
+    bit = imm & 31;
+    CF = read_rm32(mod, rm, disp) >> bit & 1;
+  }
+}
+
+// BTS r/m32, r32 - Bit Test and Set
+opcode <<0x0F:8, 0xAB:8, mod:2, reg:3, rm:3>> {
+  name bts;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    bit = reg32[reg] & 31;
+    val = read_rm32(mod, rm, disp);
+    CF = val >> bit & 1;
+    write_rm32(mod, rm, disp, val | 1 << bit);
+  }
+}
+
+// BTR r/m32, r32 - Bit Test and Reset
+opcode <<0x0F:8, 0xB3:8, mod:2, reg:3, rm:3>> {
+  name btr;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    bit = reg32[reg] & 31;
+    val = read_rm32(mod, rm, disp);
+    CF = val >> bit & 1;
+    write_rm32(mod, rm, disp, val & ~1 << bit);
+  }
+}
+
+// BTC r/m32, r32 - Bit Test and Complement
+opcode <<0x0F:8, 0xBB:8, mod:2, reg:3, rm:3>> {
+  name btc;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  sem {
+    bit = reg32[reg] & 31;
+    val = read_rm32(mod, rm, disp);
+    CF = val >> bit & 1;
+    write_rm32(mod, rm, disp, val ^ 1 << bit);
+  }
+}
+
+// ============================================================================
+// SHIFT INSTRUCTIONS (386+)
+// ============================================================================
+// SHLD r/m32, r32, imm8 - Double Precision Shift Left
+opcode <<0x0F:8, 0xA4:8, mod:2, reg:3, rm:3, count:8>> {
+  name shld;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  imm8 count;
+  sem {
+    cnt = count & 31;
+    if (cnt != 0) {
+      dst = read_rm32(mod, rm, disp);
+      src = reg32[reg];
+      result = dst << cnt | src >> 32 - cnt;
+      CF = dst >> 32 - cnt & 1;
+      write_rm32(mod, rm, disp, result);
+      set_flags_logic32(result);
+    }
+  }
+}
+
+// SHLD r/m32, r32, CL
+opcode <<0x0F:8, 0xA5:8, mod:2, reg:3, rm:3>> {
+  name shld;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  reg cl;
+  sem {
+    cnt = cl & 31;
+    if (cnt != 0) {
+      dst = read_rm32(mod, rm, disp);
+      src = reg32[reg];
+      result = dst << cnt | src >> 32 - cnt;
+      CF = dst >> 32 - cnt & 1;
+      write_rm32(mod, rm, disp, result);
+      set_flags_logic32(result);
+    }
+  }
+}
+
+// SHRD r/m32, r32, imm8 - Double Precision Shift Right
+opcode <<0x0F:8, 0xAC:8, mod:2, reg:3, rm:3, count:8>> {
+  name shrd;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  imm8 count;
+  sem {
+    cnt = count & 31;
+    if (cnt != 0) {
+      dst = read_rm32(mod, rm, disp);
+      src = reg32[reg];
+      result = dst >> cnt | src << 32 - cnt;
+      CF = dst >> cnt - 1 & 1;
+      write_rm32(mod, rm, disp, result);
+      set_flags_logic32(result);
+    }
+  }
+}
+
+// SHRD r/m32, r32, CL
+opcode <<0x0F:8, 0xAD:8, mod:2, reg:3, rm:3>> {
+  name shrd;
+  rm32 modrm32[mod, rm];
+  reg32 reg32[reg];
+  reg cl;
+  sem {
+    cnt = cl & 31;
+    if (cnt != 0) {
+      dst = read_rm32(mod, rm, disp);
+      src = reg32[reg];
+      result = dst >> cnt | src << 32 - cnt;
+      CF = dst >> cnt - 1 & 1;
+      write_rm32(mod, rm, disp, result);
+      set_flags_logic32(result);
+    }
+  }
+}
+
+// ============================================================================
+// SET CONDITION INSTRUCTIONS (386+)
+// ============================================================================
+// SETcc r/m8 - Set byte on condition
+table setcc {
+  0b0000 seto,
+  0b0001 setno,
+  0b0010 setb,
+  0b0011 setnb,
+  0b0100 sete,
+  0b0101 setne,
+  0b0110 setbe,
+  0b0111 setnbe,
+  0b1000 sets,
+  0b1001 setns,
+  0b1010 setp,
+  0b1011 setnp,
+  0b1100 setl,
+  0b1101 setnl,
+  0b1110 setle,
+  0b1111 setnle,
+}
+
+alias setc setb;
+alias setnc setnb;
+alias setz sete;
+alias setnz setne;
+alias setna setbe;
+alias seta setnbe;
+alias setpe setp;
+alias setpo setnp;
+alias setng setle;
+alias setg setnle;
+alias setnge setl;
+alias setge setnl;
+opcode <<0x0F:8, 0b1001:4, cc:4, mod:2, 0b000:3, rm:3>> {
+  name setcc[cc];
+  rm8 modrm32[mod, rm];
+  sem {
+    cond = false;
+    switch (cc) {
+      case 0b0000:
+        cond = OF == 1;
+      case 0b0001:
+        cond = OF == 0;
+      case 0b0010:
+        cond = CF == 1;
+      case 0b0011:
+        cond = CF == 0;
+      case 0b0100:
+        cond = ZF == 1;
+      case 0b0101:
+        cond = ZF == 0;
+      case 0b0110:
+        cond = CF == 1 || ZF == 1;
+      case 0b0111:
+        cond = CF == 0 && ZF == 0;
+      case 0b1000:
+        cond = SF == 1;
+      case 0b1001:
+        cond = SF == 0;
+      case 0b1010:
+        cond = PF == 1;
+      case 0b1011:
+        cond = PF == 0;
+      case 0b1100:
+        cond = SF != OF;
+      case 0b1101:
+        cond = SF == OF;
+      case 0b1110:
+        cond = ZF == 1 || SF != OF;
+      case 0b1111:
+        cond = ZF == 0 && SF == OF;
+    }
+    write_rm8(mod, rm, disp, cond ? 1 : 0);
+  }
+}
+
+// ============================================================================
+// CONDITIONAL MOVE INSTRUCTIONS (Pentium Pro/P6+)
+// ============================================================================
+table cmovcc {
+  0b0000 cmovo,
+  0b0001 cmovno,
+  0b0010 cmovb,
+  0b0011 cmovnb,
+  0b0100 cmove,
+  0b0101 cmovne,
+  0b0110 cmovbe,
+  0b0111 cmovnbe,
+  0b1000 cmovs,
+  0b1001 cmovns,
+  0b1010 cmovp,
+  0b1011 cmovnp,
+  0b1100 cmovl,
+  0b1101 cmovnl,
+  0b1110 cmovle,
+  0b1111 cmovnle,
+}
+
+alias cmovc cmovb;
+alias cmovnc cmovnb;
+alias cmovz cmove;
+alias cmovnz cmovne;
+alias cmovna cmovbe;
+alias cmova cmovnbe;
+alias cmovpe cmovp;
+alias cmovpo cmovnp;
+alias cmovng cmovle;
+alias cmovg cmovnle;
+alias cmovnge cmovl;
+alias cmovge cmovnl;
+opcode <<0x0F:8, 0b0100:4, cc:4, mod:2, reg:3, rm:3>> {
+  name cmovcc[cc];
+  reg32 reg32[reg];
+  rm32 modrm32[mod, rm];
+  sem {
+    cond = false;
+    switch (cc) {
+      case 0b0000:
+        cond = OF == 1;
+      case 0b0001:
+        cond = OF == 0;
+      case 0b0010:
+        cond = CF == 1;
+      case 0b0011:
+        cond = CF == 0;
+      case 0b0100:
+        cond = ZF == 1;
+      case 0b0101:
+        cond = ZF == 0;
+      case 0b0110:
+        cond = CF == 1 || ZF == 1;
+      case 0b0111:
+        cond = CF == 0 && ZF == 0;
+      case 0b1000:
+        cond = SF == 1;
+      case 0b1001:
+        cond = SF == 0;
+      case 0b1010:
+        cond = PF == 1;
+      case 0b1011:
+        cond = PF == 0;
+      case 0b1100:
+        cond = SF != OF;
+      case 0b1101:
+        cond = SF == OF;
+      case 0b1110:
+        cond = ZF == 1 || SF != OF;
+      case 0b1111:
+        cond = ZF == 0 && SF == OF;
+    }
+    if (cond) {
+      reg32[reg] = read_rm32(mod, rm, disp);
+    }
+  }
+}
+
+// ============================================================================
+// CONTROL TRANSFER (32-bit extensions)
+// ============================================================================
+// JMP rel32 (near)
+opcode <<0xE9:8, disp:32/signed>> {
+  name jmp;
+  rel32 disp;
+  sem {
+    eip = eip + disp + 5;
+  }
+}
+
+// Jcc rel32 (near, 386+)
+opcode <<0x0F:8, 0b1000:4, cc:4, disp:32/signed>> {
+  name jcc[cc];
+  rel32 disp;
+  sem {
+    take = false;
+    switch (cc) {
+      case 0b0000:
+        take = OF == 1;
+      case 0b0001:
+        take = OF == 0;
+      case 0b0010:
+        take = CF == 1;
+      case 0b0011:
+        take = CF == 0;
+      case 0b0100:
+        take = ZF == 1;
+      case 0b0101:
+        take = ZF == 0;
+      case 0b0110:
+        take = CF == 1 || ZF == 1;
+      case 0b0111:
+        take = CF == 0 && ZF == 0;
+      case 0b1000:
+        take = SF == 1;
+      case 0b1001:
+        take = SF == 0;
+      case 0b1010:
+        take = PF == 1;
+      case 0b1011:
+        take = PF == 0;
+      case 0b1100:
+        take = SF != OF;
+      case 0b1101:
+        take = SF == OF;
+      case 0b1110:
+        take = ZF == 1 || SF != OF;
+      case 0b1111:
+        take = ZF == 0 && SF == OF;
+    }
+    if (take) {
+      eip = eip + disp + 6;
+    }
+  }
+}
+
+// CALL rel32 (near)
+opcode <<0xE8:8, disp:32/signed>> {
+  name call;
+  rel32 disp;
+  sem {
+    esp = esp - 4;
+    mem32[ss::esp] = eip + 5;
+    eip = eip + disp + 5;
+  }
+}
+
+// JECXZ rel8 (32-bit version of JCXZ)
+opcode <<0xE3:8, disp:8/signed>> {
+  name jecxz;
+  rel8 disp;
+  sem {
+    if (ecx == 0) {
+      eip = eip + disp + 2;
+    }
+  }
+}
+
+// LOOP variants use ECX in 32-bit mode (address-size dependent)
+// ============================================================================
+// SYSTEM INSTRUCTIONS (386+)
+// ============================================================================
+// LGDT m16&32 - Load Global Descriptor Table Register
+opcode <<0x0F:8, 0x01:8, mod:2, 0b010:3, rm:3>> {
+  where mod != 0b11;
+  name lgdt;
+  mem modrm32[mod, rm];
+  sem {
+    addr = effective_address32(mod, rm, disp);
+    'gdtr.limit' = mem16[addr];
+    'gdtr.base' = mem32[addr + 2];
+  }
+}
+
+// SGDT m16&32 - Store Global Descriptor Table Register
+opcode <<0x0F:8, 0x01:8, mod:2, 0b000:3, rm:3>> {
+  where mod != 0b11;
+  name sgdt;
+  mem modrm32[mod, rm];
+  sem {
+    addr = effective_address32(mod, rm, disp);
+    mem16[addr] = 'gdtr.limit';
+    mem32[addr + 2] = 'gdtr.base';
+  }
+}
+
+// LIDT m16&32 - Load Interrupt Descriptor Table Register
+opcode <<0x0F:8, 0x01:8, mod:2, 0b011:3, rm:3>> {
+  where mod != 0b11;
+  name lidt;
+  mem modrm32[mod, rm];
+  sem {
+    addr = effective_address32(mod, rm, disp);
+    'idtr.limit' = mem16[addr];
+    'idtr.base' = mem32[addr + 2];
+  }
+}
+
+// SIDT m16&32 - Store Interrupt Descriptor Table Register
+opcode <<0x0F:8, 0x01:8, mod:2, 0b001:3, rm:3>> {
+  where mod != 0b11;
+  name sidt;
+  mem modrm32[mod, rm];
+  sem {
+    addr = effective_address32(mod, rm, disp);
+    mem16[addr] = 'idtr.limit';
+    mem32[addr + 2] = 'idtr.base';
+  }
+}
+
+// LLDT r/m16 - Load Local Descriptor Table Register
+opcode <<0x0F:8, 0x00:8, mod:2, 0b010:3, rm:3>> {
+  name lldt;
+  rm16 modrm32[mod, rm];
+  sem {
+    ldtr = read_rm16(mod, rm, disp);
+  }
+}
+
+// SLDT r/m16 - Store Local Descriptor Table Register
+opcode <<0x0F:8, 0x00:8, mod:2, 0b000:3, rm:3>> {
+  name sldt;
+  rm16 modrm32[mod, rm];
+  sem {
+    write_rm16(mod, rm, disp, ldtr);
+  }
+}
+
+// LTR r/m16 - Load Task Register
+opcode <<0x0F:8, 0x00:8, mod:2, 0b011:3, rm:3>> {
+  name ltr;
+  rm16 modrm32[mod, rm];
+  sem {
+    tr = read_rm16(mod, rm, disp);
+  }
+}
+
+// STR r/m16 - Store Task Register
+opcode <<0x0F:8, 0x00:8, mod:2, 0b001:3, rm:3>> {
+  name str;
+  rm16 modrm32[mod, rm];
+  sem {
+    write_rm16(mod, rm, disp, tr);
+  }
+}
+
+// LMSW r/m16 - Load Machine Status Word (CR0 bits 0-3)
+opcode <<0x0F:8, 0x01:8, mod:2, 0b110:3, rm:3>> {
+  name lmsw;
+  rm16 modrm32[mod, rm];
+  sem {
+    cr0 = cr0 & 0xFFFFFFF0 | read_rm16(mod, rm, disp) & 0x000F;
+  }
+}
+
+// SMSW r/m16 - Store Machine Status Word
+opcode <<0x0F:8, 0x01:8, mod:2, 0b100:3, rm:3>> {
+  name smsw;
+  rm16 modrm32[mod, rm];
+  sem {
+    write_rm16(mod, rm, disp, cr0 & 0xFFFF);
+  }
+}
+
+// CLTS - Clear Task-Switched Flag in CR0
+opcode <<0x0F:8, 0x06:8>> {
+  name clts;
+  sem {
+    cr0 = cr0 & ~0x08;
+  }
+}
+
+// INVD - Invalidate Cache (486+)
+opcode <<0x0F:8, 0x08:8>> {
+  name invd;
+  sem {
+    invalidate_cache();
+  }
+}
+
+// WBINVD - Write Back and Invalidate Cache (486+)
+opcode <<0x0F:8, 0x09:8>> {
+  name wbinvd;
+  sem {
+    writeback_and_invalidate_cache();
+  }
+}
+
+// INVLPG m - Invalidate TLB Entry (486+)
+opcode <<0x0F:8, 0x01:8, mod:2, 0b111:3, rm:3>> {
+  where mod != 0b11;
+  name invlpg;
+  mem modrm32[mod, rm];
+  sem {
+    invalidate_tlb_entry(effective_address32(mod, rm, disp));
+  }
+}
+
+// --- Control Register Access ---
+// MOV r32, CRn
+opcode <<0x0F:8, 0x20:8, 0b11:2, cr:3, reg:3>> {
+  name mov;
+  reg32 reg32[reg];
+  creg creg[cr];
+  sem {
+    reg32[reg] = creg[cr];
+  }
+}
+
+// MOV CRn, r32
+opcode <<0x0F:8, 0x22:8, 0b11:2, cr:3, reg:3>> {
+  name mov;
+  creg creg[cr];
+  reg32 reg32[reg];
+  sem {
+    creg[cr] = reg32[reg];
+  }
+}
+
+// MOV r32, DRn
+opcode <<0x0F:8, 0x21:8, 0b11:2, dr:3, reg:3>> {
+  name mov;
+  reg32 reg32[reg];
+  dreg dreg[dr];
+  sem {
+    reg32[reg] = dreg[dr];
+  }
+}
+
+// MOV DRn, r32
+opcode <<0x0F:8, 0x23:8, 0b11:2, dr:3, reg:3>> {
+  name mov;
+  dreg dreg[dr];
+  reg32 reg32[reg];
+  sem {
+    dreg[dr] = reg32[reg];
+  }
+}
+
+// ============================================================================
+// MISCELLANEOUS INSTRUCTIONS
+// ============================================================================
+// CPUID (486+/Pentium)
+opcode <<0x0F:8, 0xA2:8>> {
+  name cpuid;
+  sem {
+    // Returns CPU identification in EAX, EBX, ECX, EDX
+
+    // Input: EAX = function number
+
+    cpuid_execute(eax);
+  }
+}
+
+// RDTSC - Read Time Stamp Counter (Pentium+)
+opcode <<0x0F:8, 0x31:8>> {
+  name rdtsc;
+  sem {
+    tsc = read_timestamp_counter();
+    eax = tsc & 0xFFFFFFFF;
+    edx = tsc >> 32 & 0xFFFFFFFF;
+  }
+}
+
+// RDMSR - Read Model Specific Register (Pentium+)
+opcode <<0x0F:8, 0x32:8>> {
+  name rdmsr;
+  sem {
+    val = read_msr(ecx);
+    eax = val & 0xFFFFFFFF;
+    edx = val >> 32 & 0xFFFFFFFF;
+  }
+}
+
+// WRMSR - Write Model Specific Register (Pentium+)
+opcode <<0x0F:8, 0x30:8>> {
+  name wrmsr;
+  sem {
+    val = (uint64_t)edx << 32 | eax;
+    write_msr(ecx, val);
+  }
+}
+
+// RDPMC - Read Performance Monitoring Counter (Pentium Pro+)
+opcode <<0x0F:8, 0x33:8>> {
+  name rdpmc;
+  sem {
+    val = read_pmc(ecx);
+    eax = val & 0xFFFFFFFF;
+    edx = val >> 32 & 0xFFFFFFFF;
+  }
+}
+
+// UD2 - Undefined Instruction (generates #UD exception)
+opcode <<0x0F:8, 0x0B:8>> {
+  name ud2;
+  sem {
+    raise_exception(INVALID_OPCODE);
+  }
+}
+
+// ENTER imm16, imm8 - Make Stack Frame (80186+)
+opcode <<0xC8:8, size:16, level:8>> {
+  name enter;
+  imm16 size;
+  imm8 level;
+  sem {
+    level = level & 0x1F;
+    esp = esp - 4;
+    mem32[ss::esp] = ebp;
+    frame = esp;
+    if (level > 0) {
+      for (i = 1; i < level; i++) {
+        ebp = ebp - 4;
+        esp = esp - 4;
+        mem32[ss::esp] = mem32[ss::ebp];
+      }
+      esp = esp - 4;
+      mem32[ss::esp] = frame;
+    }
+    ebp = frame;
+    esp = esp - size;
+  }
+}
+
+// LEAVE - High Level Procedure Exit (80186+)
+opcode <<0xC9:8>> {
+  name leave;
+  sem {
+    esp = ebp;
+    ebp = mem32[ss::esp];
+    esp = esp + 4;
+  }
+}
+
+// BOUND r32, m32&32 - Check Array Index Against Bounds
+opcode <<0x62:8, mod:2, reg:3, rm:3>> {
+  where mod != 0b11;
+  name bound;
+  reg32 reg32[reg];
+  mem modrm32[mod, rm];
+  sem {
+    addr = effective_address32(mod, rm, disp);
+    lower = (int32_t)mem32[addr];
+    upper = (int32_t)mem32[addr + 4];
+    index = (int32_t)reg32[reg];
+    if (index < lower || index > upper) {
+      raise_exception(BOUND_RANGE_EXCEEDED);
+    }
+  }
+}
+
