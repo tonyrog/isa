@@ -11,10 +11,11 @@ Nonterminals
     table_def
         table_entries entry table_entry
     mode_def
+        mode_list
     macro_def
-    opcode_def opcode_bits bit_field bit_options bit_option
+    opcode_def bit_pattern bit_field bit_options bit_option
         opcode_body opcode_stmt
-        operand_def fmt_pattern fmt_elem
+        operand %% fmt_pattern fmt_elem
     prefix_def
         prefix_body prefix_stmt
     pseudo_def
@@ -29,7 +30,7 @@ Nonterminals
     cond_expr or_expr and_expr bit_or_expr bit_xor_expr bit_and_expr
     eq_expr rel_expr shift_expr add_expr mul_expr unary_expr
     postfix_expr primary_expr
-    number id_or_keyword 
+    type number dec
     constraint
     opt_comment
     params
@@ -38,24 +39,28 @@ Nonterminals
 Terminals
     %% Keywords
     comment
-    version machine endian wordsize addrsize little big
+    version revision machine endian wordsize addrsize little big
     table mode macro opcode prefix pseudo alias const
     include extend override
-    sem where expand enc enc_extra fmt ea
-    reg mem imm lit suffix name
-    signed unsigned
+    sem where expand fmt
     'if' 'else' 'switch' 'case' 'default' 'for' 'while' 'do' 'return'
     true false
     %% Identifiers and literals
     id string %% qstring
     hexnum binnum octnum decnum
-    var_ref expand_var table_ref modifier
+    modifier
     %% Operators
-    '==' '!=' '<=' '>=' '&&' '||' '<<' '>>' '++' '--' '->' '...' '..' '::'
+    '==' '!=' '<=' '>=' '&&' '||' '<<' '>>' '++' '--' '..' '::'
     '=' ':' ';' ',' '.'
     '(' ')' '[' ']' '{' '}'
     '+' '-' '*' '/' '%' '&' '|' '^' '~' '!' '<' '>' '?'
-    '#'
+    reg addr mem
+    lit suffix name signed unsigned 
+    s8 s16 s32 s64
+    u8 u16 u32 u64
+    dst src src1 src2
+    target ea imm disp offset 'cond'
+    base index scale pc sp
     .
 
 Rootsymbol file.
@@ -89,6 +94,8 @@ directive -> comment : '$1'.
 
 header_directive -> version '=' number :
     {version, line('$1'), '$3'}.
+header_directive -> revision '=' string :
+    {revision, line('$1'), value('$3')}.
 header_directive -> machine '=' id :
     {machine, line('$1'), name('$3')}.
 header_directive -> endian '=' little  :
@@ -119,28 +126,33 @@ table_entry -> entry ',' comment : '$1'#entry{ comment = value('$3') }.
 table_entry -> entry ',' : '$1'.
 table_entry -> comment : '$1'.
      
-    
-
-entry -> number id_or_keyword :
+entry -> number id :
     #entry{ line=line('$2'), key='$1', value=name('$2')}.
-entry -> number id_or_keyword expr :
+entry -> number id expr :
     #entry{ line=line('$2'), key='$1', value=name('$2'), expr='$3'}.
 entry -> number number :
     #entry{ line=0, key='$1', value='$2'}.
 
-params -> id_or_keyword : [name('$1')].
-params -> params ',' id_or_keyword : '$1'++[name('$3')].
+params -> id : [name('$1')].
+params -> params ',' id : '$1'++[name('$3')].
     
 %% ============================================================================
 %% Mode definitions
 %% ============================================================================
 
-mode_def -> mode id_or_keyword '{' '}' :
-    #mode{line=line('$1'), name=name('$2') }.
-mode_def -> mode id_or_keyword '{' stmt_list '}' :
-    #mode{line=line('$1'), name=name('$2'), body='$4'}.
-mode_def -> mode id_or_keyword '(' params ')' '{' stmt_list '}' :
-    #mode{line=line('$1'), name=name('$2'), params='$4', body='$7'}.
+mode_def -> mode id '<<' bit_pattern '>>' '{' '}' :
+    #mode{line=line('$1'), name=name('$2'), pattern='$4' }.
+mode_def -> mode id '<<' bit_pattern '>>' '{' mode_list '}' :
+    #mode{line=line('$1'), name=name('$2'), pattern='$4', body='$7'}.
+mode_def -> mode id '<<' bit_pattern '>>' '(' params ')' '{' mode_list '}' :
+    #mode{line=line('$1'), name=name('$2'), pattern='$4', params='$7', body='$10'}.
+
+mode_list -> operand ';' : ['$1'].
+mode_list -> fmt '=' string ';' : [{fmt,value('$3')}].     
+mode_list -> stmt : ['$1'].
+mode_list -> mode_list stmt : '$1' ++ ['$2'].
+mode_list -> mode_list fmt '=' string ';' : '$1' ++ [{fmt,value('$4')}].
+mode_list -> mode_list operand : '$1' ++ ['$2'].
 
 %% ============================================================================
 %% Macro definitions
@@ -155,32 +167,21 @@ macro_def -> macro id '(' params ')' '{' stmt_list '}' :
 %% Opcode definitions
 %% ============================================================================
 
-opcode_def -> opcode opcode_bits '{' opcode_body '}' :
-    #opcode{ line=line('$1'), pattern='$2', body='$4'}.
-opcode_def -> opcode opcode_bits '{' constraint opcode_body '}' :
-    #opcode{ line=line('$1'), pattern='$2', constraint='$4', body='$5'}.
+opcode_def -> opcode '<<' bit_pattern '>>' '{' opcode_body '}' :
+    #opcode{ line=line('$1'), pattern='$3', body='$6'}.
+opcode_def -> opcode '<<' bit_pattern '>>' '{' constraint opcode_body '}' :
+    #opcode{ line=line('$1'), pattern='$3', constraint='$6', body='$7'}.
 
-opcode_bits -> bit_field : ['$1'].
-opcode_bits -> opcode_bits ',' bit_field : '$1' ++ ['$3'].
+bit_pattern -> bit_field : ['$1'].
+bit_pattern -> bit_pattern ',' bit_field : '$1' ++ ['$3'].
 
-bit_field -> number ':' number :
-    {const, '$1', '$3', []}.
-bit_field -> number ':' number '/' bit_options :
-    {const, '$1', '$3', '$5'}.
-bit_field -> id_or_keyword ':' number :
-    {field, name('$1'), '$3', []}.
-bit_field -> id_or_keyword ':' number '/' bit_options :
-    {field, name('$1'), '$3', '$5'}.
-bit_field -> table_ref ':' number :
-    {table_field, name('$1'), '$3', []}.
-bit_field -> table_ref ':' number '/' bit_options :
-    {table_field, name('$1'), '$3', '$5'}.
-bit_field -> table_ref '[' id ']' :
-    {table_lookup, name('$1'), name('$3')}.
-bit_field -> table_ref '[' id ',' id ']' :
-    {table_lookup, name('$1'), name('$3'), name('$5')}.
-bit_field -> table_ref '[' var_ref ']' :
-    {table_lookup, name('$1'), {var, name('$3')}}.
+bit_field -> number : {'$1', {num,8,10,"8"}, []}.
+bit_field -> number ':' number : {'$1', '$3', []}.
+bit_field -> number ':' number '/' bit_options : {'$1', '$3', '$5'}.
+bit_field -> id ':' number : {name('$1'), '$3', []}.
+bit_field -> id ':' number '/' bit_options : {name('$1'), '$3', '$5'}.
+bit_field -> id : {mode,name('$1')}.
+
 
 bit_options -> bit_option : ['$1'].
 bit_options -> bit_options '-' bit_option : '$1' ++ ['$3'].
@@ -196,37 +197,23 @@ constraint -> where expr : '$2'.
 opcode_body -> opcode_stmt : ['$1'].
 opcode_body -> opcode_body opcode_stmt : '$1' ++ ['$2'].
 
-%%opcode_stmt -> id ';' :
-%%    {mnemonic, line('$1'), name('$1')}.
-%%opcode_stmt -> var_ref  ';' :
-%%    {mnemonic_var, line('$1'), name('$1')}.
-%%opcode_stmt -> var_ref '[' var_ref ']' ';' :
-%%    {mnemonic_lookup, line('$1'), name('$1'), name('$3')}.
-%% Allow keywords that are also CPU instruction names
-%%opcode_stmt -> default  ';' :
-%%    {mnemonic, line('$1'), "default"}.
-
-opcode_stmt -> name id_or_keyword ';' :
+opcode_stmt -> name id ';' :
     {name, line('$1'), name('$2')}.
-opcode_stmt -> name var_ref ';' :
-    {name, line('$1'), {var, name('$2')}}.
-opcode_stmt -> name var_ref '[' var_ref ']'  ';' :
+opcode_stmt -> name id '[' id ']'  ';' :
     {name, line('$1'), {lookup, name('$2'), {var, name('$4')}}}.
 
-opcode_stmt -> operand_def  ';' :
-    '$1'.
-opcode_stmt -> id_or_keyword '=' expr  ';' :
+opcode_stmt -> operand  ';' : '$1'.
+opcode_stmt -> id '=' expr  ';' :
     {property, line('$1'), name('$1'), '$3'}.
 
-opcode_stmt -> suffix var_ref  ';' :
+opcode_stmt -> suffix id ';' :
     {suffix, line('$1'), {var, name('$2')}}.
-opcode_stmt -> suffix var_ref '[' var_ref ']'  ';' :
+opcode_stmt -> suffix id '[' id ']'  ';' :
     {suffix, line('$1'), {lookup, {var,name('$2')}, {var, name('$4')}}}.
-opcode_stmt -> suffix '.' id_or_keyword var_ref  ';' :
+opcode_stmt -> suffix '.' id id ';' :
     {suffix, line('$1'), name('$3'), {var, name('$4')}}.
-opcode_stmt -> suffix '.' id_or_keyword var_ref '[' expr ']'  ';' :
+opcode_stmt -> suffix '.' id id '[' expr ']'  ';' :
     {suffix, line('$1'), name('$3'), {lookup, {var, name('$4')}, {expr,'$6'}}}.
-
 
 opcode_stmt -> sem '{' stmt_list '}' opt_comment :
     #sem{line=line('$1'), body='$3', comment='$5'}.
@@ -240,54 +227,58 @@ opcode_stmt -> comment : '$1'.
 
 opt_comment -> comment : '$1'.
 opt_comment -> '$empty' : undefined.
-    
-
-operand_def -> reg id :
-    {operand, reg, {id, name('$2')}}.
-operand_def -> reg id '+' :
-    {operand, reg, {id, name('$2')++"+"}}.
-operand_def -> reg var_ref :
-    {operand, reg, {var, name('$2')}}.
-operand_def -> reg var_ref '[' var_ref ']' :
-    {operand, reg, {lookup, name('$2'), {var, name('$4')}}}.
-
-operand_def -> table_ref '[' var_ref ',' id ']' :
-    {operand_mode, name('$1'), {var, name('$3')}, name('$5')}.
-operand_def -> table_ref '[' var_ref ',' var_ref ']' :
-    {operand_mode, name('$1'), {var, name('$3')}, {var,name('$5')}}.
-
-%% Named operand with mode call: rm8 @modrm16[$mod,$rm]
-operand_def -> id table_ref '[' var_ref ',' var_ref ']' :
-    {named_operand_mode, name('$1'), name('$2'), {var, name('$4')}, {var, name('$6')}}.
-operand_def -> id_or_keyword var_ref '[' var_ref ']' :
-    {named_operand, name('$1'), {lookup, name('$2'), {var, name('$4')}}}.
 
 %% Specific operand types
-operand_def -> mem expr :
-    {operand, mem, '$2'}.
-operand_def -> imm expr :
-    {operand, imm, '$2'}.
-operand_def -> lit expr :
-    {operand, lit, '$2'}.
+operand -> type mem  expr : {operand, mem, '$1', '$3'}.
+operand -> type mem '[' expr ',' id ']' : {operand, mem, '$1', {mem,'$3','$5'}}.
+operand -> type mem '[' expr ']' ',' id : {operand, mem, '$1', {mem,'$3'}, '$6'}.
+operand -> type imm  expr : {operand, imm, '$1', '$3'}.
+operand -> type disp expr : {operand, disp, '$1', '$3'}.
+
+
+operand -> type addr expr : {operand, addr, '$1', '$3'}.
+operand -> type lit  expr : {operand, lit, '$1', '$3'}.
+operand -> reg id         :  {operand, reg, {id, name('$2')}}.
+operand -> reg id '+'     : {operand, reg, {id, name('$2')++"+"}}.
+operand -> reg id '[' id ']' :
+	       {operand, reg, {lookup, name('$2'), {var, name('$4')}}}.
+%%operand -> id '[' id ',' id ']' :
+%%    {operand_mode, name('$1'), {var, name('$3')}, name('$5')}.
+%%operand -> id id '[' id ',' id ']' :
+%%    {named_operand_mode, name('$1'), name('$2'), {var, name('$4')}, {var, name('$6')}}.
+%%operand -> id id '[' id ']' :
+%%    {named_operand, name('$1'), {lookup, name('$2'), {var, name('$4')}}}.
+
+%% operand type
+type -> s8  : {signed,8}.
+type -> s16 : {signed,16}.
+type -> s32 : {signed,32}.
+type -> s64 : {signed,63}.
+type -> u8  : {unsigned,8}.
+type -> u16 : {unsigned,16}.
+type -> u32 : {unsigned,32}.
+type -> u64 : {unsigned,63}.
+type -> unsigned ':' dec : {unsigned,'$3'}.
+type -> signed ':' dec : {signed,'$3'}.
+    
 %% Format patterns for display (e.g., "imm #$v", "abs8_x $v,x", "ind ($v),y")
-operand_def -> id_or_keyword fmt_pattern :
-    {operand_fmt, name('$1'), '$2'}.
+
+%% operand_def -> id fmt_pattern : {operand_fmt, name('$1'), '$2'}.
 
 %% Format pattern - sequence of format elements
-fmt_pattern -> fmt_elem : ['$1'].
-fmt_pattern -> fmt_pattern fmt_elem : '$1' ++ ['$2'].
+%% fmt_pattern -> fmt_elem : ['$1'].
+%% fmt_pattern -> fmt_pattern fmt_elem : '$1' ++ ['$2'].
 
 %% Format elements
-fmt_elem -> '#' : {lit, "#"}.
-fmt_elem -> var_ref : {var, name('$1')}.
-fmt_elem -> id : {id, name('$1')}.
-fmt_elem -> ',' : {lit, ","}.
-fmt_elem -> '+' : {lit, "+"}.
-fmt_elem -> ':' : {lit, ":"}.
-fmt_elem -> '-' : {lit, "-"}.
-fmt_elem -> '(' fmt_pattern ')' : {group, '$2'}.
-fmt_elem -> '[' fmt_pattern ']' : {index, '$2'}.
-fmt_elem -> '!' : {lit, "!"}.
+%% fmt_elem -> '#' : {lit, "#"}.
+%% fmt_elem -> id : {id, name('$1')}.
+%% fmt_elem -> ',' : {lit, ","}.
+%% fmt_elem -> '+' : {lit, "+"}.
+%% fmt_elem -> ':' : {lit, ":"}.
+%% fmt_elem -> '-' : {lit, "-"}.
+%% fmt_elem -> '(' fmt_pattern ')' : {group, '$2'}.
+%% fmt_elem -> '[' fmt_pattern ']' : {index, '$2'}.
+%% fmt_elem -> '!' : {lit, "!"}.
 
 %% ============================================================================
 %% Prefix definitions
@@ -314,8 +305,8 @@ pseudo_def -> pseudo id pseudo_params '{' constraint pseudo_body '}' :
     #pseudo{ line=line('$1'), name=name('$2'), params='$3', 
 	     constraint='$5', body='$6'}.
 
-pseudo_params -> var_ref : [{var,name('$1')}].
-pseudo_params -> pseudo_params ',' var_ref : '$1' ++ [{var,name('$3')}].
+pseudo_params -> id : [{var,name('$1')}].
+pseudo_params -> pseudo_params ',' id : '$1' ++ [name('$3')].
 
 pseudo_body -> expand id expr_list :
    {expand_single, name('$2'), '$3'}.
@@ -353,8 +344,8 @@ extend_def -> extend table id '{' table_entries '}' :
 extend_def -> extend table id '{' table_entries ',' '}' :
     #extend_table{line=line('$1'), name=name('$3'), entries='$5'}.
 
-override_def -> override opcode opcode_bits '{' opcode_body '}' :
-    #override_opcode{line=line('$1'), pattern='$3', body='$5'}.
+override_def -> override opcode '<<' bit_pattern '>>' '{' opcode_body '}' :
+    #override_opcode{line=line('$1'), pattern='$4', body='$7'}.
 
 override_def -> override macro id '(' params ')' '{' stmt_list '}' :
     #override_macro{line=line('$1'), name=name('$3'), params='$5', body='$8'}.
@@ -366,29 +357,14 @@ override_def -> override macro id '(' params ')' '{' stmt_list '}' :
 stmt_list -> stmt : ['$1'].
 stmt_list -> stmt_list stmt : '$1' ++ ['$2'].
 
-stmt -> enc '=' opcode_bits ';' : 
-	    #op{op='=',line=line('$2'), args=[{id,"enc"},'$3']}.
-stmt -> enc_extra '=' opcode_bits ';' : 
-	    #op{op='=',line=line('$2'), args=[{id,"enc_extra"},'$3']}.
 stmt -> unary_expr '=' expr ';' : 
 	    #op{op='=',line=line('$2'), args=['$1','$3']}.
 stmt -> postfix_expr ';' : '$1'.
 
 stmt -> 'if' '(' expr ')' stmt :
     {'if', line('$1'), '$3', '$5', []}.
-%%stmt -> 'if' '(' expr ')' '{' stmt_list '}' :
-%%    {'if', line('$1'), '$3', '$6', []}.
-
 stmt -> 'if' '(' expr ')' stmt 'else' stmt :
     {'if', line('$1'), '$3', '$5', '$7'}.
-%%stmt -> 'if' '(' expr ')' stmt 'else' '{' stmt_list '}' :
-%%    {'if', line('$1'), '$3', '$4', '$7'}.
-
-%%stmt -> 'if' '(' expr ')' '{' stmt_list '}' 'else' stmt :
-%%    {'if', line('$1'), '$3', '$6', '$9'}.
-%%stmt -> 'if' '(' expr ')' '{' stmt_list '}' 'else' '{' stmt_list '}' :
-%%    {'if', line('$1'), '$3', '$6', '$10'}.
-
 stmt -> 'switch' '(' expr ')' stmt :
     {'switch', line('$1'), '$3', '$5'}.
 stmt -> 'case' expr ':' stmt :
@@ -397,10 +373,6 @@ stmt -> 'default' ':' stmt :
     {'default', line('$1'), '$3'}.
 stmt -> 'while' '(' expr ')' stmt :
     {'while', line('$1'), '$3', '$5'}.
-%% stmt -> 'while' '(' expr ')' '{' stmt_list '}' :
-%%    {'while', line('$1'), '$3', '$6'}.
-%% stmt -> 'do' '{' stmt_list '}' while '(' expr ')' ';' :
-%%     {'do', line('$1'), '$3', '$7'}.
 stmt -> 'do' stmt 'while' '(' expr ')' ';' :
     {'do', line('$1'), '$2', '$5'}.
 
@@ -426,10 +398,6 @@ stmt -> comment : '$1'.
 %% ============================================================================
 
 expr -> cond_expr : '$1'.
-expr -> enc '=' opcode_bits : 
-	    #op{op='=', line=('$2'),args=[{id, "enc"}, '$3']}.
-expr -> enc_extra '=' opcode_bits : 
-	    #op{op='=', line=('$2'),args=[{id, "enc_extra"}, '$3']}.
 expr -> unary_expr '=' expr : 
 	    #op{op='=', line=line('$2'),args=['$1', '$3']}.
 
@@ -522,12 +490,12 @@ postfix_expr -> postfix_expr '--' :
     #op{op='---',line=line('$2'),args=['$1']}.
 
 primary_expr -> number : '$1'.
-%% primary_expr -> id : {id, name('$1')}.
 primary_expr -> id : {id, name('$1')}.
-primary_expr -> var_ref : {var, name('$1')}.
-primary_expr -> table_ref : {table, name('$1')}.
-primary_expr -> table_ref '[' expr ']' : {table_lookup, name('$1'), '$3'}.
-primary_expr -> table_ref '[' expr ',' expr ']' : {table_lookup, name('$1'), '$3', '$5'}.
+primary_expr -> pc : {id, "pc"}.
+primary_expr -> sp : {id, "sp"}.
+primary_expr -> ea : {id, "ea"}.
+primary_expr -> mem : {id, "mem"}.
+
 primary_expr -> modifier '(' expr ')' : {modifier, name('$1'), '$3'}.
 primary_expr -> true : true.
 primary_expr -> false : false.
@@ -540,15 +508,14 @@ primary_expr -> id '::' id : {seg, name('$1'), name('$3')}.
 primary_expr -> id '::' '(' expr ')' : {seg, name('$1'), '$4'}.
      
 %% Keywords that can be used as identifiers in expressions
-primary_expr -> mem : {id, "mem"}.
-primary_expr -> reg : {id, "reg"}.
-primary_expr -> imm : {id, "imm"}.
-primary_expr -> ea  : {id, "ea"}.
-primary_expr -> fmt : {id, "fmt"}.
-primary_expr -> enc : {id, "enc"}.
-primary_expr -> lit : {id, "lit"}.
-primary_expr -> signed : {id, "signed"}.
-primary_expr -> unsigned : {id, "unsigned"}.
+%%primary_expr -> mem : {id, "mem"}.
+%%primary_expr -> reg : {id, "reg"}.
+%% primary_expr -> imm : {id, "imm"}.
+%% primary_expr -> ea  : {id, "ea"}.
+%% primary_expr -> fmt : {id, "fmt"}.
+%%primary_expr -> lit : {id, "lit"}.
+%%primary_expr -> signed : {id, "signed"}.
+%%primary_expr -> unsigned : {id, "unsigned"}.
 
 %% ============================================================================
 %% Numbers
@@ -559,17 +526,19 @@ number -> binnum : parse_bin(value('$1')).
 number -> octnum : parse_oct(value('$1')).
 number -> decnum : parse_dec(value('$1')).
 
+dec -> decnum : parse_dec(value('$1')).
+
+
 %% Keywords that can also be used as identifiers in some contexts
-id_or_keyword -> id : '$1'.
-id_or_keyword -> reg : {id, line('$1'), "reg"}.
-id_or_keyword -> mem : {id, line('$1'), "mem"}.
-id_or_keyword -> imm : {id, line('$1'), "imm"}.
-id_or_keyword -> fmt : {id, line('$1'), "fmt"}.
-id_or_keyword -> enc : {id, line('$1'), "enc"}.
-id_or_keyword -> ea : {id, line('$1'), "ea"}.
-id_or_keyword -> signed : {id, line('$1'), "signed"}.
-id_or_keyword -> unsigned : {id, line('$1'), "unsigned"}.
-id_or_keyword -> mode : {id, line('$1'), "mode"}.
+%% idk -> id : '$1'.
+%% idk -> reg : {id, line('$1'), "reg"}.
+%%idk -> mem : {id, line('$1'), "mem"}.
+%%idk -> imm : {id, line('$1'), "imm"}.
+%%idk -> fmt : {id, line('$1'), "fmt"}.
+%%idk -> ea  : {id, line('$1'), "ea"}.
+%%idk -> signed : {id, line('$1'), "signed"}.
+%%idk -> unsigned : {id, line('$1'), "unsigned"}.
+%%idk -> mode : {id, line('$1'), "mode"}.
 
 %% ============================================================================
 %% Erlang code
@@ -605,11 +574,8 @@ line({_, Line}) -> Line;
 line({_, Line, _}) -> Line.
 
 name({id, _Line, Name}) -> Name;
-name({var_ref, _Line, Name}) -> Name;
-name({table_ref, _Line, Name}) -> Name;
 name({modifier, _Line, Name}) -> Name;
 name({_, _Line}) -> undefined.
-
 
 value({_, _Line, Val}) -> Val.
 

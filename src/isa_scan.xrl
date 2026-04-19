@@ -17,6 +17,7 @@ Rules.
 
 %% Keywords
 version      : {token, {version, TokenLine}}.
+revision     : {token, {revision, TokenLine}}.
 machine      : {token, {machine, TokenLine}}.
 endian       : {token, {endian, TokenLine}}.
 wordsize     : {token, {wordsize, TokenLine}}.
@@ -47,19 +48,43 @@ do           : {token, {do, TokenLine}}.
 return       : {token, {return, TokenLine}}.
 true         : {token, {true, TokenLine}}.
 false        : {token, {false, TokenLine}}.
-signed       : {token, {signed, TokenLine}}.
-unsigned     : {token, {unsigned, TokenLine}}.
 expand       : {token, {expand, TokenLine}}.
-enc          : {token, {enc, TokenLine}}.
-enc_extra    : {token, {enc_extra, TokenLine}}.
 fmt          : {token, {fmt, TokenLine}}.
-ea           : {token, {ea, TokenLine}}.
+% Semantic Types
 reg          : {token, {reg, TokenLine}}.
+addr         : {token, {addr, TokenLine}}.
 mem          : {token, {mem, TokenLine}}.
-imm          : {token, {imm, TokenLine}}.
+%% Standard Vocabulary
 lit          : {token, {lit, TokenLine}}.
 suffix       : {token, {suffix, TokenLine}}.
 name         : {token, {name, TokenLine}}.
+signed       : {token, {signed, TokenLine}}.
+unsigned     : {token, {unsigned, TokenLine}}.
+int          : {token, {int, TokenLine}}.
+s8           : {token, {s8, TokenLine}}.
+s16          : {token, {s16, TokenLine}}.
+s32          : {token, {s32, TokenLine}}.
+s64          : {token, {s64, TokenLine}}.
+u8           : {token, {u8, TokenLine}}.
+u16          : {token, {u16, TokenLine}}.
+u32          : {token, {u32, TokenLine}}.
+u64          : {token, {u64, TokenLine}}.
+
+dst          : {token, {dst, TokenLine}}.
+src          : {token, {src, TokenLine}}.
+src1         : {token, {src1, TokenLine}}.
+src2         : {token, {src2, TokenLine}}.
+target       : {token, {target, TokenLine}}.
+ea           : {token, {ea, TokenLine}}.
+imm          : {token, {imm, TokenLine}}.
+disp         : {token, {disp, TokenLine}}.
+offset       : {token, {offset, TokenLine}}.
+cond         : {token, {'cond', TokenLine}}.
+base         : {token, {base, TokenLine}}.
+index        : {token, {index, TokenLine}}.
+scale        : {token, {scale, TokenLine}}.
+pc           : {token, {pc, TokenLine}}.
+sp           : {token, {sp, TokenLine}}.
 
 %% String literals
 "(\\.|[^\"\\])*" :
@@ -77,20 +102,10 @@ name         : {token, {name, TokenLine}}.
     Name = lists:sublist(TokenChars, 3, TokenLen - 3),
     {token, {expand_var, TokenLine, Name}}.
 
-\${L}({L}|{D})* :
-    %% $name - simple variable reference
-    Name = lists:sublist(TokenChars, 2, TokenLen - 1),
-    {token, {var_ref, TokenLine, Name}}.
-
 \%{L}({L}|{D})* :
     %% %name - special modifier (like %hi, %lo, %pcrel_hi)
     Name = lists:sublist(TokenChars, 2, TokenLen - 1),
     {token, {modifier, TokenLine, Name}}.
-
-@{L}({L}|{D})* :
-    %% @name - table/mode reference
-    Name = lists:sublist(TokenChars, 2, TokenLen - 1),
-    {token, {table_ref, TokenLine, Name}}.
 
 {L}({L}|{D})* :
     %% Regular identifier (allowing dots for things like "fence.i")
@@ -113,8 +128,6 @@ name         : {token, {name, TokenLine}}.
 >>       : {token, {'>>', TokenLine}}.
 \+\+     : {token, {'++', TokenLine}}.
 --       : {token, {'--', TokenLine}}.
-->       : {token, {'->', TokenLine}}.
-\.\.\.   : {token, {'...', TokenLine}}.
 \.\.     : {token, {'..', TokenLine}}.
 ::       : {token, {'::', TokenLine}}.
 
@@ -143,7 +156,6 @@ name         : {token, {name, TokenLine}}.
 <        : {token, {'<', TokenLine}}.
 >        : {token, {'>', TokenLine}}.
 \?       : {token, {'?', TokenLine}}.
-#        : {token, {'#', TokenLine}}.
 
 %% Comments (// to end of line) 
 //[^\n\r]*         :

@@ -65,28 +65,28 @@ table joptab {
     15 data
 }
 
-opcode <<0b00:2,op:6>>> {
+opcode <<0b00:2,op:6>> {
     name optab[op];
 }
 
 opcode <<0b01:2,00:2,op:4,a:8/signed>> {
     name joptab[op];
-    imm8 a;
+    imm s8 a;
 }      
 
 opcode <<0b01:2,0b01:2,op:4,a:16/signed>> {
     name joptab[op];
-    imm16 a;
+    imm s16 a;
 }      
 
 opcode <<0b01:2,0b10:2,op:4,a:32/signed>> {
     name joptab[op];
-    imm32 a;
+    imm s32 a;
 }
 
 opcode <<0b10:2,op:3,a:3/signed>> {
     name joptab[op];
-    imm8 a;
+    imm s8 a;
 }
 
 // note! compressed double op

@@ -6,11 +6,11 @@
 %%% @end
 %%% Created : 15 Apr 2026 by Tony Rogvall <tony@rogvall.se>
 
--module(isa_format).
+-module(isa_format_v0).
 
 -export([file/1, file/2]).
 
--include("../include/isa.hrl").
+-include("isa_v0.hrl").
 
 -define(NL, $\n).
 -define(NLNL, [$\n,$\n]).
@@ -21,11 +21,11 @@ indent(I) ->
     lists:duplicate(I*2, ?BL).
 
 file(Filename) ->
-    {ok, Defs} = isa_parse:file(Filename),
+    {ok, Defs} = isa_parse_v0:file(Filename),
     format(user, Defs).
 
 file(Filename, OutputFilename) ->
-    {ok, Defs} = isa_parse:file(Filename),
+    {ok, Defs} = isa_parse_v0:file(Filename),
     {ok, Fd} = file:open(OutputFilename, [write, exclusive]),
     try format(Fd, Defs) of
 	Res ->

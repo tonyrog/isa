@@ -93,6 +93,7 @@
 	 line :: integer(),
 	 name :: string(),
 	 params = [] :: [string()],
+	 pattern = [] :: [bit_pattern()],
 	 body = [] :: [stmt()]
 	}).
 

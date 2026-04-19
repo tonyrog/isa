@@ -577,13 +577,13 @@ id_or_keyword -> mode : {id, line('$1'), "mode"}.
 
 Erlang code.
 
--include("../include/isa.hrl").
+-include("isa_v0.hrl").
 
 -export([file/1, string/1]).
 
 %% Parse a file
 file(Filename) ->
-    case isa_scan:file(Filename) of
+    case isa_scan_v0:file(Filename) of
         {ok, Tokens} ->
             parse(Tokens);
         {error, Reason} ->
@@ -592,7 +592,7 @@ file(Filename) ->
 
 %% Parse from string
 string(Str) ->
-    case isa_scan:scan_string(Str) of
+    case isa_scan_v0:scan_string(Str) of
         {ok, Tokens} ->
             parse(Tokens);
         {error, Reason} ->
