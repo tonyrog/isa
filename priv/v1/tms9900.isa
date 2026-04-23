@@ -1,0 +1,829 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+// ============================================================================
+// Texas Instruments TMS9900 Instruction Table
+// ============================================================================
+//
+// 16-bit processor used in TI-99/4A, TI-990 minicomputers
+//
+// Key characteristics:
+// - 16-bit word-addressable (addresses are word addresses)
+// - Memory-to-memory architecture (no on-chip registers)
+// - Workspace registers: 16 words in RAM pointed to by WP
+// - Big-endian
+// - Variable-length instructions (1-3 words)
+//
+// Addressing modes:
+//   Ts/Td (2-bit) + S/D register field (4-bit):
+//   00 = Rx        - Workspace register direct
+//   01 = *Rx       - Workspace register indirect
+//   10 = @ADDR     - Symbolic (direct), or @ADDR(Rx) indexed if Rx!=0
+//   11 = *Rx+      - Workspace register indirect with auto-increment
+//
+// ============================================================================
+version = 1;
+machine = "tms9900";
+endian = big;
+wordsize = 16;
+addrsize = 16;
+
+// ============================================================================
+// CPU STATE
+// ============================================================================
+cpu tms9900 {
+  // Workspace pointer - points to 16 words in RAM used as registers
+  u16 reg wp;
+
+  // Program counter
+  u16 reg pc;
+
+  // Status register
+  u16 reg st;
+
+  // Status flags (bits in ST)
+  flag LGT;    // Logical Greater Than (bit 0)
+  flag AGT;    // Arithmetic Greater Than (bit 1)
+  flag EQ;     // Equal (bit 2)
+  flag C;      // Carry (bit 3)
+  flag OV;     // Overflow (bit 4)
+  flag OP;     // Odd Parity (bit 5)
+  flag X;      // Extended operation (bit 6)
+  // bits 7-11: reserved
+  // bits 12-15: interrupt mask
+}
+
+// ============================================================================
+// WORKSPACE REGISTERS (symbolic names for R0-R15)
+// ============================================================================
+table wreg {
+  0b0000 r0,
+  0b0001 r1,
+  0b0010 r2,
+  0b0011 r3,
+  0b0100 r4,
+  0b0101 r5,
+  0b0110 r6,
+  0b0111 r7,
+  0b1000 r8,
+  0b1001 r9,
+  0b1010 r10,
+  0b1011 r11,
+  0b1100 r12,
+  0b1101 r13,
+  0b1110 r14,
+  0b1111 r15,
+}
+
+// ============================================================================
+// ADDRESSING MODES
+// ============================================================================
+// General addressing mode
+// Ts/Td = 2 bits, S/D = 4 bits (register number)
+// Exports: operand, ea (for mem modes), r (register number)
+
+mode general <<t:2, r:4>> {
+  // Rx - Workspace register direct
+  when t == 0b00:
+    reg operand = wreg[r];
+
+  // *Rx - Workspace register indirect
+  when t == 0b01:
+    addr ea = mem16[wp + r * 2];
+    mem operand = mem16[ea];
+
+  // @ADDR or @ADDR(Rx) - Symbolic/Indexed
+  when t == 0b10: <<a:16>>
+    when r == 0b0000:
+      u16 dsp = a;
+      addr ea = a;
+      mem operand = mem16[ea];
+    when r != 0b0000:
+      u16 dsp = a;
+      addr ea = a + mem16[wp + r * 2];
+      mem operand = mem16[ea];
+
+  // *Rx+ - Workspace register indirect with auto-increment
+  when t == 0b11:
+    addr ea = mem16[wp + r * 2];
+    mem operand = mem16[ea];
+    mem16[wp + r * 2] = ea + 2;
+}
+
+// ============================================================================
+// SEMANTIC MACROS
+// ============================================================================
+macro set_lae(val) {
+  LGT = val > 0;
+  AGT = (s16)val > 0;
+  EQ = val == 0;
+}
+
+macro set_laec(val, carry) {
+  set_lae(val);
+  C = carry;
+}
+
+macro set_laeco(val, carry, overflow) {
+  set_laec(val, carry);
+  OV = overflow;
+}
+
+macro set_parity(val) {
+  OP = parity(val);
+}
+
+macro read_reg(r) {
+  return mem16[wp + r * 2];
+}
+
+macro write_reg(r, val) {
+  mem16[wp + r * 2] = val;
+}
+
+// ============================================================================
+// FORMAT 1: TWO-OPERAND INSTRUCTIONS
+// ============================================================================
+// OpCode (4) | D (6) | S (6)
+// D and S are both general addressing modes (Ts/Td:2 + reg:4)
+
+// A - Add
+opcode <<0b1010:4, general d, general s>> {
+  name a;
+  dst d:operand;
+  src s:operand;
+  sem {
+    result = dst + src;
+    set_laeco(result, result > 0xFFFF, overflow_add(dst, src, result));
+    dst = result & 0xFFFF;
+  }
+}
+
+// S - Subtract
+opcode <<0b0110:4, general d, general s>> {
+  name s;
+  dst d:operand;
+  src s:operand;
+  sem {
+    result = dst - src;
+    set_laeco(result, dst >= src, overflow_sub(dst, src, result));
+    dst = result & 0xFFFF;
+  }
+}
+
+// C - Compare
+opcode <<0b1000:4, general d, general s>> {
+  name c;
+  src1 d:operand;
+  src2 s:operand;
+  sem {
+    result = src1 - src2;
+    set_lae(result & 0xFFFF);
+  }
+}
+
+// MOV - Move word
+opcode <<0b1100:4, general d, general s>> {
+  name mov;
+  dst d:operand;
+  src s:operand;
+  sem {
+    set_lae(src);
+    dst = src;
+  }
+}
+
+// MOVB - Move byte
+opcode <<0b1101:4, general d, general s>> {
+  name movb;
+  dst d:operand;
+  src s:operand;
+  sem {
+    val = src >> 8;
+    set_lae(val << 8);
+    set_parity(val);
+    dst = dst & 0x00FF | val << 8;
+  }
+}
+
+// SOC - Set Ones Corresponding (OR)
+opcode <<0b1110:4, general d, general s>> {
+  name soc;
+  dst d:operand;
+  src s:operand;
+  sem {
+    val = dst | src;
+    set_lae(val);
+    dst = val;
+  }
+}
+
+// SZC - Set Zeros Corresponding (AND NOT)
+opcode <<0b0100:4, general d, general s>> {
+  name szc;
+  dst d:operand;
+  src s:operand;
+  sem {
+    val = dst & ~src;
+    set_lae(val);
+    dst = val;
+  }
+}
+
+// ============================================================================
+// FORMAT 2: JUMP AND CRU BIT INSTRUCTIONS
+// ============================================================================
+// OpCode (8) | Signed displacement (8)
+
+// JMP - Unconditional Jump
+opcode <<0b00010000:8, d:8/signed>> {
+  name jmp;
+  s8 rel = d;
+  sem {
+    pc = pc + d * 2;
+  }
+}
+
+// JLT - Jump if Less Than (signed)
+opcode <<0b00010001:8, d:8/signed>> {
+  name jlt;
+  s8 rel = d;
+  sem {
+    if (AGT == 0 && EQ == 0) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JLE - Jump if Less Than or Equal (signed)
+opcode <<0b00010010:8, d:8/signed>> {
+  name jle;
+  s8 rel = d;
+  sem {
+    if (AGT == 0 || EQ == 1) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JEQ - Jump if Equal
+opcode <<0b00010011:8, d:8/signed>> {
+  name jeq;
+  s8 rel = d;
+  sem {
+    if (EQ == 1) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JHE - Jump if High or Equal (unsigned)
+opcode <<0b00010100:8, d:8/signed>> {
+  name jhe;
+  s8 rel = d;
+  sem {
+    if (LGT == 1 || EQ == 1) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JGT - Jump if Greater Than (signed)
+opcode <<0b00010101:8, d:8/signed>> {
+  name jgt;
+  s8 rel = d;
+  sem {
+    if (AGT == 1) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JNE - Jump if Not Equal
+opcode <<0b00010110:8, d:8/signed>> {
+  name jne;
+  s8 rel = d;
+  sem {
+    if (EQ == 0) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JNC - Jump if No Carry
+opcode <<0b00010111:8, d:8/signed>> {
+  name jnc;
+  s8 rel = d;
+  sem {
+    if (C == 0) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JOC - Jump on Carry
+opcode <<0b00011000:8, d:8/signed>> {
+  name joc;
+  s8 rel = d;
+  sem {
+    if (C == 1) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JNO - Jump if No Overflow
+opcode <<0b00011001:8, d:8/signed>> {
+  name jno;
+  s8 rel = d;
+  sem {
+    if (OV == 0) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JL - Jump if Low (unsigned less than)
+opcode <<0b00011010:8, d:8/signed>> {
+  name jl;
+  s8 rel = d;
+  sem {
+    if (LGT == 0 && EQ == 0) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JH - Jump if High (unsigned greater than)
+opcode <<0b00011011:8, d:8/signed>> {
+  name jh;
+  s8 rel = d;
+  sem {
+    if (LGT == 1 && EQ == 0) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// JOP - Jump on Odd Parity
+opcode <<0b00011100:8, d:8/signed>> {
+  name jop;
+  s8 rel = d;
+  sem {
+    if (OP == 1) {
+      pc = pc + d * 2;
+    }
+  }
+}
+
+// ============================================================================
+// FORMAT 3: LOGICAL INSTRUCTIONS (Single operand)
+// ============================================================================
+
+// CLR - Clear
+opcode <<0b000001001100:12, general m>> {
+  name clr;
+  dst m:operand;
+  sem {
+    dst = 0;
+  }
+}
+
+// NEG - Negate
+opcode <<0b000001010000:12, general m>> {
+  name neg;
+  dst m:operand;
+  sem {
+    val = -dst & 0xFFFF;
+    set_laeco(val, val != 0, dst == 0x8000);
+    dst = val;
+  }
+}
+
+// INV - Invert (NOT)
+opcode <<0b000001010100:12, general m>> {
+  name inv;
+  dst m:operand;
+  sem {
+    val = ~dst & 0xFFFF;
+    set_lae(val);
+    dst = val;
+  }
+}
+
+// INC - Increment
+opcode <<0b000001011000:12, general m>> {
+  name inc;
+  dst m:operand;
+  sem {
+    result = dst + 1;
+    set_laeco(result & 0xFFFF, result > 0xFFFF, dst == 0x7FFF);
+    dst = result & 0xFFFF;
+  }
+}
+
+// INCT - Increment by Two
+opcode <<0b000001011100:12, general m>> {
+  name inct;
+  dst m:operand;
+  sem {
+    result = dst + 2;
+    set_laeco(result & 0xFFFF, result > 0xFFFF, overflow_add(dst, 2, result));
+    dst = result & 0xFFFF;
+  }
+}
+
+// DEC - Decrement
+opcode <<0b000001100000:12, general m>> {
+  name dec;
+  dst m:operand;
+  sem {
+    result = dst - 1;
+    set_laeco(result & 0xFFFF, dst > 0, dst == 0x8000);
+    dst = result & 0xFFFF;
+  }
+}
+
+// DECT - Decrement by Two
+opcode <<0b000001100100:12, general m>> {
+  name dect;
+  dst m:operand;
+  sem {
+    result = dst - 2;
+    set_laeco(result & 0xFFFF, dst >= 2, overflow_sub(dst, 2, result));
+    dst = result & 0xFFFF;
+  }
+}
+
+// BL - Branch and Link
+opcode <<0b000001101000:12, general m>> {
+  name bl;
+  src m:operand;
+  sem {
+    write_reg(11, pc);
+    pc = src;
+  }
+}
+
+// SWPB - Swap Bytes
+opcode <<0b000001101100:12, general m>> {
+  name swpb;
+  dst m:operand;
+  sem {
+    val = dst;
+    dst = (val >> 8) | (val << 8) & 0xFFFF;
+  }
+}
+
+// SETO - Set to Ones
+opcode <<0b000001110000:12, general m>> {
+  name seto;
+  dst m:operand;
+  sem {
+    dst = 0xFFFF;
+  }
+}
+
+// ABS - Absolute Value
+opcode <<0b000001110100:12, general m>> {
+  name abs;
+  dst m:operand;
+  sem {
+    val = dst;
+    if ((s16)val < 0) {
+      result = -val & 0xFFFF;
+      OV = val == 0x8000;
+      dst = result;
+    }
+    set_lae(dst);
+  }
+}
+
+// ============================================================================
+// FORMAT 4: CRU MULTI-BIT INSTRUCTIONS
+// ============================================================================
+
+// LDCR - Load CRU
+opcode <<0b0011000000:10, count:4, general m>> {
+  name ldcr;
+  src m:operand;
+  unsigned:4 nbits = count;
+  sem {
+    val = src;
+    if (count == 0) {
+      count = 16;
+    }
+    cru_out(val, count);
+    if (count <= 8) {
+      set_lae(val << 8);
+      set_parity(val);
+    } else {
+      set_lae(val);
+    }
+  }
+}
+
+// STCR - Store CRU
+opcode <<0b0011010000:10, count:4, general m>> {
+  name stcr;
+  dst m:operand;
+  unsigned:4 nbits = count;
+  sem {
+    if (count == 0) {
+      count = 16;
+    }
+    val = cru_in(count);
+    if (count <= 8) {
+      set_lae(val << 8);
+      set_parity(val);
+      dst = dst & 0x00FF | val << 8;
+    } else {
+      set_lae(val);
+      dst = val;
+    }
+  }
+}
+
+// ============================================================================
+// FORMAT 5: REGISTER SHIFT INSTRUCTIONS
+// ============================================================================
+
+// SRA - Shift Right Arithmetic
+opcode <<0b0000100000:10, count:4, r:4>> {
+  name sra;
+  reg rd = wreg[r];
+  unsigned:4 nshift = count;
+  sem {
+    if (count == 0) {
+      count = read_reg(0) & 0x0F;
+      if (count == 0) count = 16;
+    }
+    val = read_reg(r);
+    C = (val >> (count - 1)) & 1;
+    result = (s16)val >> count;
+    set_lae(result & 0xFFFF);
+    write_reg(r, result & 0xFFFF);
+  }
+}
+
+// SRL - Shift Right Logical
+opcode <<0b0000100100:10, count:4, r:4>> {
+  name srl;
+  reg rd = wreg[r];
+  unsigned:4 nshift = count;
+  sem {
+    if (count == 0) {
+      count = read_reg(0) & 0x0F;
+      if (count == 0) count = 16;
+    }
+    val = read_reg(r);
+    C = (val >> (count - 1)) & 1;
+    result = val >> count;
+    set_lae(result);
+    write_reg(r, result);
+  }
+}
+
+// SLA - Shift Left Arithmetic
+opcode <<0b0000101000:10, count:4, r:4>> {
+  name sla;
+  reg rd = wreg[r];
+  unsigned:4 nshift = count;
+  sem {
+    if (count == 0) {
+      count = read_reg(0) & 0x0F;
+      if (count == 0) count = 16;
+    }
+    val = read_reg(r);
+    C = (val >> (16 - count)) & 1;
+    result = val << count;
+    OV = (val ^ result) & 0x8000;
+    set_lae(result & 0xFFFF);
+    write_reg(r, result & 0xFFFF);
+  }
+}
+
+// SRC - Shift Right Circular
+opcode <<0b0000101100:10, count:4, r:4>> {
+  name src;
+  reg rd = wreg[r];
+  unsigned:4 nshift = count;
+  sem {
+    if (count == 0) {
+      count = read_reg(0) & 0x0F;
+      if (count == 0) count = 16;
+    }
+    val = read_reg(r);
+    result = (val >> count) | (val << (16 - count));
+    C = (result >> 15) & 1;
+    set_lae(result & 0xFFFF);
+    write_reg(r, result & 0xFFFF);
+  }
+}
+
+// ============================================================================
+// FORMAT 6: SINGLE REGISTER INSTRUCTIONS
+// ============================================================================
+
+// BLWP - Branch and Load Workspace Pointer
+opcode <<0b0000010000:10, general m>> {
+  name blwp;
+  src m:operand;
+  sem {
+    new_wp = src;
+    new_pc = mem16[new_wp + 2];
+    mem16[new_wp + 13 * 2] = wp;
+    mem16[new_wp + 14 * 2] = pc;
+    mem16[new_wp + 15 * 2] = st;
+    wp = new_wp;
+    pc = new_pc;
+  }
+}
+
+// B - Branch
+opcode <<0b0000010001:10, general m>> {
+  name b;
+  src m:operand;
+  sem {
+    pc = src;
+  }
+}
+
+// X - Execute
+opcode <<0b0000010010:10, general m>> {
+  name x;
+  src m:operand;
+  sem {
+    X = 1;
+    execute(src);
+  }
+}
+
+// ============================================================================
+// FORMAT 8: IMMEDIATE INSTRUCTIONS
+// ============================================================================
+
+// LI - Load Immediate
+opcode <<0b0000001000:10, r:4, 0b00:2, iv:16>> {
+  name li;
+  reg rd = wreg[r];
+  u16 val = iv;
+  sem {
+    set_lae(iv);
+    write_reg(r, iv);
+  }
+}
+
+// AI - Add Immediate
+opcode <<0b0000001001:10, r:4, 0b00:2, iv:16>> {
+  name ai;
+  reg rd = wreg[r];
+  u16 val = iv;
+  sem {
+    a = read_reg(r);
+    result = a + iv;
+    set_laeco(result & 0xFFFF, result > 0xFFFF, overflow_add(a, iv, result));
+    write_reg(r, result & 0xFFFF);
+  }
+}
+
+// ANDI - AND Immediate
+opcode <<0b0000001010:10, r:4, 0b00:2, iv:16>> {
+  name andi;
+  reg rd = wreg[r];
+  u16 val = iv;
+  sem {
+    result = read_reg(r) & iv;
+    set_lae(result);
+    write_reg(r, result);
+  }
+}
+
+// ORI - OR Immediate
+opcode <<0b0000001011:10, r:4, 0b00:2, iv:16>> {
+  name ori;
+  reg rd = wreg[r];
+  u16 val = iv;
+  sem {
+    result = read_reg(r) | iv;
+    set_lae(result);
+    write_reg(r, result);
+  }
+}
+
+// CI - Compare Immediate
+opcode <<0b0000001100:10, r:4, 0b00:2, iv:16>> {
+  name ci;
+  reg rs = wreg[r];
+  u16 val = iv;
+  sem {
+    a = read_reg(r);
+    set_lae(a - iv & 0xFFFF);
+  }
+}
+
+// ============================================================================
+// FORMAT 9: MISC INSTRUCTIONS
+// ============================================================================
+
+// LWPI - Load Workspace Pointer Immediate
+opcode <<0b0000001110:10, 0b000000:6, a:16>> {
+  name lwpi;
+  u16 val = addr;
+  sem {
+    wp = addr;
+  }
+}
+
+// LIMI - Load Interrupt Mask Immediate
+opcode <<0b0000001111:10, 0b000000:6, mask:16>> {
+  name limi;
+  u16 val = mask;
+  sem {
+    st = st & 0xFFF0 | mask & 0x000F;
+  }
+}
+
+// RTWP - Return with Workspace Pointer
+opcode <<0b0000001110000000:16>> {
+  name rtwp;
+  sem {
+    st = mem16[wp + 15 * 2];
+    pc = mem16[wp + 14 * 2];
+    wp = mem16[wp + 13 * 2];
+  }
+}
+
+// IDLE - Idle until interrupt
+opcode <<0b0000001101000000:16>> {
+  name idle;
+  sem {
+    halted = true;
+  }
+}
+
+// RSET - Reset
+opcode <<0b0000001101100000:16>> {
+  name rset;
+  sem {
+    st = st & 0xFFF0;
+  }
+}
+
+// CKOF - Clock Off
+opcode <<0b0000001111000000:16>> {
+  name ckof;
+  sem {
+    clock_off();
+  }
+}
+
+// CKON - Clock On
+opcode <<0b0000001110100000:16>> {
+  name ckon;
+  sem {
+    clock_on();
+  }
+}
+
+// LREX - Load or Restart Execution
+opcode <<0b0000001111100000:16>> {
+  name lrex;
+  sem {
+    lrex();
+  }
+}
+
+// ============================================================================
+// FORMAT 7: MULTIPLY/DIVIDE
+// ============================================================================
+
+// MPY - Multiply (unsigned)
+opcode <<0b0011100000:10, general m, r:4>> {
+  name mpy;
+  src m:operand;
+  dst wreg[r];
+  sem {
+    result = read_reg(r) * src;
+    write_reg(r, result >> 16);
+    write_reg(r + 1, result & 0xFFFF);
+  }
+}
+
+// DIV - Divide (unsigned)
+opcode <<0b0011110000:10, general m, r:4>> {
+  name div;
+  src m:operand;
+  dst wreg[r];
+  sem {
+    dividend = read_reg(r) << 16 | read_reg(r + 1);
+    if (src <= read_reg(r)) {
+      OV = 1;
+    } else {
+      quotient = dividend / src;
+      remainder = dividend % src;
+      write_reg(r, quotient);
+      write_reg(r + 1, remainder);
+      OV = 0;
+    }
+  }
+}

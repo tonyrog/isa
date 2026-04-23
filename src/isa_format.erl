@@ -1,8 +1,7 @@
 %%% @author Tony Rogvall <tony@rogvall.se>
 %%% @copyright (C) 2026, Tony Rogvall
 %%% @doc
-%%%    Format isa file, mostly used to transform files
-%%%    Read version 0, Write version 0 (TAB format)
+%%%    Format isa file (version 1)
 %%% @end
 %%% Created : 15 Apr 2026 by Tony Rogvall <tony@rogvall.se>
 
@@ -47,6 +46,8 @@ def(#include{filename=Filename}) ->
     ["include ", io_lib:format("~tp", [Filename]), ?NL];
 def({version,_,Vsn}) ->
     ["version = ", value(Vsn), $;, ?NL];
+def({revision,_,Rev}) ->
+    ["revision = ", $\", Rev, $\", $;, ?NL];
 def({machine,_,Mach}) ->
     ["machine = ", value(Mach), $;, ?NL];
 def({endian,_,Endian}) ->
@@ -73,7 +74,7 @@ def(M=#override_macro{}) ->
     macro("override macro", M#override_macro.name,
 	  M#override_macro.params, M#override_macro.body);
 def(M=#mode{}) ->
-    mode("mode", M#mode.name, M#mode.params, M#mode.body);
+    mode("mode", M#mode.name, M#mode.pattern, M#mode.params, M#mode.body);
 def(P=#pseudo{}) ->
     pseudo("pseudo", P#pseudo.name, P#pseudo.params, 
 	   P#pseudo.constraint,
@@ -82,9 +83,40 @@ def(#prefix{pattern=[{N,8}], body=Body}) ->
     ["prefix ", num(N), " {", ?NL,
      prefix_body(Body),
      "}", ?NLNL];
-
 def(#const{ name=Name, expr=Expr }) ->
-    ["const ", id(Name), " = ", expr(Expr), $;, ?NL].
+    ["const ", id(Name), " = ", expr(Expr), $;, ?NL];
+def(#cpu{ name=Name, body=Body}) ->
+    ["cpu ", id(Name), ?BL, ${, ?NL,
+     cpu_body(Body),
+     $},?NL].
+
+cpu_body([{comment,_,Comment}|Ds]) ->
+    [comment("  ", Comment, "\n") | cpu_body(Ds)];
+cpu_body([D, {comment,_,Comment}|Ds]) ->
+    [cpu_stmt(D), comment("  ",Comment,"\n") | cpu_body(Ds)];
+cpu_body([D|Ds]) ->
+    [ [cpu_stmt(D),?NL] | cpu_body(Ds)];
+cpu_body([]) ->
+    [].
+
+cpu_stmt({reg, _Line, Name, Type}) ->
+    [indent(1), type(Type),?BL,"reg",?BL,id(Name),$;];
+cpu_stmt({flags, _Line, Flags}) ->
+    [indent(1), "flag",?BL,cpu_flags(Flags),$;].
+
+cpu_flags(Fs) ->
+    lists:join(",", [id(F) || F <- Fs]).
+
+type({signed,8}) -> "s8";
+type({signed,16}) -> "s16";
+type({signed,32}) -> "s32";
+type({signed,64}) -> "s64";
+type({signed,{num,N,_,_}}) -> "signed:"++integer_to_list(N);
+type({unsigned,8}) -> "u8";
+type({unsigned,16}) -> "u16";
+type({unsigned,32}) -> "u32";
+type({unsigned,64}) -> "u64";
+type({unsigned,{num,N,_,_}}) -> "unsigned:"++integer_to_list(N).
 
 prefix_body([{Id,Expr}|Parts]) ->
     [ ["  ", id(Id), " = ", expr(Expr), ";", ?NL] |
@@ -113,14 +145,50 @@ macro(Type, Name, Params, Body) ->
      [[stmt(Stmt,1),?NL] || Stmt <- Body],
      $}, ?NLNL].
 
-mode(Type, Name, [], Body) ->
-    [Type, ?BL, id(Name), ?BL, ${, ?NL,
-     [[stmt(Stmt,1),?NL] || Stmt <- Body],
-     $}, ?NLNL];
-mode(Type, Name, Params, Body) ->
-    [Type, ?BL, id(Name), $(, params(Params), $), ?BL, ${, ?NL,
-     [[stmt(Stmt,1),?NL] || Stmt <- Body],
+mode(Type, Name, Pattern, _Params, Body) ->
+    [Type, ?BL, id(Name), ?BL, "<<", mode_pattern(Pattern), ">>", ?BL, ${, ?NL,
+     mode_body(Body),
      $}, ?NLNL].
+
+mode_pattern([]) ->
+    [];
+mode_pattern([{Var, Size, Opts}]) when is_list(Var) ->
+    [id(Var), $:, num(Size), mode_opts(Opts)];
+mode_pattern([{Var, Size, Opts} | Rest]) when is_list(Var) ->
+    [id(Var), $:, num(Size), mode_opts(Opts), ", " | mode_pattern(Rest)].
+
+mode_opts([]) -> "";
+mode_opts(Opts) ->
+    ["/", lists:join("-", [atom_to_list(O) || O <- Opts])].
+
+mode_body([]) ->
+    [];
+mode_body([{comment, _, Comment} | Rest]) ->
+    [comment("  ", Comment, "\n") | mode_body(Rest)];
+mode_body([{empty, _} | Rest]) ->
+    %% Skip empty statements
+    mode_body(Rest);
+mode_body([{fmt, Fmt} | Rest]) ->
+    [indent(1), "fmt = \"", Fmt, "\";", ?NL | mode_body(Rest)];
+mode_body([{operand, reg, {id, Name}} | Rest]) ->
+    [indent(1), "reg", ?BL, id(Name), $;, ?NL | mode_body(Rest)];
+mode_body([{operand, Kind, Type, Expr} | Rest]) ->
+    [indent(1), type(Type), ?BL, atom_to_list(Kind), ?BL,
+     operand_expr(Expr), $;, ?NL | mode_body(Rest)];
+mode_body([{operand, Kind, Type, Expr, {id, Extra}} | Rest]) ->
+    [indent(1), type(Type), ?BL, atom_to_list(Kind), ?BL,
+     operand_expr(Expr), $,, id(Extra), $;, ?NL | mode_body(Rest)];
+mode_body([Stmt | Rest]) ->
+    [stmt(Stmt, 1), ?NL | mode_body(Rest)].
+
+operand_expr({id, Name}) ->
+    id(Name);
+operand_expr({ind, Components}) when is_list(Components) ->
+    [$[, lists:join(",", [operand_expr(C) || C <- Components]), $]];
+operand_expr({ind, Base}) ->
+    [$[, operand_expr(Base), $]];
+operand_expr(Expr) ->
+    expr(Expr).
 
 pseudo(Type, Name, Params, Constraint, Body) ->
     [Type, ?BL, id(Name)," ",pseudo_params(Params),?BL,${, ?NL,
@@ -129,7 +197,7 @@ pseudo(Type, Name, Params, Constraint, Body) ->
      $}, ?NLNL].
 
 pseudo_params(Params) ->
-    lists:join(",", [var_ref(P) || {var,P} <- Params]).
+    lists:join(",", [id(P) || {var,P} <- Params]).
 
 pseudo_body({expand_single, Name, Exprs}) ->
     ["  ","expand ", id(Name), " ", exprs(Exprs), ?NL ];
@@ -140,28 +208,30 @@ pseudo_body({expand_multi, PseudoList}) ->
      "  ", $},?NL].
 
 opcode(Type, Pattern, Constraint, Body) ->
-    [Type, ?BL, pattern(Pattern), " {", ?NL,
+    [Type, ?BL, "<<", opcode_pattern(Pattern), ">>", " {", ?NL,
      constraint(Constraint),
      opcode_body(Body),
      "}", ?NLNL].
 
-pattern([F]) ->
+opcode_pattern([]) ->
+    [];
+opcode_pattern([F]) ->
     bit_field(F);
-pattern([F|Fs]) ->
-    [bit_field(F),$,,pattern(Fs)].
+opcode_pattern([F|Fs]) ->
+    [bit_field(F), ", ", opcode_pattern(Fs)].
 
+%% v1 bit field format: value:size or var:size/opts or mode_name
+bit_field({{num,_,_,_}=N, {num,_,_,_}=Size, Opts}) ->
+    [num(N), ":", num(Size), bit_opts(Opts)];
+bit_field({Var, {num,_,_,_}=Size, Opts}) when is_list(Var) ->
+    [id(Var), ":", num(Size), bit_opts(Opts)];
+bit_field({mode, ModeName}) ->
+    id(ModeName);
+%% Legacy v0 formats (keep for compatibility)
 bit_field({const,N,Size,Opts}) ->
     [num(N), ":", num(Size), bit_opts(Opts)];
 bit_field({field,Id,Size,Opts}) ->
-    [id(Id), ":", num(Size), bit_opts(Opts)];
-bit_field({table_field,Ref,Size,Opts}) ->
-    [$@,id(Ref), ":", num(Size), bit_opts(Opts)];
-bit_field({table_lookup,Ref,{var,V}}) ->
-    [$@,id(Ref), "[", var_ref(V), "]"];
-bit_field({table_lookup,Ref,I}) ->
-    [$@,id(Ref), "[", id(I), "]"];
-bit_field({table_lookup,Ref,I,J}) ->
-    [$@,id(Ref), "[", id(I), ",", id(J), "]"].
+    [id(Id), ":", num(Size), bit_opts(Opts)].
     
 bit_opts([]) -> "";
 bit_opts(Opts) ->
@@ -184,13 +254,13 @@ opcode_body(StmtList) ->
 %% sem blocks don't need trailing semicolon
 opcode_stmt_line(Stmt = #sem{}, I) ->
     [opcode_stmt(Stmt, I), ?NL];
+opcode_stmt_line({comment,_,Comment}, I) ->
+    [indent(I), comment("", Comment, "\n")];
 opcode_stmt_line(Stmt, I) ->
     [opcode_stmt(Stmt, I), $;, ?NL].
 
-opcode_stmt({name, _Line, {lookup,Var,{var,Index}}},I) ->
-    [indent(I), "name", ?BL, var_ref(Var), $[, id(Index), $]];
-opcode_stmt({name, _Line, {var,Var}},I) ->
-    [indent(I), "name", ?BL, var_ref(Var)];
+opcode_stmt({name, _Line, {lookup, Table, {var, Index}}},I) ->
+    [indent(I), "name", ?BL, id(Table), $[, id(Index), $]];
 opcode_stmt({name, _Line, Name},I) ->
     [indent(I),"name", ?BL, id(Name)];
 
@@ -198,45 +268,22 @@ opcode_stmt({property,_Line,Id,Expr},I) ->
     [indent(I),id(Id), " = ", expr(Expr)];
 
 opcode_stmt({suffix,_Line,{var,Var}},I) ->
-    [indent(I), "suffix", ?BL, var_ref(Var)];
+    [indent(I), "suffix", ?BL, id(Var)];
 opcode_stmt({suffix,_Line,{lookup,{var,Id},{var,Var}}},I) ->
-    [indent(I), "suffix", ?BL, var_ref(Id), $[, var_ref(Var), $]];
+    [indent(I), "suffix", ?BL, id(Id), $[, id(Var), $]];
 opcode_stmt({suffix, _Line, Suffix, {var,Var}},I) ->
-    [indent(I), "suffix", $., id(Suffix), ?BL, var_ref(Var)];
+    [indent(I), "suffix", $., id(Suffix), ?BL, id(Var)];
 opcode_stmt({suffix, _Line, Suffix, {lookup,{var, Var},{expr,Index}}},I) ->
-    [indent(I), "suffix", $., id(Suffix), ?BL, var_ref(Var),
+    [indent(I), "suffix", $., id(Suffix), ?BL, id(Var),
      $[, expr(Index), $]];
 
-opcode_stmt({operand, Name, {id, Id}},I) ->
-    [indent(I), id(Name), ?BL, id(Id)];
-opcode_stmt({operand, Name, {var, Var}},I) ->
-    [indent(I), id(Name), ?BL, var_ref(Var)];
-opcode_stmt({operand, Name, {lookup, Var, {var, IVar}}},I) ->
-    [indent(I), id(Name), ?BL, var_ref(Var),
-     $[, var_ref(IVar), $] ];
-
-opcode_stmt({operand, Name, Expr},I) ->
-    [indent(I), id(Name), ?BL, expr(Expr)];
-
-opcode_stmt({operand_fmt, Name, Pat},I) ->
-    [indent(I), id(Name), ?BL, fmt_pattern(Pat)];
-
-opcode_stmt({operand_mode, Name, {var, Var1}, {var,Var2}},I) ->
-    [indent(I), table_ref(Name), ?BL, 
-     $[, var_ref(Var1), ?COMMA, var_ref(Var2), $]];
-
-opcode_stmt({operand_mode, Name, {var, Var1}, Id},I) ->
-    [indent(I), table_ref(Name), ?BL, 
-     $[, var_ref(Var1), ?COMMA, id(Id), $]];
-
-opcode_stmt({named_operand_mode, Name, Mode, {var,Var1}, {var, Var2}},I) ->
-    [indent(I), id(Name), ?BL, table_ref(Mode),
-     $[, var_ref(Var1), ?COMMA, var_ref(Var2), $]];
-
-opcode_stmt({named_operand, Name, {lookup, Var, {var, IVar}}},I) ->
-    [indent(I), id(Name), ?BL, var_ref(Var),
-     $[, var_ref(IVar), $]];
-
+opcode_stmt({operand, reg, {id, Id}},I) ->
+    [indent(I), "reg", ?BL, id(Id)];
+opcode_stmt({operand, Kind, Type, Expr},I) ->
+    [indent(I), type(Type), ?BL, atom_to_list(Kind), ?BL, operand_expr(Expr)];
+opcode_stmt({operand, Kind, Type, Expr, Extra},I) ->
+    [indent(I), type(Type), ?BL, atom_to_list(Kind), ?BL,
+     operand_expr(Expr), $,, id(Extra)];
 
 opcode_stmt(#sem{body=[]}, I) ->
     [indent(I), "sem", ?BL, "{ }"];
@@ -325,7 +372,7 @@ fmt_pattern([]) -> [];
 fmt_pattern([E|Es]) -> [fmt_elem(E) | fmt_pattern(Es)].
 
 fmt_elem({lit,L}) -> L;
-fmt_elem({var,Var}) -> var_ref(Var);
+fmt_elem({var,Var}) -> id(Var);
 fmt_elem({id,Id})   -> id(Id);
 fmt_elem({group,G}) -> [$(,fmt_pattern(G),$)];
 fmt_elem({index,G}) -> [$[,fmt_pattern(G),$]].
@@ -338,25 +385,22 @@ expr(false) -> "false";
 expr({string,_,S}) -> io_lib:format("~tp", [S]);
 expr(Num={num,_,_,_}) -> num(Num);
 expr(N) when is_integer(N) -> [integer_to_list(N)];
+expr({fmt,Fmt}) -> ["fmt ", $\", Fmt, $\"];
 expr({id,Name}) -> id(Name);
-expr({var,Name}) -> var_ref(Name);
+expr({var,Name}) -> id(Name);
 expr({mem,Expr}) -> ["[",expr(Expr),"]"];
 expr({index,Id,Index}) -> [expr(Id),"[",expr(Index),"]"];
 expr({range,Expr1,Expr2}) -> [expr(Expr1),"..",expr(Expr2)];
 expr({seg,Seg,Id}) when is_list(Id) -> [id(Seg),"::",id(Id)];
 expr({seg,Seg,Expr}) -> [id(Seg),"::(",expr(Expr),")"];
-expr({table_ref,Name}) -> table_ref(Name);
-expr({table_lookup,Name,Expr}) -> ["@",id(Name),"[",expr(Expr),"]"];
-expr({table_lookup,Name,Expr1,Expr2}) ->
-    ["@",id(Name),"[",expr(Expr1),",",expr(Expr2),"]"];
 expr({modifier, Name, Expr}) -> ["%",id(Name), $(, expr(Expr), $)];   
 expr(X) when is_integer(X) -> integer_to_list(X);
 expr(X) when is_float(X) -> io_lib_format:fwrite_g(X);
 expr(#id{name=Name}) -> Name;
-expr(#op{op='=',args=[L={id,"enc"},R]}) ->
-    [expr(L),atom_to_list('='),pattern(R)];
-expr(#op{op='=',args=[L={id,"enc_extra"},R]}) ->
-    [expr(L),atom_to_list('='),pattern(R)];
+%%  expr(#op{op='=',args=[L={id,"enc"},R]}) ->
+%%    [expr(L),atom_to_list('='),pattern(R)];
+%%expr(#op{op='=',args=[L={id,"enc_extra"},R]}) ->
+%%    [expr(L),atom_to_list('='),pattern(R)];
 
 expr(#op{op=Op,args=[Arg]}) -> 
     case Op of
@@ -425,12 +469,6 @@ value(Atm) when is_atom(Atm) ->
     io_lib:format("~ts", [Atm]);
 value(Num={num,_N,_Base,_Num}) ->
     num(Num).
-
-var_ref(Name) ->
-    [$$|id(Name)].
-
-table_ref(Name) ->
-    [$@|id(Name)].
 
 id(Id) when is_list(Id) ->
     case is_id(Id) of

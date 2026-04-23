@@ -433,58 +433,58 @@ macro check_cc(cc) {
 // 8-BIT LOAD INSTRUCTIONS
 // ============================================================================
 // LD r, r'
-opcode <<0b01:2, dst:3, src:3>> {
-  where dst != 6 && src != 6;
+opcode <<0b01:2, d:3, s:3>> {
+  where d != 6 && s != 6
   name ld;
-  reg reg8[dst];
-  reg reg8[src];
+  reg reg8[d];
+  reg reg8[s];
   cycles = 4;
   sem {
-    reg8[dst] = reg8[src];
+    reg8[d] = reg8[s];
   }
 }
 
 // LD r, n
-opcode <<0b00:2, dst:3, 0b110:3, imm8>> {
-  where dst != 6;
+opcode <<0b00:2, d:3, 0b110:3, imm8>> {
+  where d != 6
   name ld;
-  reg reg8[dst];
-  imm8 n;
+  reg reg8[d];
+  u8 imm n;
   cycles = 7;
   sem {
-    reg8[dst] = n;
+    reg8[d] = n;
   }
 }
 
 // LD r, (HL)
-opcode <<0b01:2, dst:3, 0b110:3>> {
-  where dst != 6;
+opcode <<0b01:2, d:3, 0b110:3>> {
+  where d != 6
   name ld;
-  reg reg8[dst];
-  ind (hl);
+  reg reg8[d];
+  u16 mem [hl];
   cycles = 7;
   sem {
-    reg8[dst] = mem[hl];
+    reg8[d] = mem[hl];
   }
 }
 
 // LD (HL), r
-opcode <<0b01110:5, src:3>> {
-  where src != 6;
+opcode <<0b01110:5, s:3>> {
+  where s != 6
   name ld;
-  ind (hl);
-  reg reg8[src];
+  u16 mem[hl];
+  reg reg8[s];
   cycles = 7;
   sem {
-    mem[hl] = reg8[src];
+    mem[hl] = reg8[s];
   }
 }
 
 // LD (HL), n
 opcode <<0x36:8, imm8>> {
   name ld;
-  ind (hl);
-  imm8 n;
+  u16 mem[hl];
+  u8 imm n;
   cycles = 10;
   sem {
     mem[hl] = n;
@@ -495,7 +495,7 @@ opcode <<0x36:8, imm8>> {
 opcode <<0x0A:8>> {
   name ld;
   reg a;
-  ind (bc);
+  u16 mem[bc];
   cycles = 7;
   sem {
     a = mem[bc];
@@ -506,7 +506,7 @@ opcode <<0x0A:8>> {
 opcode <<0x1A:8>> {
   name ld;
   reg a;
-  ind (de);
+  u16 mem[de];
   cycles = 7;
   sem {
     a = mem[de];
@@ -517,7 +517,7 @@ opcode <<0x1A:8>> {
 opcode <<0x3A:8, abs16>> {
   name ld;
   reg a;
-  abs16 (nn);
+  u16 addr nn;
   cycles = 13;
   sem {
     a = mem[nn];
@@ -527,7 +527,7 @@ opcode <<0x3A:8, abs16>> {
 // LD (BC), A
 opcode <<0x02:8>> {
   name ld;
-  ind (bc);
+  u16 mem[bc];
   reg a;
   cycles = 7;
   sem {
@@ -538,7 +538,7 @@ opcode <<0x02:8>> {
 // LD (DE), A
 opcode <<0x12:8>> {
   name ld;
-  ind (de);
+  u16 mem[de];
   reg a;
   cycles = 7;
   sem {
@@ -549,7 +549,7 @@ opcode <<0x12:8>> {
 // LD (nn), A
 opcode <<0x32:8, abs16>> {
   name ld;
-  abs16 (nn);
+  u16 addr nn;
   reg a;
   cycles = 13;
   sem {
@@ -611,26 +611,26 @@ opcode <<0xED:8, 0x4F:8>> {
 
 // --- IX indexed loads ---
 // LD r, (IX+d)
-opcode <<0xDD:8, 0b01:2, dst:3, 0b110:3, idx_ix>> {
-  where dst != 6;
+opcode <<0xDD:8, 0b01:2, d:3, 0b110:3, idx_ix>> {
+  where d != 6
   name ld;
-  reg reg8[dst];
+  reg reg8[d];
   idx_ix (ix+d);
   cycles = 19;
   sem {
-    reg8[dst] = mem[ea];
+    reg8[d] = mem[ea];
   }
 }
 
 // LD (IX+d), r
-opcode <<0xDD:8, 0b01110:5, src:3, idx_ix>> {
-  where src != 6;
+opcode <<0xDD:8, 0b01110:5, s:3, idx_ix>> {
+  where s != 6
   name ld;
   idx_ix (ix+d);
-  reg reg8[src];
+  reg reg8[s];
   cycles = 19;
   sem {
-    mem[ea] = reg8[src];
+    mem[ea] = reg8[s];
   }
 }
 
@@ -647,26 +647,26 @@ opcode <<0xDD:8, 0x36:8, idx_ix, imm8>> {
 
 // --- IY indexed loads ---
 // LD r, (IY+d)
-opcode <<0xFD:8, 0b01:2, dst:3, 0b110:3, idx_iy>> {
-  where dst != 6;
+opcode <<0xFD:8, 0b01:2, d:3, 0b110:3, idx_iy>> {
+  where d != 6
   name ld;
-  reg reg8[dst];
+  reg reg8[d];
   idx_iy (iy+d);
   cycles = 19;
   sem {
-    reg8[dst] = mem[ea];
+    reg8[d] = mem[ea];
   }
 }
 
 // LD (IY+d), r
-opcode <<0xFD:8, 0b01110:5, src:3, idx_iy>> {
-  where src != 6;
+opcode <<0xFD:8, 0b01110:5, s:3, idx_iy>> {
+  where s != 6
   name ld;
   idx_iy (iy+d);
-  reg reg8[src];
+  reg reg8[s];
   cycles = 19;
   sem {
-    mem[ea] = reg8[src];
+    mem[ea] = reg8[s];
   }
 }
 
@@ -1038,7 +1038,7 @@ opcode <<0xFD:8, 0x86:8, idx_iy>> {
 
 // ADC A, r
 opcode <<0b10001:5, r:3>> {
-  where r != 6;
+  where r != 6
   name adc;
   reg a;
   reg reg8[r];

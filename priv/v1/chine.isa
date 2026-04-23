@@ -55,41 +55,50 @@ table joptab {
     5  call,
     6  literal,
     7  sys,
+}
+
+table ioptab {
     8  get,
     9  array,
-    10 enter,
-    11 leave,
-    12 set,
-    13 jop_13,
-    14 jop_14,
-    15 data
+    10  enter,
+    11  leave,
+    12  set,
+    15  data
 }
 
 opcode <<0b00:2,op:6>> {
     name optab[op];
+    // give stack semantics here
 }
 
-opcode <<0b01:2,00:2,op:4,a:8/signed>> {
+// jump instructions
+mode a2mod << sz:2,op:4 >> {
+    when sz == 0 : <<a:8/signed>>
+	;
+    when sz == 1 : <<a:16/signed>>
+	;
+    when sz == 2 : <<a:32/signed>>
+	;
+}
+    
+opcode <<0b01:2, a2mod>> {
+    where op < 8
     name joptab[op];
-    imm s8 a;
-}      
+    addr target = pc + 1 + a;
+}
 
-opcode <<0b01:2,0b01:2,op:4,a:16/signed>> {
-    name joptab[op];
-    imm s16 a;
-}      
-
-opcode <<0b01:2,0b10:2,op:4,a:32/signed>> {
-    name joptab[op];
-    imm s32 a;
+opcode <<0b01:2, a2mod>> {
+    where op >= 8
+    name ioptab[op];
+    s8 imm a;
 }
 
 opcode <<0b10:2,op:3,a:3/signed>> {
     name joptab[op];
-    imm s8 a;
+    addr target = pc + 1 + a;
 }
 
-// note! compressed double op
+// note! compressed double op opcode 0..7
 opcode <<0b11:2,a:3,b:3>> {
     // op1
     name optab[a];

@@ -9,6 +9,7 @@
 -define(__ISA_HRL__, true).
 
 -type bit_pattern() :: term().
+-type type() :: term().
 -type expr() :: term().
 -type stmt() :: term().
 -type opcode_stmt() :: term().
@@ -176,6 +177,62 @@
 	{
 	 line :: integer(),
 	 filename :: string()
+	}).
+
+%% CPU state definition
+-record(cpu,
+	{
+	 line :: integer(),
+	 name :: string(),
+	 body = [] ::
+	   [{reg, Line::integer(), string(), type()} |
+	    {flags, Line::integer(), [string()]} |
+	    #comment{}
+	   ]
+	}).
+
+%% Operand specification - fully describes an instruction operand
+%% Used for disassembly, assembly, and semantic analysis
+-record(operand,
+	{
+	 line :: integer(),
+	 %% Position in instruction: dst, src, src1, src2, or custom name
+	 pos :: dst | src | src1 | src2 | atom(),
+	 %% Data size: u8, s8, u16, s16, u32, s32, etc.
+	 size :: atom(),
+	 %% Operand kind: reg, mem, imm, addr, port, far, rel
+	 kind :: reg | mem | imm | addr | port | far | rel | atom(),
+	 %% Addressing mode (for complex CPUs like ARM, TMS9900):
+	 %% direct      - Rx (register)
+	 %% indirect    - [Rx] or *Rx (register indirect)
+	 %% postinc     - [Rx]+ or *Rx+ (auto-increment)
+	 %% predec      - -[Rx] (auto-decrement)
+	 %% indexed     - [Rx + disp] or @ADDR(Rx)
+	 %% symbolic    - @ADDR (direct memory)
+	 %% immediate   - #value
+	 mode :: direct | indirect | postinc | predec | indexed |
+	         symbolic | immediate | undefined,
+	 %% The value expression (register number, memory address, etc.)
+	 value :: term(),
+	 %% Optional: base register for indexed modes
+	 base :: undefined | term(),
+	 %% Optional: index register
+	 index :: undefined | term(),
+	 %% Optional: displacement
+	 disp :: undefined | term(),
+	 %% Optional: scale factor (for x86-32/64)
+	 scale :: undefined | 1 | 2 | 4 | 8
+	}).
+
+%% Mode instance - when a mode is used multiple times in same opcode
+%% modrm:a <<...>>, modrm:b <<...>> allows referencing a:operand, b:reg
+-record(mode_instance,
+	{
+	 line :: integer(),
+	 mode :: string(),       % mode name (modrm16, etc.)
+	 instance :: atom(),     % instance name (a, b, etc.)
+	 pattern :: [term()],    % bit pattern
+	 exports :: [atom()]     % exported variables (operand, reg, etc.)
 	}).
 
 -endif.

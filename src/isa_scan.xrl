@@ -35,8 +35,11 @@ const        : {token, {const, TokenLine}}.
 include      : {token, {include, TokenLine}}.
 extend       : {token, {extend, TokenLine}}.
 override     : {token, {override, TokenLine}}.
+cpu          : {token, {cpu, TokenLine}}.
+flag         : {token, {flag, TokenLine}}.
 sem          : {token, {sem, TokenLine}}.
 where        : {token, {where, TokenLine}}.
+when         : {token, {'when', TokenLine}}.
 if           : {token, {'if', TokenLine}}.
 else         : {token, {'else', TokenLine}}.
 switch       : {token, {switch, TokenLine}}.
@@ -78,6 +81,7 @@ target       : {token, {target, TokenLine}}.
 ea           : {token, {ea, TokenLine}}.
 imm          : {token, {imm, TokenLine}}.
 disp         : {token, {disp, TokenLine}}.
+rel          : {token, {rel, TokenLine}}.
 offset       : {token, {offset, TokenLine}}.
 cond         : {token, {'cond', TokenLine}}.
 base         : {token, {base, TokenLine}}.

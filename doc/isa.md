@@ -7,9 +7,10 @@ A declarative language for describing CPU instruction sets, enabling automatic g
 1. **Bit Pattern Matching** - Encoding specified as binary patterns, mapping directly to Erlang binary syntax
 2. **Compositional** - Modes contribute their bits to the encoding through composition
 3. **Readable** - Syntax should be clear enough to serve as documentation
-4. **Complete** - Capture encoding, syntax, and semantics in one place
+4. **Complete** - Capture encoding and semantics in one place
 5. **Testable** - Enable round-trip verification (assemble -> binary -> disassemble)
-6. **Portable Vocabulary** - Standard names (dst, src, target, ea) work across all architectures
+6. **Portable Vocabulary** - Standard names (dst, src, ea) work across all architectures
+7. **Separation of Concerns** - Modes define HOW to access, opcodes define WHAT role (src/dst)
 
 ## File Structure
 
@@ -22,6 +23,14 @@ This is the version format of the current file. 0 was the TAB format and
 later versions should have parse/scanner/formatter that can read and format
 next version. The isa and tab files are stored under v0/*.tab, v1/*.isa, v2/*.isa ...
 so do not expect formatting to remain exactly between versions.
+
+revision = <string>
+
+The revsion number is the revision of the doucment is self,
+the proposed format is "YYYY-MM-DD" but multiple revisions per
+day could probably be "YYYY-MM-DD,a", "YYYY-MM-DD,b" or somthing similar.
+I would recommend to keep reversion strings in ascii sorting order in order
+to be able to find the latest version in a simple way.
 
 // Machine declaration
 machine = <name>;
@@ -138,120 +147,199 @@ Elements:
 
 ### Mode Definitions
 
-Modes define reusable addressing patterns that contribute bits to the encoding:
+Modes define reusable addressing patterns that contribute bits to the encoding.
+Modes export generic names like `operand`, `ea`, `r` - the opcode decides if it's src or dst.
 
 ```
-mode modrm <<mod:2, reg:3, rm:3>> {
+// x86 ModR/M byte - exports: operand, ea, r
+mode modrm16 <<mod:2, r:3, rm:3>> {
     when mod == 0b11:
-        reg operand = gpr32[rm];
+        reg operand = rm;
     
-    when mod != 0b11 && rm == 0b100:
-        sib;  // Call sib mode, appends its bits
+    when mod == 0b00 && rm == 0b110: <<d:16>>
+        u16 addr ea = d;
+        mem operand = mem16[ea];
+    
+    when mod == 0b00:
+        addr ea = modrm_mem[rm];
+        mem operand = mem16[ea];
     
     when mod == 0b01: <<d:8/signed>>
         s8 disp = d;
-        addr ea = base + disp;
-        mem operand = mem[ea];
+        addr ea = modrm_mem[rm] + disp;
+        mem operand = mem16[ea];
     
-    when mod == 0b10: <<d:32/signed>>
-        s32 disp = d;
-        addr ea = base + disp;
-        mem operand = mem[ea];
-    
-    when mod == 0b00 && rm == 0b101: <<d:32>>
-        u32 disp = d;
-        mem operand = mem[disp];
-    
-    when mod == 0b00:
-        mem operand = mem[gpr32[rm]];
+    when mod == 0b10: <<d:16>>
+        u16 disp = d;
+        addr ea = modrm_mem[rm] + disp;
+        mem operand = mem16[ea];
 }
 
-mode sib <<scale:2, index:3, base:3>> {
-    u8 scale_factor = 1 << scale;
+// 6502 addressing modes - simpler, exports: operand, ea
+mode abs16 <<v:16/little>> {
+    u16 addr ea = v;
+    mem operand = mem8[ea];
+}
+
+mode abs16_x <<v:16/little>> {
+    u16 addr ea = v + x;
+    mem operand = mem8[ea];
+}
+
+// TMS9900 general addressing - exports: operand, ea, r
+mode general <<t:2, r:4>> {
+    when t == 0b00:
+        reg operand = wreg[r];
     
-    when base == 0b101 && mod == 0b00: <<d:32>>
-        addr ea = gpr32[index] * scale_factor + d;
+    when t == 0b01:
+        addr ea = mem16[wp + r * 2];
+        mem operand = mem16[ea];
     
-    else:
-        addr ea = gpr32[base] + gpr32[index] * scale_factor;
+    when t == 0b10: <<addr:16>>
+        when r == 0b0000:
+            addr ea = addr;
+            mem operand = mem16[ea];
+        when r != 0b0000:
+            addr ea = addr + mem16[wp + r * 2];
+            mem operand = mem16[ea];
+    
+    when t == 0b11:
+        addr ea = mem16[wp + r * 2];
+        mem operand = mem16[ea];
+        mem16[wp + r * 2] = ea + 2;  // auto-increment
 }
 ```
 
 Key concepts:
 - Mode pattern `<<...>>` defines bits this mode contributes
 - `when` clauses add conditional bit extensions (extra `<<...>>` after condition)
-- Calling another mode (e.g., `sib;`) appends that mode's bits
+- Modes export `operand`, `ea`, `r`, etc. - NOT src/dst
 - Variables defined in pattern are available in body
 - All bindings use typed C-style syntax: `<type> <name> = <expr>;`
 
 ### Opcode Definitions
 
+Opcodes use named mode instances to access mode exports. The opcode binds
+these to `src`, `dst`, `src1`, `src2` to define operand roles.
+
 ```
-opcode <<0x01:8, modrm>> {
-    name add;
-    reg dst = gpr32[reg];     // reg from modrm pattern
-    mem src = operand;        // operand from modrm
-    
-    fmt "add {dst}, {src}";
-    
+// Named mode instance 'm' - access exports via m:operand, m:r, m:ea
+opcode <<0x89:8, modrm16 m>> {
+    name mov;
+    dst m:operand;           // r/m field is destination
+    src reg16[m:r];          // reg field is source
     sem {
-        dst = dst + src;
-        flags.cf = carry(dst);
-        flags.zf = dst == 0;
-        flags.sf = dst < 0;
-        flags.of = overflow(dst);
+        dst = src;
     }
 }
 
-// Multiple encodings for same mnemonic
-opcode <<0x83:8, modrm, v:8/signed>> {
-    when reg == 0:  // reg field encodes sub-opcode
-        name add;
-        mem dst = operand;
-        s8 imm = v;
-        fmt "add {dst}, {imm}";
-        sem { dst = dst + sext(imm, 32); }
+// Same mode, different direction
+opcode <<0x8B:8, modrm16 m>> {
+    name mov;
+    dst reg16[m:r];          // reg field is destination
+    src m:operand;           // r/m field is source
+    sem {
+        dst = src;
+    }
+}
+
+// where clause can reference mode fields
+opcode <<0x8D:8, modrm16 m>> {
+    where m:mod != 0b11;     // LEA requires memory operand
+    name lea;
+    dst reg16[m:r];
+    src m:ea;                // effective address, not memory content
+    sem {
+        dst = src;
+    }
+}
+
+// 6502 - simpler, one mode instance
+opcode <<0xAD:8, abs16 m>> {
+    name lda;
+    src m:operand;
+    sem {
+        a = src;
+        set_nz(a);
+    }
+}
+
+opcode <<0x8D:8, abs16 m>> {
+    name sta;
+    dst m:operand;
+    sem {
+        dst = a;
+    }
+}
+
+// TMS9900 - two mode instances for two-operand instructions
+opcode <<0b1100:4, general d, general s>> {
+    name mov;
+    dst d:operand;
+    src s:operand;
+    sem {
+        set_lae(src);
+        dst = src;
+    }
+}
+
+// XCHG - both operands are read and written
+opcode <<0x87:8, modrm16 m>> {
+    name xchg;
+    src1 m:operand;
+    src2 reg16[m:r];
+    sem {
+        tmp = src1;
+        src1 = src2;
+        src2 = tmp;
+    }
 }
 
 // Dynamic name from table lookup
-opcode <<0x70:8, c:4, off:8/signed>> {
-    name jcc[c];              // jo, jno, jb, jae, je, jne, ...
-    s8 offset = off;
-    addr target = pc + 2 + offset;
-    fmt "j{cc[c]} {target}";
-    sem { if (check_cc(c)) pc = target; }
+opcode <<0b0111:4, cc:4, disp:8/signed>> {
+    name jcc[cc];             // jo, jno, jb, jae, je, jne, ...
+    src disp;
+    sem {
+        if (check_cc(cc)) {
+            ip = ip + disp + 2;
+        }
+    }
 }
 
-// Instruction with prefix
-opcode <<0x66:8, 0x01:8, modrm>> {
-    name add;
-    reg dst = gpr16[reg];
-    mem src = operand16;
-    fmt "add {dst}, {src}";
-}
-
-// Compressed double-op (two instructions in one byte)
-opcode <<0b11:2, op1:3, op2:3>> {
-    name op3a[op1];           // First instruction
-    name op3b[op2];           // Second instruction
+// Immediate in pattern, bound to src
+opcode <<0b10111:5, r:3, imm:16>> {
+    name mov;
+    dst reg16[r];
+    src imm;
+    sem {
+        dst = src;
+    }
 }
 ```
 
-### Format Strings
+Key concepts:
+- Mode instance naming: `modrm16 m` gives name `m` to this mode use
+- Access mode exports: `m:operand`, `m:ea`, `m:r`, `m:mod`
+- Operand binding: `src`, `dst`, `src1`, `src2` define operand roles
+- `where` clause can reference mode fields: `where m:mod != 0b11`
+- Multiple modes: `general d, general s` for two-operand instructions
 
-Format strings define assembly syntax:
+### Assembly Format (Future)
 
+Assembly syntax formatting is intentionally deferred. Different assemblers use
+different syntax (Intel vs AT&T, various 6502 assemblers, etc.). The primary
+output format is Erlang terms which can be formatted by separate tools.
+
+Future syntax might look like:
 ```
-fmt "add {dst}, {src}";
-fmt "mov {dst}, [{base} + {index}*{scale} + {disp}]";
-fmt "j{cc[c]} {target}";      // table lookup for condition name
-fmt "rep movsb";              // literal text
-```
+format intel {
+    mov {dst}, {src};
+}
 
-Special elements:
-- `{var}` - Variable substitution
-- `{table[idx]}` - Table lookup for display
-- Literal text passed through
+format att {
+    mov {src}, {dst};
+}
+```
 
 ### Semantics Block
 
@@ -316,225 +404,228 @@ wordsize = 8;
 addrsize = 16;
 endian = little;
 
-// Addressing modes
-mode imm <<v:8>> {
-    u8 imm = v;
-    fmt_part "#{imm}";
+// CPU state
+cpu m6502 {
+    u8 reg a;
+    u8 reg x;
+    u8 reg y;
+    u8 reg sp;
+    u16 reg pc;
+    u8 reg p;
+    flag C, Z, I, D, B, V, N;
 }
 
-mode zp <<a:8>> {
-    u8 addr = a;
-    mem operand = mem[addr];
-    fmt_part "${addr:02x}";
+// Addressing modes - export operand and ea
+mode immediate <<v:8>> {
+    u8 imm operand = v;
 }
 
-mode zp_x <<a:8>> {
-    u8 addr = a;
-    addr ea = (addr + x) & 0xFF;
-    mem operand = mem[ea];
-    fmt_part "${addr:02x},x";
+mode abs8 <<a:8>> {
+    u8 addr ea = a;
+    mem operand = mem8[ea];
 }
 
-mode abs <<a:16/little>> {
-    u16 addr = a;
-    mem operand = mem[addr];
-    fmt_part "${addr:04x}";
+mode abs8_x <<a:8>> {
+    u8 addr ea = a + x & 0xFF;
+    mem operand = mem8[ea];
 }
 
-mode abs_x <<a:16/little>> {
-    u16 addr = a;
-    addr ea = addr + x;
-    mem operand = mem[ea];
-    fmt_part "${addr:04x},x";
+mode abs16 <<a:16/little>> {
+    u16 addr ea = a;
+    mem operand = mem8[ea];
 }
 
-mode abs_y <<a:16/little>> {
-    u16 addr = a;
-    addr ea = addr + y;
-    mem operand = mem[ea];
-    fmt_part "${addr:04x},y";
+mode abs16_x <<a:16/little>> {
+    u16 addr ea = a + x;
+    mem operand = mem8[ea];
+}
+
+mode abs16_y <<a:16/little>> {
+    u16 addr ea = a + y;
+    mem operand = mem8[ea];
 }
 
 mode ind_x <<a:8>> {
-    u8 addr = a;
-    addr ptr = mem16[(addr + x) & 0xFF];
-    mem operand = mem[ptr];
-    fmt_part "(${addr:02x},x)";
+    u16 addr ea = mem16[a + x & 0xFF];
+    mem operand = mem8[ea];
 }
 
 mode ind_y <<a:8>> {
-    u8 addr = a;
-    addr ptr = mem16[addr];
-    addr ea = ptr + y;
-    mem operand = mem[ea];
-    fmt_part "(${addr:02x}),y";
+    u16 addr ea = mem16[a] + y;
+    mem operand = mem8[ea];
 }
 
-mode rel <<off:8/signed>> {
-    s8 offset = off;
-    addr target = pc + 2 + offset;
-    fmt_part "{target:04x}";
+mode rel8 <<off:8/signed>> {
+    s8 rel operand = off;
+    u16 addr ea = pc + off + 2;
 }
 
-// LDA - Load Accumulator
-opcode <<0xA9:8, imm>> {
+// LDA - Load Accumulator (src from mode)
+opcode <<0xA9:8, immediate m>> {
     name lda;
-    fmt "lda {imm.fmt_part}";
-    sem { a = imm; set_nz(a); }
+    src m:operand;
+    sem { a = src; set_nz(a); }
 }
 
-opcode <<0xA5:8, zp>> {
+opcode <<0xA5:8, abs8 m>> {
     name lda;
-    fmt "lda {zp.fmt_part}";
-    sem { a = zp.operand; set_nz(a); }
+    src m:operand;
+    sem { a = src; set_nz(a); }
 }
 
-opcode <<0xB5:8, zp_x>> {
+opcode <<0xAD:8, abs16 m>> {
     name lda;
-    fmt "lda {zp_x.fmt_part}";
-    sem { a = zp_x.operand; set_nz(a); }
+    src m:operand;
+    sem { a = src; set_nz(a); }
 }
 
-opcode <<0xAD:8, abs>> {
+opcode <<0xBD:8, abs16_x m>> {
     name lda;
-    fmt "lda {abs.fmt_part}";
-    sem { a = abs.operand; set_nz(a); }
+    src m:operand;
+    sem { a = src; set_nz(a); }
 }
 
-opcode <<0xBD:8, abs_x>> {
+opcode <<0xB9:8, abs16_y m>> {
     name lda;
-    fmt "lda {abs_x.fmt_part}";
-    sem { a = abs_x.operand; set_nz(a); }
+    src m:operand;
+    sem { a = src; set_nz(a); }
 }
 
-opcode <<0xB9:8, abs_y>> {
-    name lda;
-    fmt "lda {abs_y.fmt_part}";
-    sem { a = abs_y.operand; set_nz(a); }
-}
-
-opcode <<0xA1:8, ind_x>> {
-    name lda;
-    fmt "lda {ind_x.fmt_part}";
-    sem { a = ind_x.operand; set_nz(a); }
-}
-
-opcode <<0xB1:8, ind_y>> {
-    name lda;
-    fmt "lda {ind_y.fmt_part}";
-    sem { a = ind_y.operand; set_nz(a); }
-}
-
-// STA - Store Accumulator
-opcode <<0x85:8, zp>> {
+// STA - Store Accumulator (dst to mode)
+opcode <<0x85:8, abs8 m>> {
     name sta;
-    fmt "sta {zp.fmt_part}";
-    sem { zp.operand = a; }
+    dst m:operand;
+    sem { dst = a; }
+}
+
+opcode <<0x8D:8, abs16 m>> {
+    name sta;
+    dst m:operand;
+    sem { dst = a; }
 }
 
 // ADC - Add with Carry
-opcode <<0x69:8, imm>> {
+opcode <<0x69:8, immediate m>> {
     name adc;
-    fmt "adc {imm.fmt_part}";
-    sem {
-        result = a + imm + flags.c;
-        flags.c = result > 0xFF;
-        flags.v = overflow(a, imm, result);
-        a = result & 0xFF;
-        set_nz(a);
-    }
+    src m:operand;
+    sem { adc_op(src); }
 }
 
-// Branches
-opcode <<0xF0:8, rel>> {
+// Branches - src is target address
+opcode <<0xF0:8, rel8 m>> {
     name beq;
-    fmt "beq {rel.fmt_part}";
-    sem { if (flags.z) pc = rel.target; }
+    src m:ea;
+    sem { if (Z == 1) { pc = src; } }
 }
 
-opcode <<0xD0:8, rel>> {
+opcode <<0xD0:8, rel8 m>> {
     name bne;
-    fmt "bne {rel.fmt_part}";
-    sem { if (!flags.z) pc = rel.target; }
+    src m:ea;
+    sem { if (Z == 0) { pc = src; } }
 }
 
-opcode <<0x10:8, rel>> {
-    name bpl;
-    fmt "bpl {rel.fmt_part}";
-    sem { if (!flags.n) pc = rel.target; }
-}
-
-opcode <<0x30:8, rel>> {
-    name bmi;
-    fmt "bmi {rel.fmt_part}";
-    sem { if (flags.n) pc = rel.target; }
-}
-
-// Implied addressing
+// Implied addressing - no mode
 opcode <<0xEA:8>> {
     name nop;
-    fmt "nop";
     sem { }
 }
 
 opcode <<0xE8:8>> {
     name inx;
-    fmt "inx";
-    sem { x = (x + 1) & 0xFF; set_nz(x); }
-}
-
-opcode <<0xC8:8>> {
-    name iny;
-    fmt "iny";
-    sem { y = (y + 1) & 0xFF; set_nz(y); }
+    sem { x = x + 1 & 0xFF; set_nz(x); }
 }
 
 opcode <<0xCA:8>> {
     name dex;
-    fmt "dex";
-    sem { x = (x - 1) & 0xFF; set_nz(x); }
-}
-
-opcode <<0x88:8>> {
-    name dey;
-    fmt "dey";
-    sem { y = (y - 1) & 0xFF; set_nz(y); }
+    sem { x = x - 1 & 0xFF; set_nz(x); }
 }
 
 // Stack operations
 opcode <<0x48:8>> {
     name pha;
-    fmt "pha";
-    sem { push(a); }
+    sem { push8(a); }
 }
 
 opcode <<0x68:8>> {
     name pla;
-    fmt "pla";
-    sem { a = pop(); set_nz(a); }
+    sem { a = pull8(); set_nz(a); }
 }
 
 // Jumps
-opcode <<0x4C:8, abs>> {
+opcode <<0x4C:8, abs16 m>> {
     name jmp;
-    addr target = abs.addr;
-    fmt "jmp {abs.fmt_part}";
-    sem { pc = target; }
+    src m:ea;
+    sem { pc = src; }
 }
 
-opcode <<0x20:8, abs>> {
+opcode <<0x20:8, abs16 m>> {
     name jsr;
-    addr target = abs.addr;
-    fmt "jsr {abs.fmt_part}";
-    sem { push16(pc + 2); pc = target; }
+    src m:ea;
+    sem { push16(pc - 1); pc = src; }
 }
 
 opcode <<0x60:8>> {
     name rts;
-    fmt "rts";
-    sem { pc = pop16() + 1; }
+    sem { pc = pull16() + 1; }
 }
 ```
+## Register Overlays
+
+x86 registers have sub-register aliases (ax/ah/al within eax, etc.). These are defined using bit-range notation:
+
+```
+reg ax : u16 {
+    ax : 15..0;
+    ah : 15..8;
+    al :  7..0;
+}
+```
+
+Each overlay maps a name to a bit range within the physical register. The first entry covering the full width (15..0) is the canonical name.
+
+### Extending Registers Across Architectures
+
+When defining x86_32 in terms of x86_16, or x86_64 in terms of x86_32, use `extend reg` to widen a register definition:
+
+```
+// x86_16.isa
+reg ax : u16 {
+    ax : 15..0;
+    ah : 15..8;
+    al :  7..0;
+}
+
+// x86_32.isa
+include "x86_16.isa";
+
+extend reg ax : u32 as eax {
+    eax : 31..0;
+    // ax, ah, al inherited from x86_16
+}
+
+// x86_64.isa
+include "x86_32.isa";
+
+extend reg eax : u64 as rax {
+    rax : 63..0;
+    eax : 31..0 [zero_extend];  // write to eax clears bits 63..32
+    // ax, ah, al inherited
+}
+```
+
+The `as <name>` clause specifies the new canonical name for the widened register.
+
+### Modifiers
+
+Overlays can have modifiers that describe special behavior:
+
+| Modifier | Description |
+|----------|-------------|
+| `[zero_extend]` | Writing to this overlay zeros the upper bits |
+| `[sign_extend]` | Writing to this overlay sign-extends to full width |
+| `[read_only]` | Overlay is read-only (alias, not writable) |
+
+In x86_64, writing to a 32-bit register (eax) zeros bits 63..32. This is expressed with `[zero_extend]`.
 
 ## Complete Example: Chine (Stack Machine)
 
