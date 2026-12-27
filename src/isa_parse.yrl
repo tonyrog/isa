@@ -8,15 +8,17 @@ Nonterminals
     file
     directive_list directive
     header_directive
-    cpu_def cpu_body cpu_stmt reg_decl flag_decl flag_list rid
+    cpu_def cpu_body cpu_stmt reg_decl flag_decl flag_list rid vid
+    rid_list option_value
+    overlay_list overlay bit_range
     table_def
         table_entries entry table_entry table_id
     mode_def
-        mode_list when_clause when_body
+        mode_list when_clause when_body when_stmt
     macro_def
     opcode_def bit_pattern bit_field bit_options bit_option
         opcode_body opcode_stmt
-        operand operand_binding operand_pos mode_field_expr mode_field_name
+        operand operand_binding operand_pos mode_field_expr
     prefix_def
         prefix_body prefix_stmt
     pseudo_def
@@ -38,6 +40,7 @@ Nonterminals
     .
 
 Terminals
+    mode_ref
     %% Keywords
     comment
     version revision machine endian wordsize addrsize little big
@@ -110,6 +113,12 @@ header_directive -> wordsize '=' number :
     {wordsize, line('$1'), '$3'}.
 header_directive -> addrsize '=' number :
     {addrsize, line('$1'), '$3'}.
+%% for the tools, insnsize = 32; hex = "0x";
+header_directive -> id '=' option_value :
+    {option, line('$1'), name('$1'), '$3'}.
+
+option_value -> number : value_of('$1').
+option_value -> string : value('$1').
 
 %% ============================================================================
 %% CPU state definitions
@@ -126,9 +135,30 @@ cpu_body -> cpu_body cpu_stmt : '$1' ++ ['$2'].
 cpu_stmt -> reg_decl ';' : '$1'.
 cpu_stmt -> flag_decl ';' : '$1'.
 cpu_stmt -> comment : '$1'.
+%% reg p : u8 { N : 7; ... }  names for some of the bits in a register
+cpu_stmt -> reg rid ':' type '{' overlay_list '}' :
+    {reg, line('$1'), name('$2'), '$4', '$6'}.
 
 reg_decl -> type reg rid :
     {reg, line('$2'), name('$3'), '$1'}.
+reg_decl -> type reg rid ',' rid_list :
+    {regs, line('$2'), [name('$3')|'$5'], '$1'}.
+
+rid_list -> rid : [name('$1')].
+rid_list -> rid_list ',' rid : '$1' ++ [name('$3')].
+
+overlay_list -> overlay : ['$1'].
+overlay_list -> overlay_list overlay : '$1' ++ ['$2'].
+
+%% {overlay, Line, Name, {HighBit,LowBit}, Modifiers}
+overlay -> rid ':' bit_range ';' :
+    {overlay, line('$1'), name('$1'), '$3', []}.
+overlay -> rid ':' bit_range '[' id ']' ';' :
+    {overlay, line('$1'), name('$1'), '$3', [name('$5')]}.
+overlay -> comment : '$1'.
+
+bit_range -> dec : {'$1', '$1'}.
+bit_range -> dec '..' dec : {'$1', '$3'}.
 
 flag_decl -> flag flag_list :
     {flags, line('$1'), '$2'}.
@@ -140,11 +170,11 @@ flag_list -> flag_list ',' id : '$1' ++ [name('$3')].
 %% Table definitions
 %% ============================================================================
 
-table_def -> table id '{' table_entries '}' :
+table_def -> table vid '{' table_entries '}' :
     #table{ line=line('$1'), name=name('$2'), entries='$4'}.
-table_def -> table id '{' table_entries ',' '}' :
+table_def -> table vid '{' table_entries ',' '}' :
     #table{ line=line('$1'), name=name('$2'), entries='$4'}.
-table_def -> table id '{' '}' :
+table_def -> table vid '{' '}' :
     #table{ line=line('$1'), name=name('$2') }.
 
 table_entries -> table_entry : ['$1'].
@@ -163,20 +193,15 @@ entry -> number number :
     #entry{ line=0, key='$1', value='$2'}.
 
 %% Allow reserved words as table entry values
-table_id -> id : '$1'.
+table_id -> vid : '$1'.
 table_id -> sp : '$1'.
 table_id -> pc : '$1'.
 table_id -> reg : '$1'.
 table_id -> addr : '$1'.
 table_id -> mem : '$1'.
-table_id -> imm : '$1'.
-table_id -> disp : '$1'.
-table_id -> base : '$1'.
-table_id -> index : '$1'.
-table_id -> scale : '$1'.
 
-params -> id : [name('$1')].
-params -> params ',' id : '$1'++[name('$3')].
+params -> rid : [name('$1')].
+params -> params ',' rid : '$1'++[name('$3')].
     
 %% ============================================================================
 %% Mode definitions
@@ -198,7 +223,9 @@ mode_list -> mode_list fmt '=' string ';' : '$1' ++ [{fmt,value('$4')}].
 mode_list -> mode_list operand : '$1' ++ ['$2'].
 mode_list -> mode_list when_clause : '$1' ++ ['$2'].
 
-%% When clauses for conditional patterns in modes
+%% When clauses for conditional patterns in modes. The first with a condition
+%% that is true is used. A clause ends where the next begins, they are not
+%% nested: write the conditions with && instead.
 %% when <condition>: <body>
 when_clause -> 'when' expr ':' when_body :
     {'when', line('$1'), '$2', undefined, '$4'}.
@@ -206,12 +233,12 @@ when_clause -> 'when' expr ':' when_body :
 when_clause -> 'when' expr ':' '<<' bit_pattern '>>' when_body :
     {'when', line('$1'), '$2', '$5', '$7'}.
 
-when_body -> stmt : ['$1'].
-when_body -> operand ';' : ['$1'].
-when_body -> when_clause : ['$1'].
-when_body -> when_body stmt : '$1' ++ ['$2'].
-when_body -> when_body operand ';' : '$1' ++ ['$2'].
-when_body -> when_body when_clause : '$1' ++ ['$2'].
+when_body -> when_stmt : ['$1'].
+when_body -> when_body when_stmt : '$1' ++ ['$2'].
+
+when_stmt -> stmt : '$1'.
+when_stmt -> operand ';' : '$1'.
+when_stmt -> fmt '=' string ';' : {fmt,value('$3')}.
 
 %% ============================================================================
 %% Macro definitions
@@ -267,7 +294,8 @@ opcode_stmt -> name dst ';' :
     {name, line('$1'), "dst"}.
 opcode_stmt -> name int ';' :
     {name, line('$1'), "int"}.
-opcode_stmt -> name id '[' id ']'  ';' :
+opcode_stmt -> fmt '=' string ';' : {fmt,value('$3')}.
+opcode_stmt -> name vid '[' vid ']'  ';' :
     {name, line('$1'), {lookup, name('$2'), {var, name('$4')}}}.
 
 opcode_stmt -> operand  ';' : '$1'.
@@ -285,9 +313,9 @@ opcode_stmt -> id id '[' expr ']' ';' :
 opcode_stmt -> id id '[' expr ',' expr ']' ';' :
     {operand_v0, name('$1'), {lookup, name('$2'), ['$4', '$6']}}.
 
-opcode_stmt -> suffix id ';' :
+opcode_stmt -> suffix vid ';' :
     {suffix, line('$1'), {var, name('$2')}}.
-opcode_stmt -> suffix id '[' id ']'  ';' :
+opcode_stmt -> suffix vid '[' vid ']'  ';' :
     {suffix, line('$1'), {lookup, {var,name('$2')}, {var, name('$4')}}}.
 opcode_stmt -> suffix '.' id id ';' :
     {suffix, line('$1'), name('$3'), {var, name('$4')}}.
@@ -345,7 +373,7 @@ operand -> type addr '=' expr : {operand, addr, '$1', "addr", '$4'}.
 operand -> type rel '=' expr : {operand, rel, '$1', "rel", '$4'}.
 
 %% Local variable declaration: type name = expr (e.g., unsigned:4 nbits = count;)
-operand -> type id '=' expr : {local, '$1', name('$2'), '$4'}.
+operand -> type vid '=' expr : {local, '$1', name('$2'), '$4'}.
 
 %% Without type prefix - kind keyword starts the rule
 operand -> mem id '=' expr : {operand, mem, undefined, name('$2'), '$4'}.
@@ -368,11 +396,11 @@ operand_binding -> operand_pos id '[' mode_field_expr ']' :
     {operand_binding, line('$1'), '$1', {lookup, name('$2'), '$4'}}.
 
 %% src reg16[r] - bind table lookup with pattern var to operand position
-operand_binding -> operand_pos id '[' id ']' :
+operand_binding -> operand_pos id '[' vid ']' :
     {operand_binding, line('$1'), '$1', {lookup, name('$2'), {id, name('$4')}}}.
 
 %% src imm - bind pattern variable to operand position (or register name)
-operand_binding -> operand_pos id :
+operand_binding -> operand_pos vid :
     {operand_binding, line('$1'), '$1', {id, name('$2')}}.
 
 %% src mem8[ds::addr] - bind memory expression to operand position
@@ -389,17 +417,8 @@ operand_pos -> src2 : {src2, line('$1')}.
 operand_pos -> target : {target, line('$1')}.
 
 %% Mode field access: m:operand, m:r, m:ea, m:mod
-mode_field_expr -> id ':' mode_field_name :
-    {mode_field, name('$1'), '$3'}.
-
-%% Mode field names - can be id or certain reserved words
-mode_field_name -> id : name('$1').
-mode_field_name -> ea : "ea".
-mode_field_name -> reg : "reg".
-mode_field_name -> mem : "mem".
-mode_field_name -> addr : "addr".
-mode_field_name -> disp : "disp".
-mode_field_name -> imm : "imm".
+mode_field_expr -> mode_ref :
+    {mode_field, element(1,value('$1')), element(2,value('$1'))}.
 
 %% operand type
 type -> s8  : {signed,8}.
@@ -439,9 +458,12 @@ pseudo_def -> pseudo id pseudo_params '{' pseudo_body  '}' :
 pseudo_def -> pseudo id pseudo_params '{' constraint pseudo_body '}' :
     #pseudo{ line=line('$1'), name=name('$2'), params='$3', 
 	     constraint='$5', body='$6'}.
+pseudo_def -> pseudo id pseudo_params '{' constraint ';' pseudo_body '}' :
+    #pseudo{ line=line('$1'), name=name('$2'), params='$3', 
+	     constraint='$5', body='$7'}.
 
-pseudo_params -> id : [{var,name('$1')}].
-pseudo_params -> pseudo_params ',' id : '$1' ++ [name('$3')].
+pseudo_params -> rid : [{var,name('$1')}].
+pseudo_params -> pseudo_params ',' rid : '$1' ++ [{var,name('$3')}].
 
 pseudo_body -> expand id expr_list :
    {expand_single, name('$2'), '$3'}.
@@ -457,9 +479,9 @@ pseudo_list -> pseudo_list id expr_list ';' :
 %% Alias definitions
 %% ============================================================================
 
-alias_def -> alias id '=' id :
+alias_def -> alias rid '=' rid :
     #alias{line=line('$1'), name=name('$2'), value=name('$4')}.
-alias_def -> alias id id :
+alias_def -> alias rid rid :
     #alias{line=line('$1'), name=name('$2'), value=name('$3')}.
 
 %% ============================================================================
@@ -476,9 +498,9 @@ const_def -> const id '=' expr :
 include_def -> include string :
     #include{line=line('$1'), filename=value('$2')}.
 
-extend_def -> extend table id '{' table_entries '}' :
+extend_def -> extend table vid '{' table_entries '}' :
     #extend_table{line=line('$1'), name=name('$3'), entries='$5'}.
-extend_def -> extend table id '{' table_entries ',' '}' :
+extend_def -> extend table vid '{' table_entries ',' '}' :
     #extend_table{line=line('$1'), name=name('$3'), entries='$5'}.
 
 override_def -> override opcode '<<' bit_pattern '>>' '{' opcode_body '}' :
@@ -666,8 +688,19 @@ number -> decnum : parse_dec(value('$1')).
 
 dec -> decnum : parse_dec(value('$1')).
 
+%% Keywords that are identifiers wherever they are not something else
+vid -> id : '$1'.
+vid -> offset : {id, line('$1'), "offset"}.
+vid -> 'cond' : {id, line('$1'), "cond"}.
+vid -> base : {id, line('$1'), "base"}.
+vid -> index : {id, line('$1'), "index"}.
+vid -> scale : {id, line('$1'), "scale"}.
+vid -> target : {id, line('$1'), "target"}.
+vid -> imm : {id, line('$1'), "imm"}.
+vid -> disp : {id, line('$1'), "disp"}.
+
 %% Keywords that can also be used as identifiers in some contexts
-rid -> id : '$1'.
+rid -> vid : '$1'.
 rid -> sp  : {id, line('$1'), "sp"}.
 rid -> pc  : {id, line('$1'), "pc"}.
 rid -> ea  : {id, line('$1'), "ea"}.
@@ -675,13 +708,10 @@ rid -> src : {id, line('$1'), "src"}.
 rid -> dst : {id, line('$1'), "dst"}.
 rid -> src1 : {id, line('$1'), "src1"}.
 rid -> src2 : {id, line('$1'), "src2"}.
-rid -> disp : {id, line('$1'), "disp"}.
-rid -> imm : {id, line('$1'), "imm"}.
 rid -> addr : {id, line('$1'), "addr"}.
 rid -> mem : {id, line('$1'), "mem"}.
 rid -> reg : {id, line('$1'), "reg"}.
 rid -> rel : {id, line('$1'), "rel"}.
-rid -> target : {id, line('$1'), "target"}.
 
 %% ============================================================================
 %% Erlang code
@@ -722,6 +752,8 @@ name({Atom, _Line}) when is_atom(Atom) -> atom_to_list(Atom);
 name({_, _Line}) -> undefined.
 
 value({_, _Line, Val}) -> Val.
+
+value_of({num,N,_,_}) -> N.
 
 %% Strip underscores from number strings (used for readability)
 strip_underscores(Str) ->

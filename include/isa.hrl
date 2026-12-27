@@ -179,6 +179,10 @@
 	 filename :: string()
 	}).
 
+-type overlay() :: {overlay, Line::integer(), string(),
+		    {High::term(), Low::term()}, [Modifier::string()]} |
+		   #comment{}.
+
 %% CPU state definition
 -record(cpu,
 	{
@@ -186,6 +190,7 @@
 	 name :: string(),
 	 body = [] ::
 	   [{reg, Line::integer(), string(), type()} |
+	    {reg, Line::integer(), string(), type(), [overlay()]} |
 	    {flags, Line::integer(), [string()]} |
 	    #comment{}
 	   ]
@@ -235,7 +240,59 @@
 	 exports :: [atom()]     % exported variables (operand, reg, etc.)
 	}).
 
+%% A loaded description, see isa:load/1
+-record(isa,
+	{
+	 machine = "unknown" :: string(),
+	 endian = little :: little | big,
+	 wordsize = 8 :: integer(),
+	 addrsize = 16 :: integer(),
+	 regs = [] :: [{string(), Bits::integer()}],
+	 %% names for some bits of a register: flags and x86 al, ah ..
+	 overlays = #{} :: #{ string() => {Reg::string(), High::integer(),
+					   Low::integer()} },
+	 modes = #{} :: #{ string() => #mode{} },
+	 macros = #{} :: #{ string() => #macro{} },
+	 tables = #{} :: #{ string() => #{ integer() => term() } },
+	 consts = #{} :: #{ string() => expr() },
+	 aliases = [] :: [{Name::string(), Value::string()}],
+	 options = #{} :: #{ string() => integer() | string() },
+	 pseudos = [] :: [#pseudo{}],
+	 insns = [] :: [term()],                  %% #insn{}
+	 skipped = [] :: [{Line::integer(), Reason::term()}]
+	}).
+
+%% What names in a mode or an opcode are. Fields in mode instance m have m. in
+%% front of the name in #insn.bits. A field with a known value is a number
+-record(scope,
+	{
+	 fields = #{} :: #{ string() => string() | integer() },
+	 defs = #{} :: #{ string() => expr() },
+	 modes = #{} :: #{ Instance::string() => #scope{} }
+	}).
+
+%% One way to write an instruction. An opcode is many when a mode has when
+%% clauses, or when the name is from a table.
+%% bits: {fixed,Value,Size,Opts} | {var,Name,Size,Opts}
+-record(insn,
+	{
+	 line :: integer(),
+	 name :: string(),
+	 bits = [] :: [term()],
+	 size = 0 :: integer(),                   %% number of bits
+	 %% the operands in the term, in order
+	 args = [] :: [{lit,string()} |
+		       {tag,string(),[string()|{const,integer()}]}],
+	 modes = [] :: [{Instance::string(), #mode{}}], %% body for this insn
+	 scope = #scope{} :: #scope{},
+	 stmts = [] :: [stmt()],                  %% operands and variables
+	 guards = [] :: [iodata()],               %% Erlang code
+	 %% {text,S}: S when the bit is set
+	 suffix = [] :: [{string() | integer(), {table|text,string()}}],
+	 fmt :: undefined | string(),
+	 bind = [] :: [{dst|src|src1|src2|target, expr()}],
+	 cycles :: undefined | expr(),
+	 sem :: undefined | [stmt()]
+	}).
+
 -endif.
-
-
-

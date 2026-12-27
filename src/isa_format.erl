@@ -56,6 +56,8 @@ def({wordsize,_,Size}) ->
     ["wordsize = ", value(Size), $;, ?NL];
 def({addrsize,_,Size}) ->
     ["addrsize = ", value(Size), $;, ?NL];
+def({option,_,Name,V}) ->
+    [Name," = ",io_lib:format("~p", [V]),$;,?NL];
 def(#alias{name=Name,value=Value}) ->
     ["alias ", id(Name), ?BL, id(Value), $;, ?NL];
 def(T=#table{}) ->
@@ -101,8 +103,20 @@ cpu_body([]) ->
 
 cpu_stmt({reg, _Line, Name, Type}) ->
     [indent(1), type(Type),?BL,"reg",?BL,id(Name),$;];
+cpu_stmt({reg, _Line, Name, Type, Overlays}) ->
+    [indent(1), "reg ",id(Name)," : ",type(Type)," {",?NL,
+     [overlay(O) || O <- Overlays], indent(1), $}];
+cpu_stmt({regs, _Line, Names, Type}) ->
+    [indent(1), type(Type)," reg ",lists:join(", ",[id(N) || N <- Names]),$;];
 cpu_stmt({flags, _Line, Flags}) ->
     [indent(1), "flag",?BL,cpu_flags(Flags),$;].
+
+overlay({comment,_,Comment}) ->
+    [indent(2), comment("", Comment, "\n")];
+overlay({overlay,_,Name,{Hi,Lo},Mods}) ->
+    [indent(2), id(Name), " : ",
+     if Hi =:= Lo -> num(Hi); true -> [num(Hi),"..",num(Lo)] end,
+     [[" [",id(M),"]"] || M <- Mods], $;, ?NL].
 
 cpu_flags(Fs) ->
     lists:join(",", [id(F) || F <- Fs]).

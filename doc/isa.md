@@ -411,8 +411,7 @@ cpu m6502 {
     u8 reg y;
     u8 reg sp;
     u16 reg pc;
-    u8 reg p;
-    flag C, Z, I, D, B, V, N;
+    reg p : u8 { N : 7; V : 6; D : 3; I : 2; Z : 1; C : 0; }
 }
 
 // Addressing modes - export operand and ea
@@ -561,7 +560,7 @@ opcode <<0x4C:8, abs16 m>> {
 opcode <<0x20:8, abs16 m>> {
     name jsr;
     src m:ea;
-    sem { push16(pc - 1); pc = src; }
+    sem { push16(pc + 2); pc = src; }
 }
 
 opcode <<0x60:8>> {
@@ -696,9 +695,152 @@ opcode <<0b11:2, op1:3, op2:3>> {
 }
 ```
 
+## Semantics in detail
+
+This is what `isa_sem` does with a `sem` block, for all architectures:
+
+- Variables are integers without limit. Registers and memory keep the bits
+  they have room for. `tmp = a - v` is negative when there is a borrow.
+- `pc` is the address of the instruction, in modes and in `sem`. An assignment
+  to `pc` is seen after the instruction. When there is none the next
+  instruction is executed.
+- `cycles` is a counter. The property `cycles = 4;` is added before `sem`, and
+  may be an expression: `cycles = 4 + crossed(m:ea - x, m:ea);`. For a range,
+  `cycles = 2..4;`, the lowest is added and `sem` adds the rest.
+- Macros are expanded and arguments are by value. A macro sees its arguments
+  and variables, the operands (`src`, `dst`, `target`) and the registers.
+- `gpr[r]` is a register from a table. An entry that is not a register (`zero`)
+  reads as 0 and is not written.
+- `switch` has no fall through: a `case` ends where the next begins. `for`,
+  `while` and `do` can not have a `return` inside.
+- Built in: `mem8/16/32[a]`, `sext(v, bits)`, `zext(v, bits)`, `in8(port)`,
+  `out8(port, v)`. A macro `fetch()` without parameters is done first in every
+  instruction (the refresh counter in z80).
+- Not handled yet: segments (`ds::ea`).
+
+Flags are names for bits in a register:
+
+```
+cpu m6502 {
+    u8 reg a;
+    reg p : u8 {
+        N : 7;
+        C : 0;
+    }
+}
+```
+
+`fmt` in a mode is the assembler syntax. `$name` is a field, or an address
+that is calculated from a field and `pc`; the assembler solves for the field:
+
+```
+mode ind_y <<v:8>> {
+    fmt = "($v),y";
+    ...
+}
+mode rel8 <<v:8/signed>> {
+    fmt = "$ea";
+    u16 addr ea = pc + v + 2;
+}
+```
+
+### Variants of a mode: when
+
+Each `when` is a variant with its own `fmt`, operands and extra bits, and the
+first condition that is true is used. They are not nested, write `&&`:
+
+```
+mode from <<m:2, r:2>> {
+    when m == 0:
+        fmt = "$gpr[r]";
+        u16 operand = gpr[r];
+    when m == 1 && r == 0: <<v:16>>
+        fmt = "#$v";
+        u16 operand = v;
+}
+```
+
+### Text of an instruction
+
+`fmt` may also be in an opcode. Then `$m` is what the mode `m` looks like, and
+
+| In `fmt`      | Is                                                      |
+|---------------|---------------------------------------------------------|
+| `$x`          | a field, or a value from `u32 x = expr;` in the opcode   |
+| `$gpr[r]`     | the name for `r` in the table                            |
+| `$csr[n?]`    | the name, or the number when there is none               |
+| `$gpr{list}`  | a list of names, one for each bit: `r0,r4-r7`            |
+
+A calculated value may be made from many fields, like a branch target or an
+ARM immediate; the assembler finds the fields.
+
+`suffix cond[c];` adds a name from a table to the instruction (`addeq`), and
+`suffix.s s;` adds `s` when the field is 1. `alias '' al;` makes `al` an empty
+text. `alias sl r10;` is one more name for the assembler.
+
+`pseudo` instructions are expanded by the assembler. With many of the same name
+the first with a `where` that is true is used.
+
+### Options in the header
+
+- `insnsize = 32;` instructions are read as 32-bit units, in the byte order of
+  `endian`. Patterns are written with the highest bit first.
+- `hex = "0x";` how the disassembler writes hexadecimal, `$` if not given.
+
+Write a space around `:` in `a ? b : c`; `m:operand` without is a mode operand.
+
+## Tools
+
+```erlang
+isa:write("priv/v1/6502.isa", "src").      %% m6502_dis, m6502_asm, m6502_sim
+isa:compile("priv/v1/6502.isa").           %% the same without files
+isa_check:report(["priv/v1/6502.isa"]).    %% what is missing
+
+m6502_asm:file("prog.s").                  %% {ok,#{code := [{Addr,Bin}], symbols := ..}}
+m6502_dis:list(16#200, Bin).
+S0 = m6502_sim:new(#{ load => Code, regs => #{ pc => 16#200 } }),
+{ok,S1} = m6502_sim:run(100, S0).
+```
+
+An instruction is `{Name,Operand}`, where the operand is `{Mode,Field}`:
+`{lda,{abs8_x,16#10}}`, `{asl,a}`, `{nop,[]}`.
+
+### Tests
+
+```erlang
+eunit:test(isa_lang_tests).    %% the language, with a small machine
+eunit:test(isa_m6502_tests).
+eunit:test(isa_cpu_tests).     %% 6800, z80, riscv32 and arm32
+```
+
+`priv/test` has instructions with the bytes from the GNU assembler, and a C
+program for riscv32 and arm32 with the output it has on a PC.
+
+### Verification against transistors
+
+With trasim in the code path (`ERL_LIBS`) the simulator and the chip run side
+by side, and registers, flags, cycles and memory are compared after each
+instruction (`isa_trasim`):
+
+```erlang
+isa_trasim:random("6502", #{ runs => 160, steps => 300, seed => 1 }).
+isa_trasim:random("6800", #{ runs => 40, steps => 500 }).
+isa_trasim:random("z80", #{ runs => 40, steps => 200 }).
+isa_trasim:source("6502", "prog.s", 1000).
+isa_trasim:basic("PRINT 6*7\r", 60000).
+```
+
+`isa_varp` makes a formula from a `sem` block, that `trasim_varp` proves for
+all values of the registers and the operand (not decimal mode):
+
+```erlang
+{ok,I} = isa:load("priv/v1/6502.isa"),
+isa_varp:prove(adc, I, #{ dir => "/tmp" }).   %% {proved,_}
+```
+
 ## Code Generation
 
-From an ISA description, generate:
+The first ideas, see Tools for how it became. From an ISA description, generate:
 
 ### Assembler (isa_asm.erl)
 

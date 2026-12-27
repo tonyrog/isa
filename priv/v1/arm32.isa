@@ -15,11 +15,37 @@
 //
 // ============================================================================
 version = 1;
+revision = "2026-12-27";
 machine = "arm32";
-endian = big;
-// ARM can be either, but big is traditional
+endian = little;
+// ARM can be either, this is what the tools do by default
 wordsize = 32;
 addrsize = 32;
+insnsize = 32;
+hex = "0x";
+// ============================================================================
+// CPU STATE
+// ============================================================================
+cpu arm32 {
+  u32 reg r0, r1, r2, r3, r4, r5, r6, r7;
+  u32 reg r8, r9, r10, r11, r12, sp, lr, pc;
+  reg cpsr : u32 {
+    N : 31;      // Negative
+    Z : 30;      // Zero
+    C : 29;      // Carry, not borrow
+    V : 28;      // Overflow
+    I : 7;       // IRQ disabled
+    F : 6;       // FIQ disabled
+    T : 5;       // Thumb
+    M : 4..0;    // Mode
+  }
+  u32 reg spsr;  // cpsr before the exception, in this mode
+  // What sp, lr and spsr are in the other modes. User and system are the same
+  u32 reg sp_usr, sp_fiq, sp_irq, sp_svc, sp_abt, sp_und;
+  u32 reg lr_usr, lr_fiq, lr_irq, lr_svc, lr_abt, lr_und;
+  u32 reg spsr_usr, spsr_fiq, spsr_irq, spsr_svc, spsr_abt, spsr_und;
+}
+
 // ============================================================================
 // CONDITION CODES
 // ============================================================================
@@ -51,6 +77,8 @@ alias hs cs;
 // unsigned Higher or Same
 alias lo cc;
 // unsigned LOwer
+alias '' al;
+// nothing is always
 // ============================================================================
 // REGISTERS
 // ============================================================================
@@ -78,6 +106,44 @@ alias fp r11;
 // frame pointer (APCS)
 alias ip r12;
 // intra-procedure scratch
+// Other names, as in objdump
+alias sb r9;
+alias sl r10;
+alias r13 sp;
+alias r14 lr;
+alias r15 pc;
+
+// The bank for a mode
+table sp_bank {
+  0x10 sp_usr,
+  0x11 sp_fiq,
+  0x12 sp_irq,
+  0x13 sp_svc,
+  0x17 sp_abt,
+  0x1B sp_und,
+  0x1F sp_usr,
+}
+
+table lr_bank {
+  0x10 lr_usr,
+  0x11 lr_fiq,
+  0x12 lr_irq,
+  0x13 lr_svc,
+  0x17 lr_abt,
+  0x1B lr_und,
+  0x1F lr_usr,
+}
+
+table spsr_bank {
+  0x10 spsr_usr,
+  0x11 spsr_fiq,
+  0x12 spsr_irq,
+  0x13 spsr_svc,
+  0x17 spsr_abt,
+  0x1B spsr_und,
+  0x1F spsr_usr,
+}
+
 // ============================================================================
 // SHIFT TYPES
 // ============================================================================
@@ -89,9 +155,10 @@ table shift_type {
 }
 
 // ============================================================================
-// DATA PROCESSING OPCODES
+// OPCODES
 // ============================================================================
-table dp_op {
+// Data processing: Rd, Rn, Op2
+table alu3 {
   0b0000 and,  // Rd = Rn AND Op2
   0b0001 eor,  // Rd = Rn XOR Op2
   0b0010 sub,  // Rd = Rn - Op2
@@ -100,95 +167,290 @@ table dp_op {
   0b0101 adc,  // Rd = Rn + Op2 + C
   0b0110 sbc,  // Rd = Rn - Op2 - !C
   0b0111 rsc,  // Rd = Op2 - Rn - !C
-  0b1000 tst,  // Rn AND Op2, flags only
-  0b1001 teq,  // Rn XOR Op2, flags only
-  0b1010 cmp,  // Rn - Op2, flags only
-  0b1011 cmn,  // Rn + Op2, flags only
   0b1100 orr,  // Rd = Rn OR Op2
-  0b1101 mov,  // Rd = Op2
   0b1110 bic,  // Rd = Rn AND NOT Op2
+}
+
+// Rn, Op2, only the flags
+table alu_test {
+  0b1000 tst,  // Rn AND Op2
+  0b1001 teq,  // Rn XOR Op2
+  0b1010 cmp,  // Rn - Op2
+  0b1011 cmn,  // Rn + Op2
+}
+
+// Rd, Op2
+table alu_move {
+  0b1101 mov,  // Rd = Op2
   0b1111 mvn,  // Rd = NOT Op2
+}
+
+table ldst {
+  0 str,
+  1 ldr,
+}
+
+// Halfword and signed byte
+table load_half {
+  0b01 ldrh,
+  0b10 ldrsb,
+  0b11 ldrsh,
+}
+
+table sign {
+  0 '-',
+  1 '',
+}
+
+table writeback {
+  0 '',
+  1 '!',
+}
+
+// The two bits are P and U: before and up
+table block_mode {
+  0b00 da,  // Decrement After
+  0b01 ia,  // Increment After
+  0b10 db,  // Decrement Before
+  0b11 ib,  // Increment Before
+}
+
+alias '' ia;
+
+// Fields in cpsr: flags, status, extension, control
+table cpsr_field {
+  1 cpsr_c,
+  2 cpsr_x,
+  3 cpsr_xc,
+  4 cpsr_s,
+  5 cpsr_sc,
+  6 cpsr_sx,
+  7 cpsr_sxc,
+  8 cpsr_f,
+  9 cpsr_fc,
+  10 cpsr_fx,
+  11 cpsr_fxc,
+  12 cpsr_fs,
+  13 cpsr_fsc,
+  14 cpsr_fsx,
+  15 cpsr_fsxc,
+}
+
+table spsr_field {
+  1 spsr_c,
+  2 spsr_x,
+  3 spsr_xc,
+  4 spsr_s,
+  5 spsr_sc,
+  6 spsr_sx,
+  7 spsr_sxc,
+  8 spsr_f,
+  9 spsr_fc,
+  10 spsr_fx,
+  11 spsr_fxc,
+  12 spsr_fs,
+  13 spsr_fsc,
+  14 spsr_fsx,
+  15 spsr_fsxc,
+}
+
+table coprocessor {
+  0 p0,
+  1 p1,
+  2 p2,
+  3 p3,
+  4 p4,
+  5 p5,
+  6 p6,
+  7 p7,
+  8 p8,
+  9 p9,
+  10 p10,
+  11 p11,
+  12 p12,
+  13 p13,
+  14 p14,
+  15 p15,
+}
+
+table creg {
+  0 c0,
+  1 c1,
+  2 c2,
+  3 c3,
+  4 c4,
+  5 c5,
+  6 c6,
+  7 c7,
+  8 c8,
+  9 c9,
+  10 c10,
+  11 c11,
+  12 c12,
+  13 c13,
+  14 c14,
+  15 c15,
 }
 
 // ============================================================================
 // ADDRESSING MODES
 // ============================================================================
-// --- Immediate ---
-// 8-bit immediate rotated right by 2*rotate_imm
+// operand is the value, and carry what is C after a logical operation
+//
+// 8-bit immediate rotated right by 2*rotate. The assembler takes the smallest
+// rotate there is
 mode imm_rot <<rotate:4, imm8:8>> {
-  fmt = "#$imm";
-  val = ror(imm8, rotate * 2);
+  fmt = "#$operand";
+  u32 operand = (imm8 >> rotate * 2 | imm8 << 32 - rotate * 2) & 0xFFFFFFFF;
+  unsigned:1 carry = rotate == 0 ? C : operand >> 31;
 }
 
-// --- Register with shift ---
-// Rm shifted by immediate amount
-mode reg_shift_imm <<amount:5, shift:2, 0:1, rm:4>> {
-  fmt = "$rm, $shift #$amount";
-  val = do_shift(gpr[rm], shift_type[shift], amount);
-}
-
-// Rm shifted by Rs (bottom byte)
-mode reg_shift_reg <<rs:4, 0:1, shift:2, 1:1, rm:4>> {
-  fmt = "$rm, $shift $rs";
-  val = do_shift(gpr[rm], shift_type[shift], gpr[rs] & 0xFF);
-}
-
-// Just a register (no shift, or LSL #0)
-mode reg_only <<0:5, 0b00:2, 0:1, rm:4>> {
-  fmt = "$rm";
-  val = gpr[rm];
+// Register with shift by an immediate amount or by another register
+mode shifter <<rs:4, low:1, shift:2, by_reg:1, rm:4>> {
+  when by_reg == 0 && rs == 0 && low == 0 && shift == 0b00:
+    fmt = "$gpr[rm]";
+    u32 operand = get_reg(rm);
+    unsigned:1 carry = C;
+  when by_reg == 0 && rs == 0 && low == 0 && shift == 0b11:
+    fmt = "$gpr[rm],rrx";
+    u32 operand = C << 31 | get_reg(rm) >> 1;
+    unsigned:1 carry = get_reg(rm);
+  when by_reg == 0 && rs == 0 && low == 0:
+    fmt = "$gpr[rm],$shift_type[shift] #32";
+    u32 operand = do_shift(get_reg(rm), shift, 32);
+    unsigned:1 carry = shift_carry(get_reg(rm), shift, 32);
+  when by_reg == 0:
+    fmt = "$gpr[rm],$shift_type[shift] #$amount";
+    u8 amount = rs << 1 | low;
+    u32 operand = do_shift(get_reg(rm), shift, amount);
+    unsigned:1 carry = shift_carry(get_reg(rm), shift, amount);
+  when by_reg == 1 && low == 0:
+    // pc is one instruction later here
+    fmt = "$gpr[rm],$shift_type[shift] $gpr[rs]";
+    u32 value = rm == 15 ? pc + 12 : get_reg(rm);
+    u32 operand = do_shift(value, shift, get_reg(rs) & 0xFF);
+    unsigned:1 carry = shift_carry(value, shift, get_reg(rs) & 0xFF);
 }
 
 // --- Load/Store addressing ---
-// Immediate offset: [Rn, #+/-offset12]
-mode ls_imm_offset <<off:12>> {
-  fmt = "[$rn, #$off]";
-  ea = gpr[rn] + (U ? off : -off);
+// ea is the address and back what is in rn after. The bits are
+//   P = 1 for pre-indexed, 0 for post-indexed
+//   U = 1 for add offset, 0 for subtract
+//   B = 1 for byte, 0 for word
+//   W = 1 for writeback (or user mode in post-indexed, not here)
+//   L = 1 for load, 0 for store
+mode ls_imm <<p:1, u:1, b:1, w:1, l:1, rn:4, rd:4, off:12>> {
+  // #-0 is not #0, so the sign is on its own
+  s32 offset = u ? off : -off;
+  when p == 1 && w == 0 && u == 1 && off == 0:
+    fmt = "[$gpr[rn]]";
+    u32 addr ea = get_reg(rn);
+    u32 back = get_reg(rn);
+  when p == 1 && w == 0:
+    fmt = "[$gpr[rn],#$sign[u]$off]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
+  when p == 1 && w == 1:
+    fmt = "[$gpr[rn],#$sign[u]$off]!";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = ea;
+  when p == 0 && w == 0:
+    fmt = "[$gpr[rn]],#$sign[u]$off";
+    u32 addr ea = get_reg(rn);
+    u32 back = ea + offset;
 }
 
-// Register offset: [Rn, +/-Rm]
-mode ls_reg_offset <<0:5, 0b00:2, 0:1, rm:4>> {
-  fmt = "[$rn, $rm]";
-  ea = gpr[rn] + (U ? gpr[rm] : -gpr[rm]);
+mode ls_reg <<p:1, u:1, b:1, w:1, l:1, rn:4, rd:4, amount:5, shift:2, 0:1, rm:4>> {
+  s32 index = shift_index(get_reg(rm), shift, amount);
+  s32 offset = u ? index : -index;
+  when p == 1 && w == 0 && amount == 0 && shift == 0b00:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm]]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
+  when p == 1 && w == 1 && amount == 0 && shift == 0b00:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm]]!";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = ea;
+  when p == 0 && w == 0 && amount == 0 && shift == 0b00:
+    fmt = "[$gpr[rn]],$sign[u]$gpr[rm]";
+    u32 addr ea = get_reg(rn);
+    u32 back = ea + offset;
+  when p == 1 && w == 0 && amount != 0:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm],$shift_type[shift] #$amount]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
+  when p == 1 && w == 1 && amount != 0:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm],$shift_type[shift] #$amount]!";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = ea;
+  when p == 0 && w == 0 && amount != 0:
+    fmt = "[$gpr[rn]],$sign[u]$gpr[rm],$shift_type[shift] #$amount";
+    u32 addr ea = get_reg(rn);
+    u32 back = ea + offset;
+  when p == 1 && w == 0 && amount == 0 && shift == 0b11:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm],rrx]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
+  when p == 1 && w == 0 && amount == 0:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm],$shift_type[shift] #32]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
 }
 
-// Scaled register offset: [Rn, +/-Rm, shift #amount]
-mode ls_scaled_offset <<amount:5, shift:2, 0:1, rm:4>> {
-  fmt = "[$rn, $rm, $shift #$amount]";
-  ea = gpr[rn] + (U ? do_shift(gpr[rm], shift, amount) : -do_shift(gpr[rm], shift, amount));
+// --- Halfword and signed byte ---
+mode lsh_imm <<p:1, u:1, 1:1, w:1, l:1, rn:4, rd:4, off_h:4, 1:1, sh:2, 1:1, off_l:4>> {
+  u8 size = off_h << 4 | off_l;
+  s32 offset = u ? size : -size;
+  when p == 1 && w == 0 && u == 1 && off_h == 0 && off_l == 0:
+    fmt = "[$gpr[rn]]";
+    u32 addr ea = get_reg(rn);
+    u32 back = get_reg(rn);
+  when p == 1 && w == 0:
+    fmt = "[$gpr[rn],#$sign[u]$size]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
+  when p == 1 && w == 1:
+    fmt = "[$gpr[rn],#$sign[u]$size]!";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = ea;
+  when p == 0 && w == 0:
+    fmt = "[$gpr[rn]],#$sign[u]$size";
+    u32 addr ea = get_reg(rn);
+    u32 back = ea + offset;
 }
 
-// Pre-indexed with writeback: [Rn, #+/-offset]!
-mode ls_pre_wb <<off:12>> {
-  fmt = "[$rn, #$off]!";
-  ea = gpr[rn] + (U ? off : -off);
-  writeback = ea;
-}
-
-// Post-indexed: [Rn], #+/-offset
-mode ls_post <<off:12>> {
-  fmt = "[$rn], #$off";
-  ea = gpr[rn];
-  writeback = gpr[rn] + (U ? off : -off);
-}
-
-// --- Miscellaneous Load/Store (halfword, signed byte) ---
-// Immediate offset for LDRH/STRH etc: [Rn, #+/-imm8]
-mode lsh_imm_offset <<offH:4, 1:1, S:1, H:1, 1:1, offL:4>> {
-  fmt = "[$rn, #$off]";
-  off = offH << 4 | offL;
-  ea = gpr[rn] + (U ? off : -off);
-}
-
-// Register offset for LDRH/STRH etc: [Rn, +/-Rm]
-mode lsh_reg_offset <<0:4, 1:1, S:1, H:1, 1:1, rm:4>> {
-  fmt = "[$rn, $rm]";
-  ea = gpr[rn] + (U ? gpr[rm] : -gpr[rm]);
+mode lsh_reg <<p:1, u:1, 0:1, w:1, l:1, rn:4, rd:4, 0:4, 1:1, sh:2, 1:1, rm:4>> {
+  s32 offset = u ? get_reg(rm) : -get_reg(rm);
+  when p == 1 && w == 0:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm]]";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = get_reg(rn);
+  when p == 1 && w == 1:
+    fmt = "[$gpr[rn],$sign[u]$gpr[rm]]!";
+    u32 addr ea = get_reg(rn) + offset;
+    u32 back = ea;
+  when p == 0 && w == 0:
+    fmt = "[$gpr[rn]],$sign[u]$gpr[rm]";
+    u32 addr ea = get_reg(rn);
+    u32 back = ea + offset;
 }
 
 // ============================================================================
 // SEMANTIC MACROS
 // ============================================================================
+// pc is seen two instructions later
+macro get_reg(r) {
+  return r == 15 ? pc + 8 : gpr[r];
+}
+
+macro set_reg(r, v) {
+  if (r == 15) {
+    pc = v & 0xFFFFFFFC;
+  } else {
+    gpr[r] = v & 0xFFFFFFFF;
+  }
+}
+
 macro check_cond(c) {
   switch (c) {
     case 0b0000:
@@ -258,96 +520,50 @@ macro check_cond(c) {
   }
 }
 
+macro ror(value, n) {
+  return (value >> n | value << 32 - n) & 0xFFFFFFFF;
+}
+
+// The amount is what is done, 0..255
 macro do_shift(value, type, amount) {
-  if (amount == 0 && type != 0b11) {
-    // LSL #0 = no shift, LSR/ASR #0 means #32
-
-    switch (type) {
-      case 0b00:
-        return value;
-      // LSL #0
-
-      case 0b01:
-        return 0;
-      // LSR #32
-
-      case 0b10:
-        return value >> 31 ? 0xFFFFFFFF : 0;
-      // ASR #32
-
-    }
-  }
   switch (type) {
     case 0b00:
       return value << amount & 0xFFFFFFFF;
-    // LSL
-
     case 0b01:
       return value >> amount;
-    // LSR
-
     case 0b10:
-      return (int32_t)value >> amount;
-    // ASR
-
+      return (int32_t)value >> amount & 0xFFFFFFFF;
     case 0b11:
-      if (amount == 0) {
-        // RRX: rotate right extended (33-bit rotate through carry)
-
-        return C << 31 | value >> 1;
-      }
-    return ror(value, amount);
-    // ROR
-
+      return ror(value, amount & 31);
   }
 }
 
+// The last bit that was shifted out
 macro shift_carry(value, type, amount) {
-  // Returns the carry out from a shift operation
-
   if (amount == 0) {
-    switch (type) {
-      case 0b00:
-        return C;
-      // LSL #0: preserve C
-
-      case 0b01:
-        return value >> 31 & 1;
-      // LSR #32
-
-      case 0b10:
-        return value >> 31 & 1;
-      // ASR #32
-
-      case 0b11:
-        return value & 1;
-      // RRX
-
-    }
+    return C;
   }
   switch (type) {
     case 0b00:
-      return value >> 32 - amount & 1;
-    // LSL
-
+      return value << amount >> 32 & 1;
     case 0b01:
       return value >> amount - 1 & 1;
-    // LSR
-
     case 0b10:
-      return value >> amount - 1 & 1;
-    // ASR
-
+      return (int32_t)value >> amount - 1 & 1;
     case 0b11:
-      return value >> amount - 1 & 1;
-    // ROR
-
+      return value >> (amount - 1 & 31) & 1;
   }
 }
 
-macro ror(value, amount) {
-  amount = amount & 31;
-  return (value >> amount | value << 32 - amount) & 0xFFFFFFFF;
+// With 0 for what can not be written: rrx and 32
+macro shift_index(value, type, amount) {
+  if (amount == 0 && type == 0b11) {
+    return C << 31 | value >> 1;
+  }
+  if (amount == 0 && type != 0b00) {
+    return do_shift(value, type, 32);
+  }
+  return do_shift(value, type, amount);
 }
 
 macro set_nz(value) {
@@ -355,23 +571,88 @@ macro set_nz(value) {
   Z = value == 0 ? 1 : 0;
 }
 
-macro set_nzc(value, carry) {
-  set_nz(value);
-  C = carry;
+// a - b is a + ~b + 1, then C is as in the chip
+macro add_with_carry(a, b, carry, s) {
+  sum = a + b + carry;
+  result = sum & 0xFFFFFFFF;
+  if (s) {
+    set_nz(result);
+    C = sum > 0xFFFFFFFF;
+    V = ((a ^ result) & (b ^ result) & 0x80000000) != 0;
+  }
+  return result;
 }
 
-macro set_nzcv_add(a, b, result) {
-  set_nz(result);
-  C = result > 0xFFFFFFFF;
-  V = ((a ^ result) & (b ^ result) & 0x80000000) != 0;
+macro logical(result, carry, s) {
+  if (s) {
+    set_nz(result);
+    C = carry;
+  }
+  return result;
 }
 
-macro set_nzcv_sub(a, b, result) {
-  set_nz(result & 0xFFFFFFFF);
-  C = a >= b;
-  // Note: ARM uses inverted carry for subtraction
+macro inv(v) {
+  return v ^ 0xFFFFFFFF;
+}
 
-  V = ((a ^ b) & (a ^ result) & 0x80000000) != 0;
+// op as in alu3, alu_test and alu_move
+macro data_op(op, a, b, carry, s) {
+  switch (op) {
+    case 0b0000:
+      return logical(a & b, carry, s);
+    case 0b0001:
+      return logical(a ^ b, carry, s);
+    case 0b0010:
+      return add_with_carry(a, inv(b), 1, s);
+    case 0b0011:
+      return add_with_carry(b, inv(a), 1, s);
+    case 0b0100:
+      return add_with_carry(a, b, 0, s);
+    case 0b0101:
+      return add_with_carry(a, b, C, s);
+    case 0b0110:
+      return add_with_carry(a, inv(b), C, s);
+    case 0b0111:
+      return add_with_carry(b, inv(a), C, s);
+    case 0b1000:
+      return logical(a & b, carry, s);
+    case 0b1001:
+      return logical(a ^ b, carry, s);
+    case 0b1010:
+      return add_with_carry(a, inv(b), 1, s);
+    case 0b1011:
+      return add_with_carry(a, b, 0, s);
+    case 0b1100:
+      return logical(a | b, carry, s);
+    case 0b1101:
+      return logical(b, carry, s);
+    case 0b1110:
+      return logical(a & inv(b), carry, s);
+    case 0b1111:
+      return logical(inv(b), carry, s);
+  }
+}
+
+// To pc with S is a return from an exception
+macro data_result(rd, result, s) {
+  if (rd == 15 && s) {
+    set_cpsr(spsr);
+  }
+  set_reg(rd, result);
+}
+
+macro set_cpsr(v) {
+  sp_bank[M] = sp;
+  lr_bank[M] = lr;
+  spsr_bank[M] = spsr;
+  cpsr = v;
+  sp = sp_bank[M];
+  lr = lr_bank[M];
+  spsr = spsr_bank[M];
+}
+
+macro field_mask(mask) {
+  return (mask & 1 ? 0x000000FF : 0) | (mask & 2 ? 0x0000FF00 : 0) | (mask & 4 ? 0x00FF0000 : 0) | (mask & 8 ? 0xFF000000 : 0);
 }
 
 macro align4(addr) {
@@ -401,209 +682,87 @@ macro popcount(x) {
 //   Rd = destination register
 //   operand2 = immediate or shifted register
 //
-// --- Register operand (no shift or LSL #0) ---
-opcode <<cond:4, 0b00:2, 0:1, dp_op:4, s:1, rn:4, rd:4, 0b00000000:8, rm:4>> {
-  name dp_op;
-  suffix cond[cond];
+// --- Register operand ---
+opcode <<cond:4, 0b00:2, 0:1, op:4, s:1, rn:4, rd:4, shifter m>> {
+  where cond != 15;
+  name alu3[op];
   suffix.s s;
-  reg gpr[rd];
-  reg gpr[rn];
-  reg gpr[rm];
+  suffix cond[cond];
+  fmt = "$gpr[rd],$gpr[rn],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    op2 = gpr[rm];
-    // execute dp_op...
-
+    data_result(rd, data_op(op, get_reg(rn), m:operand, m:carry, s), s);
   }
 }
 
-// --- Register operand with immediate shift ---
-opcode <<cond:4, 0b00:2, 0:1, dp_op:4, s:1, rn:4, rd:4, amount:5, shift:2, 0:1, rm:4>> {
-  name dp_op;
+opcode <<cond:4, 0b00:2, 0:1, op:4, 1:1, rn:4, 0:4, shifter m>> {
+  where cond != 15;
+  name alu_test[op];
   suffix cond[cond];
-  suffix.s s;
-  reg gpr[rd];
-  reg gpr[rn];
-  reg gpr[rm];
-  shift shift_type[shift];
-  imm #amount;
+  fmt = "$gpr[rn],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    op2 = do_shift(gpr[rm], shift, amount);
-    shifter_carry = shift_carry(gpr[rm], shift, amount);
-    // execute dp_op with op2...
-
+    result = data_op(op, get_reg(rn), m:operand, m:carry, 1);
   }
 }
 
-// --- Register operand with register shift ---
-opcode <<cond:4, 0b00:2, 0:1, dp_op:4, s:1, rn:4, rd:4, rs:4, 0:1, shift:2, 1:1, rm:4>> {
-  name dp_op;
-  suffix cond[cond];
+opcode <<cond:4, 0b00:2, 0:1, op:4, s:1, 0:4, rd:4, shifter m>> {
+  where cond != 15;
+  name alu_move[op];
   suffix.s s;
-  reg gpr[rd];
-  reg gpr[rn];
-  reg gpr[rm];
-  shift shift_type[shift];
-  reg gpr[rs];
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    shift_amount = gpr[rs] & 0xFF;
-    op2 = do_shift(gpr[rm], shift, shift_amount);
-    shifter_carry = shift_carry(gpr[rm], shift, shift_amount);
-    // execute dp_op with op2...
-
+    data_result(rd, data_op(op, 0, m:operand, m:carry, s), s);
   }
 }
 
-// --- Immediate operand (8-bit rotated) ---
-opcode <<cond:4, 0b00:2, 1:1, dp_op:4, s:1, rn:4, rd:4, rotate:4, imm8:8>> {
-  name dp_op;
-  suffix cond[cond];
+// --- Immediate operand ---
+opcode <<cond:4, 0b00:2, 1:1, op:4, s:1, rn:4, rd:4, imm_rot m>> {
+  where cond != 15;
+  name alu3[op];
   suffix.s s;
-  reg gpr[rd];
-  reg gpr[rn];
-  imm #imm8,ror#rotate;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$gpr[rn],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    rot = rotate * 2;
-    op2 = ror(imm8, rot);
-    if (rot == 0) {
-      shifter_carry = C;
-    } else {
-      shifter_carry = op2 >> 31 & 1;
+    data_result(rd, data_op(op, get_reg(rn), m:operand, m:carry, s), s);
+  }
+}
+
+opcode <<cond:4, 0b00:2, 1:1, op:4, 1:1, rn:4, 0:4, imm_rot m>> {
+  where cond != 15;
+  name alu_test[op];
+  suffix cond[cond];
+  fmt = "$gpr[rn],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
     }
-    switch (dp_op) {
-      case 0b0000:
-        // AND
+    result = data_op(op, get_reg(rn), m:operand, m:carry, 1);
+  }
+}
 
-      result = gpr[rn] & op2;
-      if (s) {
-        set_nzc(result, shifter_carry);
-      }
-      gpr[rd] = result;
-      case 0b0001:
-        // EOR
-
-      result = gpr[rn] ^ op2;
-      if (s) {
-        set_nzc(result, shifter_carry);
-      }
-      gpr[rd] = result;
-      case 0b0010:
-        // SUB
-
-      result = gpr[rn] - op2;
-      if (s) {
-        set_nzcv_sub(gpr[rn], op2, result);
-      }
-      gpr[rd] = result & 0xFFFFFFFF;
-      case 0b0011:
-        // RSB
-
-      result = op2 - gpr[rn];
-      if (s) {
-        set_nzcv_sub(op2, gpr[rn], result);
-      }
-      gpr[rd] = result & 0xFFFFFFFF;
-      case 0b0100:
-        // ADD
-
-      result = gpr[rn] + op2;
-      if (s) {
-        set_nzcv_add(gpr[rn], op2, result);
-      }
-      gpr[rd] = result & 0xFFFFFFFF;
-      case 0b0101:
-        // ADC
-
-      result = gpr[rn] + op2 + C;
-      if (s) {
-        set_nzcv_add(gpr[rn], op2 + C, result);
-      }
-      gpr[rd] = result & 0xFFFFFFFF;
-      case 0b0110:
-        // SBC
-
-      result = gpr[rn] - op2 - 1 - C;
-      if (s) {
-        set_nzcv_sub(gpr[rn], op2 + 1 - C, result);
-      }
-      gpr[rd] = result & 0xFFFFFFFF;
-      case 0b0111:
-        // RSC
-
-      result = op2 - gpr[rn] - 1 - C;
-      if (s) {
-        set_nzcv_sub(op2, gpr[rn] + 1 - C, result);
-      }
-      gpr[rd] = result & 0xFFFFFFFF;
-      case 0b1000:
-        // TST
-
-      result = gpr[rn] & op2;
-      set_nzc(result, shifter_carry);
-      case 0b1001:
-        // TEQ
-
-      result = gpr[rn] ^ op2;
-      set_nzc(result, shifter_carry);
-      case 0b1010:
-        // CMP
-
-      result = gpr[rn] - op2;
-      set_nzcv_sub(gpr[rn], op2, result);
-      case 0b1011:
-        // CMN
-
-      result = gpr[rn] + op2;
-      set_nzcv_add(gpr[rn], op2, result);
-      case 0b1100:
-        // ORR
-
-      result = gpr[rn] | op2;
-      if (s) {
-        set_nzc(result, shifter_carry);
-      }
-      gpr[rd] = result;
-      case 0b1101:
-        // MOV
-
-      result = op2;
-      if (s) {
-        set_nzc(result, shifter_carry);
-      }
-      gpr[rd] = result;
-      case 0b1110:
-        // BIC
-
-      result = gpr[rn] & ~op2;
-      if (s) {
-        set_nzc(result, shifter_carry);
-      }
-      gpr[rd] = result;
-      case 0b1111:
-        // MVN
-
-      result = ~op2 & 0xFFFFFFFF;
-      if (s) {
-        set_nzc(result, shifter_carry);
-      }
-      gpr[rd] = result;
+opcode <<cond:4, 0b00:2, 1:1, op:4, s:1, 0:4, rd:4, imm_rot m>> {
+  where cond != 15;
+  name alu_move[op];
+  suffix.s s;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
     }
-    if (rd == 15 && s) {
-      // Special: writing to PC with S bit copies SPSR to CPSR
-
-      cpsr = spsr;
-    }
+    data_result(rd, data_op(op, 0, m:operand, m:carry, s), s);
   }
 }
 
@@ -611,20 +770,19 @@ opcode <<cond:4, 0b00:2, 1:1, dp_op:4, s:1, rn:4, rd:4, rotate:4, imm8:8>> {
 // MULTIPLY INSTRUCTIONS
 // ============================================================================
 // MUL Rd, Rm, Rs
-opcode <<cond:4, 0b000000:6, s:1, 0:1, rd:4, 0:4, rs:4, 0b1001:4, rm:4>> {
+opcode <<cond:4, 0b0000000:7, s:1, rd:4, 0:4, rs:4, 0b1001:4, rm:4>> {
+  where cond != 15;
   name mul;
-  suffix cond[cond];
   suffix.s s;
-  reg gpr[rd];
-  reg gpr[rm];
-  reg gpr[rs];
+  suffix cond[cond];
+  fmt = "$gpr[rd],$gpr[rm],$gpr[rs]";
   cycles = 2..5;
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    result = gpr[rm] * gpr[rs] & 0xFFFFFFFF;
-    gpr[rd] = result;
+    result = get_reg(rm) * get_reg(rs) & 0xFFFFFFFF;
+    set_reg(rd, result);
     if (s) {
       set_nz(result);
     }
@@ -632,21 +790,19 @@ opcode <<cond:4, 0b000000:6, s:1, 0:1, rd:4, 0:4, rs:4, 0b1001:4, rm:4>> {
 }
 
 // MLA Rd, Rm, Rs, Rn (multiply-accumulate)
-opcode <<cond:4, 0b000001:6, s:1, 0:1, rd:4, rn:4, rs:4, 0b1001:4, rm:4>> {
+opcode <<cond:4, 0b0000001:7, s:1, rd:4, rn:4, rs:4, 0b1001:4, rm:4>> {
+  where cond != 15;
   name mla;
-  suffix cond[cond];
   suffix.s s;
-  reg gpr[rd];
-  reg gpr[rm];
-  reg gpr[rs];
-  reg gpr[rn];
+  suffix cond[cond];
+  fmt = "$gpr[rd],$gpr[rm],$gpr[rs],$gpr[rn]";
   cycles = 2..5;
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    result = gpr[rm] * gpr[rs] + gpr[rn] & 0xFFFFFFFF;
-    gpr[rd] = result;
+    result = get_reg(rm) * get_reg(rs) + get_reg(rn) & 0xFFFFFFFF;
+    set_reg(rd, result);
     if (s) {
       set_nz(result);
     }
@@ -654,99 +810,89 @@ opcode <<cond:4, 0b000001:6, s:1, 0:1, rd:4, rn:4, rs:4, 0b1001:4, rm:4>> {
 }
 
 // UMULL RdLo, RdHi, Rm, Rs (unsigned multiply long)
-opcode <<cond:4, 0b00001:5, 0:1, 0:1, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+opcode <<cond:4, 0b0000100:7, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+  where cond != 15;
   name umull;
-  suffix cond[cond];
   suffix.s s;
-  reg gpr[rdlo];
-  reg gpr[rdhi];
-  reg gpr[rm];
-  reg gpr[rs];
+  suffix cond[cond];
+  fmt = "$gpr[rdlo],$gpr[rdhi],$gpr[rm],$gpr[rs]";
   cycles = 2..5;
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    result = (uint64_t)gpr[rm] * (uint64_t)gpr[rs];
-    gpr[rdlo] = result & 0xFFFFFFFF;
-    gpr[rdhi] = result >> 32 & 0xFFFFFFFF;
+    result = get_reg(rm) * get_reg(rs) & 0xFFFFFFFFFFFFFFFF;
+    set_reg(rdlo, result & 0xFFFFFFFF);
+    set_reg(rdhi, result >> 32);
     if (s) {
-      N = gpr[rdhi] >> 31 & 1;
-      Z = result == 0 ? 1 : 0;
+      N = result >> 63;
+      Z = result == 0;
     }
   }
 }
 
 // UMLAL RdLo, RdHi, Rm, Rs (unsigned multiply-accumulate long)
-opcode <<cond:4, 0b00001:5, 0:1, 1:1, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+opcode <<cond:4, 0b0000101:7, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+  where cond != 15;
   name umlal;
-  suffix cond[cond];
   suffix.s s;
-  reg gpr[rdlo];
-  reg gpr[rdhi];
-  reg gpr[rm];
-  reg gpr[rs];
+  suffix cond[cond];
+  fmt = "$gpr[rdlo],$gpr[rdhi],$gpr[rm],$gpr[rs]";
   cycles = 2..5;
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    acc = (uint64_t)gpr[rdhi] << 32 | gpr[rdlo];
-    result = (uint64_t)gpr[rm] * (uint64_t)gpr[rs] + acc;
-    gpr[rdlo] = result & 0xFFFFFFFF;
-    gpr[rdhi] = result >> 32 & 0xFFFFFFFF;
+    result = get_reg(rm) * get_reg(rs) + (get_reg(rdhi) << 32 | get_reg(rdlo)) & 0xFFFFFFFFFFFFFFFF;
+    set_reg(rdlo, result & 0xFFFFFFFF);
+    set_reg(rdhi, result >> 32);
     if (s) {
-      N = gpr[rdhi] >> 31 & 1;
-      Z = result == 0 ? 1 : 0;
+      N = result >> 63;
+      Z = result == 0;
     }
   }
 }
 
 // SMULL RdLo, RdHi, Rm, Rs (signed multiply long)
-opcode <<cond:4, 0b00001:5, 1:1, 0:1, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+opcode <<cond:4, 0b0000110:7, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+  where cond != 15;
   name smull;
-  suffix cond[cond];
   suffix.s s;
-  reg gpr[rdlo];
-  reg gpr[rdhi];
-  reg gpr[rm];
-  reg gpr[rs];
+  suffix cond[cond];
+  fmt = "$gpr[rdlo],$gpr[rdhi],$gpr[rm],$gpr[rs]";
   cycles = 2..5;
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    result = (int64_t)(int32_t)gpr[rm] * (int64_t)(int32_t)gpr[rs];
-    gpr[rdlo] = result & 0xFFFFFFFF;
-    gpr[rdhi] = result >> 32 & 0xFFFFFFFF;
+    result = (int32_t)get_reg(rm) * (int32_t)get_reg(rs) & 0xFFFFFFFFFFFFFFFF;
+    set_reg(rdlo, result & 0xFFFFFFFF);
+    set_reg(rdhi, result >> 32);
     if (s) {
-      N = gpr[rdhi] >> 31 & 1;
-      Z = result == 0 ? 1 : 0;
+      N = result >> 63;
+      Z = result == 0;
     }
   }
 }
 
 // SMLAL RdLo, RdHi, Rm, Rs (signed multiply-accumulate long)
-opcode <<cond:4, 0b00001:5, 1:1, 1:1, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+opcode <<cond:4, 0b0000111:7, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>> {
+  where cond != 15;
   name smlal;
-  suffix cond[cond];
   suffix.s s;
-  reg gpr[rdlo];
-  reg gpr[rdhi];
-  reg gpr[rm];
-  reg gpr[rs];
+  suffix cond[cond];
+  fmt = "$gpr[rdlo],$gpr[rdhi],$gpr[rm],$gpr[rs]";
   cycles = 2..5;
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    acc = (int64_t)gpr[rdhi] << 32 | gpr[rdlo];
-    result = (int64_t)(int32_t)gpr[rm] * (int64_t)(int32_t)gpr[rs] + acc;
-    gpr[rdlo] = result & 0xFFFFFFFF;
-    gpr[rdhi] = result >> 32 & 0xFFFFFFFF;
+    result = (int32_t)get_reg(rm) * (int32_t)get_reg(rs) + (get_reg(rdhi) << 32 | get_reg(rdlo)) & 0xFFFFFFFFFFFFFFFF;
+    set_reg(rdlo, result & 0xFFFFFFFF);
+    set_reg(rdhi, result >> 32);
     if (s) {
-      N = gpr[rdhi] >> 31 & 1;
-      Z = result == 0 ? 1 : 0;
+      N = result >> 63;
+      Z = result == 0;
     }
   }
 }
@@ -755,319 +901,272 @@ opcode <<cond:4, 0b00001:5, 1:1, 1:1, s:1, rdhi:4, rdlo:4, rs:4, 0b1001:4, rm:4>
 // BRANCH INSTRUCTIONS
 // ============================================================================
 // B label (branch)
-opcode <<cond:4, 0b101:3, 0:1, offset:24/signed>> {
+opcode <<cond:4, 0b1010:4, offset:24/signed>> {
+  where cond != 15;
   name b;
+  // offset is in words, PC is 8 bytes ahead in ARM mode
+  u32 target = pc + 8 + (offset << 2);
   suffix cond[cond];
-  rel24 offset;
+  fmt = "$target";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    // offset is in words, PC is 8 bytes ahead in ARM mode
-
-    pc = pc + 8 + (offset << 2);
+    pc = target;
   }
 }
 
 // BL label (branch with link)
-opcode <<cond:4, 0b101:3, 1:1, offset:24/signed>> {
+opcode <<cond:4, 0b1011:4, offset:24/signed>> {
+  where cond != 15;
   name bl;
+  // offset is in words, PC is 8 bytes ahead in ARM mode
+  u32 target = pc + 8 + (offset << 2);
   suffix cond[cond];
-  rel24 offset;
+  fmt = "$target";
   sem {
     if (!check_cond(cond)) {
       return;
     }
     lr = pc + 4;
     // return address
-
-    pc = pc + 8 + (offset << 2);
+    pc = target;
   }
 }
 
 // BX Rm (branch and exchange - can switch to Thumb)
 opcode <<cond:4, 0b000100101111111111110001:24, rm:4>> {
-  nane bx;
+  where cond != 15;
+  name bx;
   suffix cond[cond];
-  reg gpr[rm];
+  fmt = "$gpr[rm]";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    T = gpr[rm] & 1;
+    T = get_reg(rm) & 1;
     // switch to Thumb if bit 0 set
-
-    pc = gpr[rm] & 0xFFFFFFFE;
+    pc = get_reg(rm) & 0xFFFFFFFE;
   }
 }
 
 // BLX Rm (branch with link and exchange) - ARMv5+
 opcode <<cond:4, 0b000100101111111111110011:24, rm:4>> {
+  where cond != 15;
   name blx;
   suffix cond[cond];
-  reg gpr[rm];
+  fmt = "$gpr[rm]";
   sem {
     if (!check_cond(cond)) {
       return;
     }
+    to = get_reg(rm);
     lr = pc + 4;
-    T = gpr[rm] & 1;
-    pc = gpr[rm] & 0xFFFFFFFE;
+    T = to & 1;
+    pc = to & 0xFFFFFFFE;
   }
 }
 
 // ============================================================================
 // LOAD/STORE WORD AND BYTE
 // ============================================================================
-//
-// Format: cccc 01I P U B W L Rn Rd offset
-//   I = 0 if offset is immediate, 1 if register
-//   P = 1 for pre-indexed, 0 for post-indexed
-//   U = 1 for add offset, 0 for subtract
-//   B = 1 for byte, 0 for word
-//   W = 1 for writeback (or user mode in post-indexed)
-//   L = 1 for load, 0 for store
-//
-// LDR Rd, [Rn, #offset] (immediate offset)
-opcode <<cond:4, 0b01:2, 0:1, 1:1, u:1, 0:1, 0:1, 1:1, rn:4, rd:4, offset:12>> {
-  name ldr;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
+// A load to rn is what is left there, not back. An address that is not even
+// 4 gives the word rotated
+macro load_store(l, b, rd, rn, ea, back) {
+  if (l) {
+    v = b ? mem8[ea] : ror(mem32[align4(ea)], (ea & 3) * 8);
+    set_back(rn, back);
+    set_reg(rd, v);
+  } else {
+    v = get_reg(rd);
+    if (b) {
+      mem8[ea] = v & 0xFF;
+    } else {
+      mem32[align4(ea)] = v;
     }
-    addr = gpr[rn] + (u ? offset : -offset);
-    gpr[rd] = mem32[align4(addr)];
-    // Handle unaligned access (rotate)
-
-    rot = (addr & 3) * 8;
-    if (rot != 0) {
-      gpr[rd] = ror(gpr[rd], rot);
-    }
-    if (rd == 15) {
-      pc = gpr[rd] & 0xFFFFFFFC;
-    }
+    set_back(rn, back);
   }
 }
 
-// LDR Rd, [Rn, #offset]! (pre-indexed with writeback)
-opcode <<cond:4, 0b01:2, 0:1, 1:1, u:1, 0:1, 1:1, 1:1, rn:4, rd:4, offset:12>> {
-  name ldr;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    addr = gpr[rn] + (u ? offset : -offset);
-    gpr[rn] = addr;
-    gpr[rd] = mem32[align4(addr)];
+macro set_back(rn, back) {
+  if (rn != 15) {
+    gpr[rn] = back;
   }
 }
 
-// LDR Rd, [Rn], #offset (post-indexed)
-opcode <<cond:4, 0b01:2, 0:1, 0:1, u:1, 0:1, 0:1, 1:1, rn:4, rd:4, offset:12>> {
-  name ldr;
+// LDR STR LDRB STRB, immediate offset
+opcode <<cond:4, 0b010:3, ls_imm m>> {
+  where cond != 15;
+  name ldst[l];
+  suffix.b b;
   suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn]],#offset;
+  fmt = "$gpr[rd],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    addr = gpr[rn];
-    gpr[rd] = mem32[align4(addr)];
-    gpr[rn] = addr + (u ? offset : -offset);
+    load_store(l, b, rd, rn, m:ea, m:back);
   }
 }
 
-// LDRB Rd, [Rn, #offset] (byte load)
-opcode <<cond:4, 0b01:2, 0:1, 1:1, u:1, 1:1, 0:1, 1:1, rn:4, rd:4, offset:12>> {
-  name ldrb;
+// LDR STR LDRB STRB, (scaled) register offset
+opcode <<cond:4, 0b011:3, ls_reg m>> {
+  where cond != 15;
+  name ldst[l];
+  suffix.b b;
   suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
+  fmt = "$gpr[rd],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    addr = gpr[rn] + (u ? offset : -offset);
-    gpr[rd] = mem8[addr];
-  }
-}
-
-// STR Rd, [Rn, #offset]
-opcode <<cond:4, 0b01:2, 0:1, 1:1, u:1, 0:1, 0:1, 0:1, rn:4, rd:4, offset:12>> {
-  name str;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    addr = gpr[rn] + (u ? offset : -offset);
-    mem32[addr] = gpr[rd];
-  }
-}
-
-// STR Rd, [Rn, #offset]! (pre-indexed with writeback)
-opcode <<cond:4, 0b01:2, 0:1, 1:1, u:1, 0:1, 1:1, 0:1, rn:4, rd:4, offset:12>> {
-  name str;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    addr = gpr[rn] + (u ? offset : -offset);
-    gpr[rn] = addr;
-    mem32[addr] = gpr[rd];
-  }
-}
-
-// STR Rd, [Rn], #offset (post-indexed)
-opcode <<cond:4, 0b01:2, 0:1, 0:1, u:1, 0:1, 0:1, 0:1, rn:4, rd:4, offset:12>> {
-  name str;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn]],#offset;
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    addr = gpr[rn];
-    mem32[addr] = gpr[rd];
-    gpr[rn] = addr + (u ? offset : -offset);
-  }
-}
-
-// STRB Rd, [Rn, #offset]
-opcode <<cond:4, 0b01:2, 0:1, 1:1, u:1, 1:1, 0:1, 0:1, rn:4, rd:4, offset:12>> {
-  name strb;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    addr = gpr[rn] + (u ? offset : -offset);
-    mem8[addr] = gpr[rd] & 0xFF;
-  }
-}
-
-// LDR Rd, [Rn, Rm] (register offset)
-opcode <<cond:4, 0b01:2, 1:1, 1:1, u:1, 0:1, 0:1, 1:1, rn:4, rd:4, 0:5, 0b00:2, 0:1, rm:4>> {
-  name ldr;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],+gpr[rm]];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    addr = gpr[rn] + (u ? gpr[rm] : -gpr[rm]);
-    gpr[rd] = mem32[align4(addr)];
-  }
-}
-
-// LDR Rd, [Rn, Rm, shift #amount] (scaled register offset)
-opcode <<cond:4, 0b01:2, 1:1, 1:1, u:1, 0:1, 0:1, 1:1, rn:4, rd:4, amount:5, shift:2, 0:1, rm:4>> {
-  name ldr;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],+gpr[rm],shift_type[shift]#amount];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    index = do_shift(gpr[rm], shift, amount);
-    addr = gpr[rn] + (u ? index : -index);
-    gpr[rd] = mem32[align4(addr)];
+    load_store(l, b, rd, rn, m:ea, m:back);
   }
 }
 
 // ============================================================================
 // LOAD/STORE HALFWORD AND SIGNED BYTE
 // ============================================================================
-// LDRH Rd, [Rn, #offset] (unsigned halfword)
-opcode <<cond:4, 0b000:3, 1:1, u:1, 1:1, 0:1, 1:1, rn:4, rd:4, offH:4, 0b1011:4, offL:4>> {
-  name ldrh;
+macro load_half(sh, rd, rn, ea, back) {
+  switch (sh) {
+    case 0b01:
+      v = mem16[ea & 0xFFFFFFFE];
+    case 0b10:
+      v = sext(mem8[ea], 8);
+    case 0b11:
+      v = sext(mem16[ea & 0xFFFFFFFE], 16);
+  }
+  set_back(rn, back);
+  set_reg(rd, v);
+}
+
+// LDRH LDRSB LDRSH, immediate offset
+opcode <<cond:4, 0b000:3, lsh_imm m>> {
+  where cond != 15 && l == 1;
+  name load_half[sh];
   suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
+  fmt = "$gpr[rd],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    off = offH << 4 | offL;
-    addr = gpr[rn] + (u ? off : -off);
-    gpr[rd] = mem16[addr];
+    load_half(sh, rd, rn, m:ea, m:back);
   }
 }
 
-// LDRSH Rd, [Rn, #offset] (signed halfword)
-opcode <<cond:4, 0b000:3, 1:1, u:1, 1:1, 0:1, 1:1, rn:4, rd:4, offH:4, 0b1111:4, offL:4>> {
-  name ldrsh;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    off = offH << 4 | offL;
-    addr = gpr[rn] + (u ? off : -off);
-    val = mem16[addr];
-    // Sign extend
-
-    if (val & 0x8000) {
-      val = val | 0xFFFF0000;
-    }
-    gpr[rd] = val;
-  }
-}
-
-// LDRSB Rd, [Rn, #offset] (signed byte)
-opcode <<cond:4, 0b000:3, 1:1, u:1, 1:1, 0:1, 1:1, rn:4, rd:4, offH:4, 0b1101:4, offL:4>> {
-  name ldrsb;
-  suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
-  sem {
-    if (!check_cond(cond)) {
-      return;
-    }
-    off = offH << 4 | offL;
-    addr = gpr[rn] + (u ? off : -off);
-    val = mem8[addr];
-    // Sign extend
-
-    if (val & 0x80) {
-      val = val | 0xFFFFFF00;
-    }
-    gpr[rd] = val;
-  }
-}
-
-// STRH Rd, [Rn, #offset]
-opcode <<cond:4, 0b000:3, 1:1, u:1, 1:1, 0:1, 0:1, rn:4, rd:4, offH:4, 0b1011:4, offL:4>> {
+// STRH, immediate offset
+opcode <<cond:4, 0b000:3, lsh_imm m>> {
+  where cond != 15 && l == 0 && sh == 1;
   name strh;
   suffix cond[cond];
-  reg gpr[rd];
-  addr [gpr[rn],#offset];
+  fmt = "$gpr[rd],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    off = offH << 4 | offL;
-    addr = gpr[rn] + (u ? off : -off);
-    mem16[addr] = gpr[rd] & 0xFFFF;
+    mem16[m:ea & 0xFFFFFFFE] = get_reg(rd) & 0xFFFF;
+    set_back(rn, m:back);
+  }
+}
+
+// LDRH LDRSB LDRSH, register offset
+opcode <<cond:4, 0b000:3, lsh_reg m>> {
+  where cond != 15 && l == 1;
+  name load_half[sh];
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    load_half(sh, rd, rn, m:ea, m:back);
+  }
+}
+
+// STRH, register offset
+opcode <<cond:4, 0b000:3, lsh_reg m>> {
+  where cond != 15 && l == 0 && sh == 1;
+  name strh;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    mem16[m:ea & 0xFFFFFFFE] = get_reg(rd) & 0xFFFF;
+    set_back(rn, m:back);
+  }
+}
+
+// LDRD, two registers from an even one, immediate offset - ARMv5TE
+opcode <<cond:4, 0b000:3, lsh_imm m>> {
+  where cond != 15 && l == 0 && sh == 2 && (rd & 1) == 0;
+  name ldrd;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    addr = align4(m:ea);
+    low = mem32[addr];
+    high = mem32[addr + 4];
+    set_back(rn, m:back);
+    set_reg(rd, low);
+    set_reg(rd + 1, high);
+  }
+}
+
+// STRD, two registers from an even one, immediate offset - ARMv5TE
+opcode <<cond:4, 0b000:3, lsh_imm m>> {
+  where cond != 15 && l == 0 && sh == 3 && (rd & 1) == 0;
+  name strd;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    addr = align4(m:ea);
+    mem32[addr] = get_reg(rd);
+    mem32[addr + 4] = get_reg(rd + 1);
+    set_back(rn, m:back);
+  }
+}
+
+// LDRD, two registers from an even one, register offset - ARMv5TE
+opcode <<cond:4, 0b000:3, lsh_reg m>> {
+  where cond != 15 && l == 0 && sh == 2 && (rd & 1) == 0;
+  name ldrd;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    addr = align4(m:ea);
+    low = mem32[addr];
+    high = mem32[addr + 4];
+    set_back(rn, m:back);
+    set_reg(rd, low);
+    set_reg(rd + 1, high);
+  }
+}
+
+// STRD, two registers from an even one, register offset - ARMv5TE
+opcode <<cond:4, 0b000:3, lsh_reg m>> {
+  where cond != 15 && l == 0 && sh == 3 && (rd & 1) == 0;
+  name strd;
+  suffix cond[cond];
+  fmt = "$gpr[rd],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    addr = align4(m:ea);
+    mem32[addr] = get_reg(rd);
+    mem32[addr + 4] = get_reg(rd + 1);
+    set_back(rn, m:back);
   }
 }
 
@@ -1078,96 +1177,74 @@ opcode <<cond:4, 0b000:3, 1:1, u:1, 1:1, 0:1, 0:1, rn:4, rd:4, offH:4, 0b1011:4,
 // Format: cccc 100 P U S W L Rn register_list
 //   P = 1 for pre-indexed, 0 for post-indexed
 //   U = 1 for increment, 0 for decrement
-//   S = 1 for load PSR or force user mode
+//   S = 1 for load PSR or force user mode, not here
 //   W = 1 for writeback
 //   L = 1 for load, 0 for store
 //   register_list = 16-bit bitmap of registers
 //
-table ldm_mode {
-  0b00 da,  // Decrement After
-  0b01 ia,  // Increment After (default for LDM)
-  0b10 db,  // Decrement Before
-  0b11 ib,  // Increment Before
-}
-
-table stm_mode {
-  0b00 ed,  // Empty Descending (= DA)
-  0b01 fd,  // Full Descending (= DB)  - standard stack
-  0b10 ea,  // Empty Ascending (= IA)
-  0b11 fa,  // Full Ascending (= IB)
+// The registers are in order in memory, r0 at the lowest address
+macro block_start(pu, base, size) {
+  switch (pu) {
+    case 0b00:
+      return base - size + 4;
+    case 0b01:
+      return base;
+    case 0b10:
+      return base - size;
+    case 0b11:
+      return base + 4;
+  }
 }
 
 // LDM Rn, {register_list}
-opcode <<cond:4, 0b100:3, p:1, u:1, 0:1, w:1, 1:1, rn:4, reglist:16>> {
+opcode <<cond:4, 0b100:3, pu:2, 0:1, w:1, 1:1, rn:4, reglist:16>> {
+  where cond != 15;
   name ldm;
+  suffix block_mode[pu];
   suffix cond[cond];
-  suffix.mode ldm_mode[p << 1 | u];
-  reg gpr[rn];
-  writeback w;
-  reglist reglist;
+  fmt = "$gpr[rn]$writeback[w],{$gpr{reglist}}";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    addr = gpr[rn];
-    count = popcount(reglist);
-    if (!u) {
-      // Decrement: start from Rn - 4*count
-
-      addr = addr - count * 4;
-    }
-    if (p == u) {
-      // Pre-increment or post-decrement
-
-      addr = addr + (u ? 4 : 0);
+    base = get_reg(rn);
+    size = popcount(reglist) * 4;
+    addr = block_start(pu, base, size);
+    back = pu & 1 ? base + size : base - size;
+    if (w) {
+      gpr[rn] = back;
     }
     for (i = 0; i < 16; i++) {
-      if (reglist & 1 << i) {
-        gpr[i] = mem32[addr];
+      if (reglist >> i & 1) {
+        set_reg(i, mem32[align4(addr)]);
         addr = addr + 4;
-      }
-    }
-    if (w) {
-      if (u) {
-        gpr[rn] = gpr[rn] + count * 4;
-      } else {
-        gpr[rn] = gpr[rn] - count * 4;
       }
     }
   }
 }
 
-// STM Rn, {register_list}
-opcode <<cond:4, 0b100:3, p:1, u:1, 0:1, w:1, 0:1, rn:4, reglist:16>> {
+// STM Rn, {register_list}. Rn is written after the first is stored
+opcode <<cond:4, 0b100:3, pu:2, 0:1, w:1, 0:1, rn:4, reglist:16>> {
+  where cond != 15;
   name stm;
+  suffix block_mode[pu];
   suffix cond[cond];
-  suffix.mode stm_mode[p << 1 | u];
-  reg gpr[rn];
-  writeback w;
-  reglist reglist;
+  fmt = "$gpr[rn]$writeback[w],{$gpr{reglist}}";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    addr = gpr[rn];
-    count = popcount(reglist);
-    if (!u) {
-      addr = addr - count * 4;
-    }
-    if (p == u) {
-      addr = addr + (u ? 4 : 0);
-    }
+    base = get_reg(rn);
+    size = popcount(reglist) * 4;
+    addr = block_start(pu, base, size);
+    back = pu & 1 ? base + size : base - size;
     for (i = 0; i < 16; i++) {
-      if (reglist & 1 << i) {
-        mem32[addr] = gpr[i];
+      if (reglist >> i & 1) {
+        mem32[align4(addr)] = get_reg(i);
         addr = addr + 4;
-      }
-    }
-    if (w) {
-      if (u) {
-        gpr[rn] = gpr[rn] + count * 4;
-      } else {
-        gpr[rn] = gpr[rn] - count * 4;
+        if (w) {
+          gpr[rn] = back;
+        }
       }
     }
   }
@@ -1188,166 +1265,151 @@ pseudo pop reglist {
 // ============================================================================
 // SWP Rd, Rm, [Rn] (swap word)
 opcode <<cond:4, 0b00010000:8, rn:4, rd:4, 0b00001001:8, rm:4>> {
+  where cond != 15;
   name swp;
   suffix cond[cond];
-  reg gpr[rd];
-  reg gpr[rm];
-  addr [gpr[rn]];
+  fmt = "$gpr[rd],$gpr[rm],[$gpr[rn]]";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    tmp = mem32[gpr[rn]];
-    mem32[gpr[rn]] = gpr[rm];
-    gpr[rd] = tmp;
+    addr = get_reg(rn);
+    tmp = ror(mem32[align4(addr)], (addr & 3) * 8);
+    mem32[align4(addr)] = get_reg(rm);
+    set_reg(rd, tmp);
   }
 }
 
 // SWPB Rd, Rm, [Rn] (swap byte)
 opcode <<cond:4, 0b00010100:8, rn:4, rd:4, 0b00001001:8, rm:4>> {
+  where cond != 15;
   name swpb;
   suffix cond[cond];
-  reg gpr[rd];
-  reg gpr[rm];
-  addr [gpr[rn]];
+  fmt = "$gpr[rd],$gpr[rm],[$gpr[rn]]";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    tmp = mem8[gpr[rn]];
-    mem8[gpr[rn]] = gpr[rm] & 0xFF;
-    gpr[rd] = tmp;
+    addr = get_reg(rn);
+    tmp = mem8[addr];
+    mem8[addr] = get_reg(rm) & 0xFF;
+    set_reg(rd, tmp);
   }
 }
 
 // ============================================================================
 // SOFTWARE INTERRUPT
 // ============================================================================
-opcode <<cond:4, 0b1111:4, imm:24>> {
-  name swi;
+// SVC, SWI in older texts
+opcode <<cond:4, 0b1111:4, comment_field:24>> {
+  where cond != 15;
+  name svc;
   suffix cond[cond];
-  imm24 imm;
+  fmt = "$comment_field";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    // Enter supervisor mode
-
-    spsr_svc = cpsr;
-    cpsr = cpsr & 0xFFFFFFE0 | 0x13;
-    // SVC mode
-
-    lr_svc = pc + 4;
+    old = cpsr;
+    set_cpsr(cpsr & 0xFFFFFF00 | cpsr & 0x40 | 0x93);
+    // SVC mode, IRQ disabled
+    spsr = old;
+    lr = pc + 4;
     pc = 0x00000008;
     // SWI vector
-
   }
 }
 
 // Alias
-alias svc swi;
+alias swi svc;
 // ============================================================================
 // STATUS REGISTER ACCESS
 // ============================================================================
 // MRS Rd, CPSR
-opcode <<cond:4, 0b00010:5, 0:1, 0b001111:6, rd:4, 0b000000000000:12>> {
+opcode <<cond:4, 0b000100001111:12, rd:4, 0b000000000000:12>> {
+  where cond != 15;
   name mrs;
   suffix cond[cond];
-  reg gpr[rd];
-  reg cpsr;
+  fmt = "$gpr[rd],cpsr";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    gpr[rd] = cpsr;
+    set_reg(rd, cpsr);
   }
 }
 
 // MRS Rd, SPSR
-opcode <<cond:4, 0b00010:5, 1:1, 0b001111:6, rd:4, 0b000000000000:12>> {
+opcode <<cond:4, 0b000101001111:12, rd:4, 0b000000000000:12>> {
+  where cond != 15;
   name mrs;
   suffix cond[cond];
-  reg gpr[rd];
-  reg spsr;
+  fmt = "$gpr[rd],spsr";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    gpr[rd] = spsr;
+    set_reg(rd, spsr);
   }
 }
 
 // MSR CPSR_f, #imm
-table cspr_f {
-  0 cspr_0,
-  1 cspr_1,
-  2 cspr_2,
-  3 cspr_3,
-  4 cspr_4,
-  5 cspr_5,
-  6 cspr_6,
-  7 cspr_7,
-  8 cspr_8,
-  9 cspr_9,
-  10 cspr_10,
-  11 cspr_11,
-  12 cspr_12,
-  13 cspr_13,
-  14 cspr_14,
-  15 cspr_15,
-}
-
-opcode <<cond:4, 0b00110:5, 0:1, 0b10:2, mask:4, 0b1111:4, rotate:4, imm8:8>> {
+opcode <<cond:4, 0b00110:5, 0:1, 0b10:2, mask:4, 0b1111:4, imm_rot m>> {
+  where cond != 15 && mask != 0;
   name msr;
   suffix cond[cond];
-  reg cspr_r[mask];
-  imm #imm8,ror#rotate;
+  fmt = "$cpsr_field[mask],$m";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    val = ror(imm8, rotate * 2);
-    field_mask = 0;
-    if (mask & 1)
-      field_mask = field_mask | 0x000000FF;
-    // control
-
-    if (mask & 2)
-      field_mask = field_mask | 0x0000FF00;
-    // extension
-
-    if (mask & 4)
-      field_mask = field_mask | 0x00FF0000;
-    // status
-
-    if (mask & 8)
-      field_mask = field_mask | 0xFF000000;
-    // flags
-
-    cpsr = cpsr & ~field_mask | val & field_mask;
+    keep = field_mask(mask);
+    set_cpsr(cpsr & ~keep | m:operand & keep);
   }
 }
 
-// MSR CPSR, Rm
+// MSR CPSR_f, Rm
 opcode <<cond:4, 0b00010:5, 0:1, 0b10:2, mask:4, 0b11110000:8, 0:4, rm:4>> {
+  where cond != 15 && mask != 0;
   name msr;
   suffix cond[cond];
-  reg cpsr_r[mask];
-  reg gpr[rm];
+  fmt = "$cpsr_field[mask],$gpr[rm]";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    field_mask = 0;
-    if (mask & 1)
-      field_mask = field_mask | 0x000000FF;
-    if (mask & 2)
-      field_mask = field_mask | 0x0000FF00;
-    if (mask & 4)
-      field_mask = field_mask | 0x00FF0000;
-    if (mask & 8)
-      field_mask = field_mask | 0xFF000000;
-    cpsr = cpsr & ~field_mask | gpr[rm] & field_mask;
+    keep = field_mask(mask);
+    set_cpsr(cpsr & ~keep | get_reg(rm) & keep);
+  }
+}
+
+// MSR SPSR_f, #imm
+opcode <<cond:4, 0b00110:5, 1:1, 0b10:2, mask:4, 0b1111:4, imm_rot m>> {
+  where cond != 15 && mask != 0;
+  name msr;
+  suffix cond[cond];
+  fmt = "$spsr_field[mask],$m";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    keep = field_mask(mask);
+    spsr = spsr & ~keep | m:operand & keep;
+  }
+}
+
+// MSR SPSR_f, Rm
+opcode <<cond:4, 0b00010:5, 1:1, 0b10:2, mask:4, 0b11110000:8, 0:4, rm:4>> {
+  where cond != 15 && mask != 0;
+  name msr;
+  suffix cond[cond];
+  fmt = "$spsr_field[mask],$gpr[rm]";
+  sem {
+    if (!check_cond(cond)) {
+      return;
+    }
+    keep = field_mask(mask);
+    spsr = spsr & ~keep | get_reg(rm) & keep;
   }
 }
 
@@ -1356,119 +1418,96 @@ opcode <<cond:4, 0b00010:5, 0:1, 0b10:2, mask:4, 0b11110000:8, 0:4, rm:4>> {
 // ============================================================================
 // CDP (Coprocessor Data Processing)
 opcode <<cond:4, 0b1110:4, opc1:4, crn:4, crd:4, cp:4, opc2:3, 0:1, crm:4>> {
+  where cond != 15;
   name cdp;
   suffix cond[cond];
-  cp pcp;
-  opcode1 opc1;
-  crd ccrd;
-  crn ccrn;
-  crm ccrm;
-  opcode2 opc2;
+  fmt = "$coprocessor[cp],$opc1,$creg[crd],$creg[crn],$creg[crm],$opc2";
   sem {
     // Coprocessor-specific operation
-
   }
 }
 
 // LDC (Load Coprocessor)
-opcode <<cond:4, 0b110:3, p:1, u:1, n:1, w:1, 1:1, rn:4, crd:4, cp:4, offset:8>> {
+opcode <<cond:4, 0b110:3, 1:1, u:1, n:1, w:1, 1:1, rn:4, crd:4, cp:4, off:8>> {
+  where cond != 15;
   name ldc;
-  suffix cond[cond];
   suffix.l n;
-  cp pcp;
-  crd ccrd;
-  addr [gpr[rn],#offset];
+  u16 offset = off * 4;
+  suffix cond[cond];
+  fmt = "$coprocessor[cp],$creg[crd],[$gpr[rn],#$sign[u]$offset]$writeback[w]";
   sem {
     // Load to coprocessor register
-
   }
 }
 
 // STC (Store Coprocessor)
-opcode <<cond:4, 0b110:3, p:1, u:1, n:1, w:1, 0:1, rn:4, crd:4, cp:4, offset:8>> {
+opcode <<cond:4, 0b110:3, 1:1, u:1, n:1, w:1, 0:1, rn:4, crd:4, cp:4, off:8>> {
+  where cond != 15;
   name stc;
-  suffix cond[cond];
   suffix.l n;
-  cp pcp;
-  crd ccrd;
-  addr [gpr[rn],#offset];
+  u16 offset = off * 4;
+  suffix cond[cond];
+  fmt = "$coprocessor[cp],$creg[crd],[$gpr[rn],#$sign[u]$offset]$writeback[w]";
   sem {
     // Store from coprocessor register
-
   }
 }
 
 // MCR (Move to Coprocessor from ARM)
 opcode <<cond:4, 0b1110:4, opc1:3, 0:1, crn:4, rd:4, cp:4, opc2:3, 1:1, crm:4>> {
+  where cond != 15;
   name mcr;
   suffix cond[cond];
-  cp pcp;
-  opcode1 opc1;
-  reg gpr[rd];
-  crn ccrn;
-  crm ccrm;
-  opcode2 opc2;
+  fmt = "$coprocessor[cp],$opc1,$gpr[rd],$creg[crn],$creg[crm],$opc2";
   sem {
     // Move ARM register to coprocessor
-
   }
 }
 
 // MRC (Move to ARM from Coprocessor)
 opcode <<cond:4, 0b1110:4, opc1:3, 1:1, crn:4, rd:4, cp:4, opc2:3, 1:1, crm:4>> {
+  where cond != 15;
   name mrc;
   suffix cond[cond];
-  cp pcp;
-  opcode1 opc1;
-  reg gpr[rd];
-  crn ccrn;
-  crm ccrm;
-  opcode2 opc2;
+  fmt = "$coprocessor[cp],$opc1,$gpr[rd],$creg[crn],$creg[crm],$opc2";
   sem {
-    // Move coprocessor to ARM register
-
+    // Move coprocessor register to ARM
   }
 }
 
 // ============================================================================
-// MISCELLANEOUS
+// ARMv5 EXTENSIONS
 // ============================================================================
-// NOP (encoded as MOV R0, R0)
-pseudo nop  {
-  expand mov r0, r0
-}
-
-// CLZ Rd, Rm (Count Leading Zeros) - ARMv5+
+// CLZ Rd, Rm (count leading zeros)
 opcode <<cond:4, 0b000101101111:12, rd:4, 0b11110001:8, rm:4>> {
+  where cond != 15;
   name clz;
   suffix cond[cond];
-  reg gpr[rd];
-  reg gpr[rm];
+  fmt = "$gpr[rd],$gpr[rm]";
   sem {
     if (!check_cond(cond)) {
       return;
     }
-    val = gpr[rm];
-    if (val == 0) {
-      gpr[rd] = 32;
-    } else {
-      count = 0;
-      while ((val & 0x80000000) == 0) {
-        count = count + 1;
-        val = val << 1;
-      }
-      gpr[rd] = count;
+    v = get_reg(rm);
+    count = 32;
+    while (v != 0) {
+      count = count - 1;
+      v = v >> 1;
     }
+    set_reg(rd, count);
   }
 }
 
-// BKPT imm16 (Breakpoint) - ARMv5+
+// BKPT #imm (breakpoint), a prefetch abort
 opcode <<0b1110:4, 0b00010010:8, imm12:12, 0b0111:4, imm4:4>> {
   name bkpt;
-  imm16 imm16;
+  u16 number = imm12 << 4 | imm4;
+  fmt = "#$number";
   sem {
-    // Enter debug state or prefetch abort
-
+    old = cpsr;
+    set_cpsr(cpsr & 0xFFFFFF00 | cpsr & 0x40 | 0x97);
+    spsr = old;
+    lr = pc + 4;
+    pc = 0x0000000C;
   }
 }
-

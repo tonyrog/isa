@@ -4,7 +4,7 @@
 // MOS 6502 Instruction Table
 // ============================================================================
 version = 1;
-revision = "2026-04-18";
+revision = "2026-12-27";
 machine = m6502;
 endian = little;
 wordsize = 8;
@@ -18,9 +18,17 @@ cpu m6502 {
   u8 reg y;      // Index register Y
   u8 reg sp;     // Stack pointer (stack at $0100-$01FF)
   u16 reg pc;    // Program counter
-  u8 reg p;      // Processor status
 
-  flag C, Z, I, D, B, V, N;
+  // Processor status. Bit 4 (B) and 5 are not in the chip, they are only
+  // seen (as 1) in the copy pushed by php and brk
+  reg p : u8 {
+    N : 7;       // Negative
+    V : 6;       // Overflow
+    D : 3;       // Decimal mode
+    I : 2;       // Interrupt disable
+    Z : 1;       // Zero
+    C : 0;       // Carry
+  }
 }
 
 // ============================================================================
@@ -28,56 +36,71 @@ cpu m6502 {
 // ============================================================================
 // Each mode exports: operand, ea (where applicable)
 // src/dst binding happens in opcode
+//
+// fmt is the assembler syntax, $name is a field or an address. pc is the
+// address of the opcode, also in the sem blocks, and is moved to the next
+// instruction unless sem assigns it.
 
 mode immediate <<v:8>> {
+  fmt = "#$v";
   u8 imm operand = v;
 }
 
 mode abs8 <<v:8>> {
+  fmt = "$v";
   u8 addr ea = v;
   mem operand = mem8[ea];
 }
 
 mode abs16 <<v:16/little>> {
+  fmt = "$v";
   u16 addr ea = v;
   mem operand = mem8[ea];
 }
 
 mode abs8_x <<v:8>> {
+  fmt = "$v,x";
   u8 addr ea = v + x & 0xFF;
   mem operand = mem8[ea];
 }
 
 mode abs8_y <<v:8>> {
+  fmt = "$v,y";
   u8 addr ea = v + y & 0xFF;
   mem operand = mem8[ea];
 }
 
 mode abs16_x <<v:16/little>> {
+  fmt = "$v,x";
   u16 addr ea = v + x;
   mem operand = mem8[ea];
 }
 
 mode abs16_y <<v:16/little>> {
+  fmt = "$v,y";
   u16 addr ea = v + y;
   mem operand = mem8[ea];
 }
 
 mode ind16 <<v:16/little>> {
-  u16 addr ea = mem16[v];
+  fmt = "($v)";
+  u16 addr ea = mem16_page(v);   // jmp ($10FF) reads $10FF and $1000
 }
 
 mode ind_x <<v:8>> {
-  u16 addr ea = mem16[v + x & 0xFF];
+  fmt = "($v,x)";
+  u16 addr ea = mem16_page(v + x & 0xFF);
   mem operand = mem8[ea];
 }
 
 mode ind_y <<v:8>> {
-  u16 addr ea = mem16[v] + y;
+  fmt = "($v),y";
+  u16 addr ea = mem16_page(v) + y;
   mem operand = mem8[ea];
 }
 
 mode rel8 <<v:8/signed>> {
+  fmt = "$ea";
   s8 rel operand = v;
   u16 addr ea = pc + v + 2;
 }
@@ -116,32 +139,60 @@ macro pull16() {
   return hi << 8 | lo;
 }
 
-macro adc_op(v) {
-  if (D == 1) {
-    // BCD mode - simplified
-
-    tmp = a + v + C;
-  } else {
-    tmp = a + v + C;
-    V = overflow_add(a, v, tmp);
-  }
-  C = tmp > 0xFF ? 1 : 0;
-  a = tmp & 0xFF;
-  set_nz(a);
+// A 16 bit pointer, the high byte is read from the same page
+macro mem16_page(ptr) {
+  return mem8[ptr & 0xFF00 | ptr + 1 & 0xFF] << 8 | mem8[ptr];
 }
 
-macro sbc_op(v) {
-  if (D == 1) {
-    // BCD mode - simplified
+// One cycle more to read when indexing moves to the next page
+macro crossed(from, to) {
+  return (from & 0xFF00) != (to & 0xFF00);
+}
 
-    tmp = a - v - 1 - C;
+// In decimal mode Z is from the binary sum, N and V are from the sum
+// before the high digit is adjusted (NMOS 6502)
+macro adc_op(v) {
+  tmp = a + v + C;
+  if (D == 1) {
+    lo = (a & 0x0F) + (v & 0x0F) + C;
+    if (lo > 9) {
+      lo = (lo + 6 & 0x0F) + 0x10;
+    }
+    sum = (a & 0xF0) + (v & 0xF0) + lo;
+    N = sum >> 7 & 1;
+    Z = (tmp & 0xFF) == 0;
+    V = overflow_add(a, v, sum);
+    if (sum > 0x9F) {
+      sum = sum + 0x60;
+    }
+    C = sum > 0xFF;
+    a = sum & 0xFF;
   } else {
-    tmp = a - v - 1 - C;
-    V = overflow_sub(a, v, tmp);
+    V = overflow_add(a, v, tmp);
+    C = tmp > 0xFF;
+    a = tmp & 0xFF;
+    set_nz(a);
   }
-  C = tmp >= 0 ? 1 : 0;
-  a = tmp & 0xFF;
-  set_nz(a);
+}
+
+// The flags are the same in decimal mode (NMOS 6502)
+macro sbc_op(v) {
+  tmp = a - v - (1 - C);
+  res = tmp;
+  if (D == 1) {
+    lo = (a & 0x0F) - (v & 0x0F) - (1 - C);
+    if (lo < 0) {
+      lo = (lo - 6 & 0x0F) - 0x10;
+    }
+    res = (a & 0xF0) - (v & 0xF0) + lo;
+    if (res < 0) {
+      res = res - 0x60;
+    }
+  }
+  V = overflow_sub(a, v, tmp);
+  C = tmp >= 0;
+  set_nz(tmp & 0xFF);
+  a = res & 0xFF;
 }
 
 macro cmp_op(r, v) {
@@ -152,10 +203,9 @@ macro cmp_op(r, v) {
 
 macro branch_if(cnd) {
   if (cnd) {
-    pc = ea;
-    cycles = cycles + 1;
-    // +1 more if page crossed (not modeled here)
-
+    // one more cycle when taken, two if to another page
+    cycles = cycles + 1 + crossed(pc + 2, target);
+    pc = target;
   }
 }
 
@@ -214,7 +264,7 @@ opcode <<0xAD:8, abs16 m>> {
 opcode <<0xBD:8, abs16_x m>> {
   name lda;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     a = src;
     set_nz(a);
@@ -224,7 +274,7 @@ opcode <<0xBD:8, abs16_x m>> {
 opcode <<0xB9:8, abs16_y m>> {
   name lda;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     a = src;
     set_nz(a);
@@ -244,7 +294,7 @@ opcode <<0xA1:8, ind_x m>> {
 opcode <<0xB1:8, ind_y m>> {
   name lda;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     a = src;
     set_nz(a);
@@ -295,7 +345,7 @@ opcode <<0xAE:8, abs16 m>> {
 opcode <<0xBE:8, abs16_y m>> {
   name ldx;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     x = src;
     set_nz(x);
@@ -346,7 +396,7 @@ opcode <<0xAC:8, abs16 m>> {
 opcode <<0xBC:8, abs16_x m>> {
   name ldy;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     y = src;
     set_nz(y);
@@ -561,7 +611,7 @@ opcode <<0x28:8>> {
   name plp;
   cycles = 4;
   sem {
-    p = pull8() & 0xEF;
+    p = pull8() & 0xCF;
   }
 }
 
@@ -608,7 +658,7 @@ opcode <<0x6D:8, abs16 m>> {
 opcode <<0x7D:8, abs16_x m>> {
   name adc;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     adc_op(src);
   }
@@ -617,7 +667,7 @@ opcode <<0x7D:8, abs16_x m>> {
 opcode <<0x79:8, abs16_y m>> {
   name adc;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     adc_op(src);
   }
@@ -635,7 +685,7 @@ opcode <<0x61:8, ind_x m>> {
 opcode <<0x71:8, ind_y m>> {
   name adc;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     adc_op(src);
   }
@@ -681,7 +731,7 @@ opcode <<0xED:8, abs16 m>> {
 opcode <<0xFD:8, abs16_x m>> {
   name sbc;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     sbc_op(src);
   }
@@ -690,7 +740,7 @@ opcode <<0xFD:8, abs16_x m>> {
 opcode <<0xF9:8, abs16_y m>> {
   name sbc;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     sbc_op(src);
   }
@@ -708,7 +758,7 @@ opcode <<0xE1:8, ind_x m>> {
 opcode <<0xF1:8, ind_y m>> {
   name sbc;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     sbc_op(src);
   }
@@ -890,7 +940,7 @@ opcode <<0x2D:8, abs16 m>> {
 opcode <<0x3D:8, abs16_x m>> {
   name and;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     a = a & src;
     set_nz(a);
@@ -900,7 +950,7 @@ opcode <<0x3D:8, abs16_x m>> {
 opcode <<0x39:8, abs16_y m>> {
   name and;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     a = a & src;
     set_nz(a);
@@ -920,7 +970,7 @@ opcode <<0x21:8, ind_x m>> {
 opcode <<0x31:8, ind_y m>> {
   name and;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     a = a & src;
     set_nz(a);
@@ -971,7 +1021,7 @@ opcode <<0x0D:8, abs16 m>> {
 opcode <<0x1D:8, abs16_x m>> {
   name ora;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     a = a | src;
     set_nz(a);
@@ -981,7 +1031,7 @@ opcode <<0x1D:8, abs16_x m>> {
 opcode <<0x19:8, abs16_y m>> {
   name ora;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     a = a | src;
     set_nz(a);
@@ -1001,7 +1051,7 @@ opcode <<0x01:8, ind_x m>> {
 opcode <<0x11:8, ind_y m>> {
   name ora;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     a = a | src;
     set_nz(a);
@@ -1052,7 +1102,7 @@ opcode <<0x4D:8, abs16 m>> {
 opcode <<0x5D:8, abs16_x m>> {
   name eor;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     a = a ^ src;
     set_nz(a);
@@ -1062,7 +1112,7 @@ opcode <<0x5D:8, abs16_x m>> {
 opcode <<0x59:8, abs16_y m>> {
   name eor;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     a = a ^ src;
     set_nz(a);
@@ -1082,7 +1132,7 @@ opcode <<0x41:8, ind_x m>> {
 opcode <<0x51:8, ind_y m>> {
   name eor;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     a = a ^ src;
     set_nz(a);
@@ -1132,7 +1182,7 @@ opcode <<0xCD:8, abs16 m>> {
 opcode <<0xDD:8, abs16_x m>> {
   name cmp;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - x, m:ea);
   sem {
     cmp_op(a, src);
   }
@@ -1141,7 +1191,7 @@ opcode <<0xDD:8, abs16_x m>> {
 opcode <<0xD9:8, abs16_y m>> {
   name cmp;
   src m:operand;
-  cycles = 4;
+  cycles = 4 + crossed(m:ea - y, m:ea);
   sem {
     cmp_op(a, src);
   }
@@ -1159,7 +1209,7 @@ opcode <<0xC1:8, ind_x m>> {
 opcode <<0xD1:8, ind_y m>> {
   name cmp;
   src m:operand;
-  cycles = 5;
+  cycles = 5 + crossed(m:ea - y, m:ea);
   sem {
     cmp_op(a, src);
   }
@@ -1515,7 +1565,7 @@ opcode <<0x2C:8, abs16 m>> {
 opcode <<0x10:8, rel8 m>> {
   name bpl;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(N == 0);
   }
@@ -1524,7 +1574,7 @@ opcode <<0x10:8, rel8 m>> {
 opcode <<0x30:8, rel8 m>> {
   name bmi;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(N == 1);
   }
@@ -1533,7 +1583,7 @@ opcode <<0x30:8, rel8 m>> {
 opcode <<0x50:8, rel8 m>> {
   name bvc;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(V == 0);
   }
@@ -1542,7 +1592,7 @@ opcode <<0x50:8, rel8 m>> {
 opcode <<0x70:8, rel8 m>> {
   name bvs;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(V == 1);
   }
@@ -1551,7 +1601,7 @@ opcode <<0x70:8, rel8 m>> {
 opcode <<0x90:8, rel8 m>> {
   name bcc;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(C == 0);
   }
@@ -1560,7 +1610,7 @@ opcode <<0x90:8, rel8 m>> {
 opcode <<0xB0:8, rel8 m>> {
   name bcs;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(C == 1);
   }
@@ -1569,7 +1619,7 @@ opcode <<0xB0:8, rel8 m>> {
 opcode <<0xD0:8, rel8 m>> {
   name bne;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(Z == 0);
   }
@@ -1578,7 +1628,7 @@ opcode <<0xD0:8, rel8 m>> {
 opcode <<0xF0:8, rel8 m>> {
   name beq;
   target m:ea;
-  cycles = 2..3;
+  cycles = 2..4;
   sem {
     branch_if(Z == 1);
   }
@@ -1610,7 +1660,7 @@ opcode <<0x20:8, abs16 m>> {
   target m:ea;
   cycles = 6;
   sem {
-    push16(pc - 1);
+    push16(pc + 2);
     pc = target;
   }
 }
@@ -1627,7 +1677,7 @@ opcode <<0x40:8>> {
   name rti;
   cycles = 6;
   sem {
-    p = pull8();
+    p = pull8() & 0xCF;
     pc = pull16();
   }
 }
@@ -1704,8 +1754,8 @@ opcode <<0x00:8>> {
   name brk;
   cycles = 7;
   sem {
-    push16(pc + 1);
-    push8(p | 0x10);
+    push16(pc + 2);
+    push8(p | 0x30);
     I = 1;
     pc = mem16[0xFFFE];
   }

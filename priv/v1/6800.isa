@@ -1,0 +1,880 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+// ============================================================================
+// Motorola 6800 Instruction Table
+// ============================================================================
+version = 1;
+revision = "2026-12-27";
+machine = m6800;
+endian = big;
+wordsize = 8;
+addrsize = 16;
+// ============================================================================
+// CPU STATE
+// ============================================================================
+cpu m6800 {
+  u8 reg a;      // Accumulator A
+  u8 reg b;      // Accumulator B
+  u16 reg x;     // Index register
+  u16 reg sp;    // Stack pointer, to the next free byte
+  u16 reg pc;    // Program counter
+
+  // Condition codes. Bit 6 and 7 are always read as 1
+  reg p : u8 {
+    H : 5;       // Half carry
+    I : 4;       // Interrupt mask
+    N : 3;       // Negative
+    Z : 2;       // Zero
+    V : 1;       // Overflow
+    C : 0;       // Carry
+  }
+}
+
+// ============================================================================
+// TABLES
+// ============================================================================
+table acc {
+  0 a,
+  1 b,
+}
+
+// Accumulator and memory
+table alu {
+  0x0 sub,
+  0x1 cmp,
+  0x2 sbc,
+  0x4 and,
+  0x5 bit,
+  0x6 lda,
+  0x8 eor,
+  0x9 adc,
+  0xA ora,
+  0xB add,
+}
+
+// Accumulator or memory, read and written
+table unary {
+  0x0 neg,
+  0x3 com,
+  0x4 lsr,
+  0x6 ror,
+  0x7 asr,
+  0x8 asl,
+  0x9 rol,
+  0xA dec,
+  0xC inc,
+  0xD tst,
+  0xF clr,
+}
+
+table branch {
+  0x0 bra,
+  0x2 bhi,
+  0x3 bls,
+  0x4 bcc,
+  0x5 bcs,
+  0x6 bne,
+  0x7 beq,
+  0x8 bvc,
+  0x9 bvs,
+  0xA bpl,
+  0xB bmi,
+  0xC bge,
+  0xD blt,
+  0xE bgt,
+  0xF ble,
+}
+
+// ============================================================================
+// ADDRESSING MODES
+// ============================================================================
+mode imm8 <<v:8>> {
+  fmt = "#$v";
+  u8 imm operand = v;
+}
+
+mode imm16 <<v:16>> {
+  fmt = "#$v";
+  u16 imm operand = v;
+}
+
+mode dir <<v:8>> {
+  fmt = "$v";
+  u8 addr ea = v;
+}
+
+mode ext <<v:16>> {
+  fmt = "$v";
+  u16 addr ea = v;
+}
+
+mode idx <<v:8>> {
+  fmt = "$v,x";
+  u16 addr ea = x + v;
+}
+
+mode rel8 <<v:8/signed>> {
+  fmt = "$ea";
+  u16 addr ea = pc + v + 2;
+}
+
+// ============================================================================
+// SEMANTIC MACROS
+// ============================================================================
+macro set_nz(v) {
+  N = v >> 7 & 1;
+  Z = (v & 0xFF) == 0;
+}
+
+macro set_nzv(v, overflow) {
+  set_nz(v);
+  V = overflow;
+}
+
+macro push8(v) {
+  mem8[sp] = v;
+  sp = sp - 1;
+}
+
+macro pull8() {
+  sp = sp + 1;
+  return mem8[sp];
+}
+
+macro push16(v) {
+  push8(v & 0xFF);
+  push8(v >> 8);
+}
+
+macro pull16() {
+  hi = pull8();
+  lo = pull8();
+  return hi << 8 | lo;
+}
+
+macro add8(r, v, carry) {
+  sum = r + v + carry;
+  H = (r & 0x0F) + (v & 0x0F) + carry > 0x0F;
+  C = sum > 0xFF;
+  set_nzv(sum, ((r ^ sum) & (v ^ sum) & 0x80) != 0);
+  return sum & 0xFF;
+}
+
+macro sub8(r, v, carry) {
+  diff = r - v - carry;
+  C = diff < 0;
+  set_nzv(diff, ((r ^ v) & (r ^ diff) & 0x80) != 0);
+  return diff & 0xFF;
+}
+
+// The new value of an accumulator, op as in the table alu
+macro alu8(op, r, v) {
+  switch (op) {
+    case 0x0:
+      return sub8(r, v, 0);
+    case 0x1:
+      diff = sub8(r, v, 0);
+      return r;
+    case 0x2:
+      return sub8(r, v, C);
+    case 0x4:
+      set_nzv(r & v, 0);
+      return r & v;
+    case 0x5:
+      set_nzv(r & v, 0);
+      return r;
+    case 0x6:
+      set_nzv(v, 0);
+      return v;
+    case 0x8:
+      set_nzv(r ^ v, 0);
+      return r ^ v;
+    case 0x9:
+      return add8(r, v, C);
+    case 0xA:
+      set_nzv(r | v, 0);
+      return r | v;
+    case 0xB:
+      return add8(r, v, 0);
+  }
+}
+
+macro shifted(v, carry) {
+  C = carry;
+  set_nz(v);
+  V = N ^ C;
+  return v & 0xFF;
+}
+
+// op as in the table unary
+macro unary8(op, v) {
+  switch (op) {
+    case 0x0:
+      return sub8(0, v, 0);
+    case 0x3:
+      set_nzv(v ^ 0xFF, 0);
+      C = 1;
+      return v ^ 0xFF;
+    case 0x4:
+      return shifted(v >> 1, v & 1);
+    case 0x6:
+      return shifted(v >> 1 | C << 7, v & 1);
+    case 0x7:
+      return shifted(v >> 1 | v & 0x80, v & 1);
+    case 0x8:
+      return shifted(v << 1, v >> 7);
+    case 0x9:
+      return shifted(v << 1 | C, v >> 7);
+    case 0xA:
+      set_nzv(v - 1, v == 0x80);
+      return v - 1 & 0xFF;
+    case 0xC:
+      set_nzv(v + 1, v == 0x7F);
+      return v + 1 & 0xFF;
+    case 0xD:
+      set_nzv(v, 0);
+      C = 0;
+      return v;
+    case 0xF:
+      set_nzv(0, 0);
+      C = 0;
+      return 0;
+  }
+}
+
+macro taken(op) {
+  switch (op) {
+    case 0x0:
+      return true;
+    case 0x2:
+      return C == 0 && Z == 0;
+    case 0x3:
+      return C == 1 || Z == 1;
+    case 0x4:
+      return C == 0;
+    case 0x5:
+      return C == 1;
+    case 0x6:
+      return Z == 0;
+    case 0x7:
+      return Z == 1;
+    case 0x8:
+      return V == 0;
+    case 0x9:
+      return V == 1;
+    case 0xA:
+      return N == 0;
+    case 0xB:
+      return N == 1;
+    case 0xC:
+      return N == V;
+    case 0xD:
+      return N != V;
+    case 0xE:
+      return Z == 0 && N == V;
+    case 0xF:
+      return Z == 1 || N != V;
+  }
+}
+
+macro load16(v) {
+  N = v >> 15;
+  Z = v == 0;
+  V = 0;
+  return v;
+}
+
+// N and V are from the high bytes only, and C is not changed
+macro compare_x(v) {
+  diff = (x >> 8) - (v >> 8);
+  N = diff >> 7 & 1;
+  V = ((x >> 8 ^ v >> 8) & (x >> 8 ^ diff) & 0x80) != 0;
+  Z = x == v;
+}
+
+// ============================================================================
+// ACCUMULATOR AND MEMORY
+// ============================================================================
+// The accumulator is written with the name: ldaa #1
+opcode <<1:1, r:1, 0b00:2, op:4, imm8 m>> {
+  name alu[op];
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 2;
+  sem {
+    acc[r] = alu8(op, acc[r], m:operand);
+  }
+}
+
+opcode <<1:1, r:1, 0b01:2, op:4, dir m>> {
+  name alu[op];
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 3;
+  sem {
+    acc[r] = alu8(op, acc[r], mem8[m:ea]);
+  }
+}
+
+opcode <<1:1, r:1, 0b10:2, op:4, idx m>> {
+  name alu[op];
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 5;
+  sem {
+    acc[r] = alu8(op, acc[r], mem8[m:ea]);
+  }
+}
+
+opcode <<1:1, r:1, 0b11:2, op:4, ext m>> {
+  name alu[op];
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 4;
+  sem {
+    acc[r] = alu8(op, acc[r], mem8[m:ea]);
+  }
+}
+
+macro store8(ea, v) {
+  mem8[ea] = v;
+  set_nzv(v, 0);
+}
+
+opcode <<1:1, r:1, 0b010111:6, dir m>> {
+  name sta;
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 4;
+  sem {
+    store8(m:ea, acc[r]);
+  }
+}
+
+opcode <<1:1, r:1, 0b100111:6, idx m>> {
+  name sta;
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 6;
+  sem {
+    store8(m:ea, acc[r]);
+  }
+}
+
+opcode <<1:1, r:1, 0b110111:6, ext m>> {
+  name sta;
+  suffix acc[r];
+  fmt = "$m";
+  cycles = 5;
+  sem {
+    store8(m:ea, acc[r]);
+  }
+}
+
+// ============================================================================
+// ACCUMULATOR OR MEMORY
+// ============================================================================
+opcode <<0b010:3, r:1, op:4>> {
+  name unary[op];
+  suffix acc[r];
+  cycles = 2;
+  sem {
+    acc[r] = unary8(op, acc[r]);
+  }
+}
+
+// tst does not write
+opcode <<0x6:4, op:4, idx m>> {
+  name unary[op];
+  fmt = "$m";
+  cycles = 7;
+  sem {
+    v = unary8(op, mem8[m:ea]);
+    if (op != 0xD) {
+      mem8[m:ea] = v;
+    }
+  }
+}
+
+opcode <<0x7:4, op:4, ext m>> {
+  name unary[op];
+  fmt = "$m";
+  cycles = 6;
+  sem {
+    v = unary8(op, mem8[m:ea]);
+    if (op != 0xD) {
+      mem8[m:ea] = v;
+    }
+  }
+}
+
+opcode <<0x36:8>> {
+  name psha;
+  cycles = 4;
+  sem {
+    push8(a);
+  }
+}
+
+opcode <<0x37:8>> {
+  name pshb;
+  cycles = 4;
+  sem {
+    push8(b);
+  }
+}
+
+opcode <<0x32:8>> {
+  name pula;
+  cycles = 4;
+  sem {
+    a = pull8();
+  }
+}
+
+opcode <<0x33:8>> {
+  name pulb;
+  cycles = 4;
+  sem {
+    b = pull8();
+  }
+}
+
+// ============================================================================
+// ACCUMULATORS
+// ============================================================================
+opcode <<0x10:8>> {
+  name sba;
+  cycles = 2;
+  sem {
+    a = sub8(a, b, 0);
+  }
+}
+
+opcode <<0x11:8>> {
+  name cba;
+  cycles = 2;
+  sem {
+    diff = sub8(a, b, 0);
+  }
+}
+
+opcode <<0x16:8>> {
+  name tab;
+  cycles = 2;
+  sem {
+    b = a;
+    set_nzv(a, 0);
+  }
+}
+
+opcode <<0x17:8>> {
+  name tba;
+  cycles = 2;
+  sem {
+    a = b;
+    set_nzv(b, 0);
+  }
+}
+
+opcode <<0x1B:8>> {
+  name aba;
+  cycles = 2;
+  sem {
+    a = add8(a, b, 0);
+  }
+}
+
+// C is set but never cleared
+opcode <<0x19:8>> {
+  name daa;
+  cycles = 2;
+  sem {
+    correction = 0;
+    if (H == 1 || (a & 0x0F) > 9) {
+      correction = 0x06;
+    }
+    if (C == 1 || a > 0x99) {
+      correction = correction | 0x60;
+    }
+    sum = a + correction;
+    C = C == 1 || sum > 0xFF;
+    set_nzv(sum, ((a ^ sum) & (correction ^ sum) & 0x80) != 0);
+    a = sum;
+  }
+}
+
+// ============================================================================
+// INDEX REGISTER AND STACK POINTER
+// ============================================================================
+opcode <<0x8C:8, imm16 m>> {
+  name cpx;
+  cycles = 3;
+  sem {
+    compare_x(m:operand);
+  }
+}
+
+opcode <<0x9C:8, dir m>> {
+  name cpx;
+  cycles = 4;
+  sem {
+    compare_x(mem16[m:ea]);
+  }
+}
+
+opcode <<0xAC:8, idx m>> {
+  name cpx;
+  cycles = 6;
+  sem {
+    compare_x(mem16[m:ea]);
+  }
+}
+
+opcode <<0xBC:8, ext m>> {
+  name cpx;
+  cycles = 5;
+  sem {
+    compare_x(mem16[m:ea]);
+  }
+}
+
+opcode <<0x8E:8, imm16 m>> {
+  name lds;
+  cycles = 3;
+  sem {
+    sp = load16(m:operand);
+  }
+}
+
+opcode <<0x9E:8, dir m>> {
+  name lds;
+  cycles = 4;
+  sem {
+    sp = load16(mem16[m:ea]);
+  }
+}
+
+opcode <<0xAE:8, idx m>> {
+  name lds;
+  cycles = 6;
+  sem {
+    sp = load16(mem16[m:ea]);
+  }
+}
+
+opcode <<0xBE:8, ext m>> {
+  name lds;
+  cycles = 5;
+  sem {
+    sp = load16(mem16[m:ea]);
+  }
+}
+
+opcode <<0xCE:8, imm16 m>> {
+  name ldx;
+  cycles = 3;
+  sem {
+    x = load16(m:operand);
+  }
+}
+
+opcode <<0xDE:8, dir m>> {
+  name ldx;
+  cycles = 4;
+  sem {
+    x = load16(mem16[m:ea]);
+  }
+}
+
+opcode <<0xEE:8, idx m>> {
+  name ldx;
+  cycles = 6;
+  sem {
+    x = load16(mem16[m:ea]);
+  }
+}
+
+opcode <<0xFE:8, ext m>> {
+  name ldx;
+  cycles = 5;
+  sem {
+    x = load16(mem16[m:ea]);
+  }
+}
+
+opcode <<0x9F:8, dir m>> {
+  name sts;
+  cycles = 5;
+  sem {
+    mem16[m:ea] = load16(sp);
+  }
+}
+
+opcode <<0xAF:8, idx m>> {
+  name sts;
+  cycles = 7;
+  sem {
+    mem16[m:ea] = load16(sp);
+  }
+}
+
+opcode <<0xBF:8, ext m>> {
+  name sts;
+  cycles = 6;
+  sem {
+    mem16[m:ea] = load16(sp);
+  }
+}
+
+opcode <<0xDF:8, dir m>> {
+  name stx;
+  cycles = 5;
+  sem {
+    mem16[m:ea] = load16(x);
+  }
+}
+
+opcode <<0xEF:8, idx m>> {
+  name stx;
+  cycles = 7;
+  sem {
+    mem16[m:ea] = load16(x);
+  }
+}
+
+opcode <<0xFF:8, ext m>> {
+  name stx;
+  cycles = 6;
+  sem {
+    mem16[m:ea] = load16(x);
+  }
+}
+
+opcode <<0x08:8>> {
+  name inx;
+  cycles = 4;
+  sem {
+    x = x + 1;
+    Z = x == 0;
+  }
+}
+
+opcode <<0x09:8>> {
+  name dex;
+  cycles = 4;
+  sem {
+    x = x - 1;
+    Z = x == 0;
+  }
+}
+
+opcode <<0x31:8>> {
+  name ins;
+  cycles = 4;
+  sem {
+    sp = sp + 1;
+  }
+}
+
+opcode <<0x34:8>> {
+  name des;
+  cycles = 4;
+  sem {
+    sp = sp - 1;
+  }
+}
+
+opcode <<0x30:8>> {
+  name tsx;
+  cycles = 4;
+  sem {
+    x = sp + 1;
+  }
+}
+
+opcode <<0x35:8>> {
+  name txs;
+  cycles = 4;
+  sem {
+    sp = x - 1;
+  }
+}
+
+// ============================================================================
+// CONDITION CODES
+// ============================================================================
+opcode <<0x06:8>> {
+  name tap;
+  cycles = 2;
+  sem {
+    p = a | 0xC0;
+  }
+}
+
+opcode <<0x07:8>> {
+  name tpa;
+  cycles = 2;
+  sem {
+    a = p | 0xC0;
+  }
+}
+
+opcode <<0x0A:8>> {
+  name clv;
+  cycles = 2;
+  sem {
+    V = 0;
+  }
+}
+
+opcode <<0x0B:8>> {
+  name sev;
+  cycles = 2;
+  sem {
+    V = 1;
+  }
+}
+
+opcode <<0x0C:8>> {
+  name clc;
+  cycles = 2;
+  sem {
+    C = 0;
+  }
+}
+
+opcode <<0x0D:8>> {
+  name sec;
+  cycles = 2;
+  sem {
+    C = 1;
+  }
+}
+
+opcode <<0x0E:8>> {
+  name cli;
+  cycles = 2;
+  sem {
+    I = 0;
+  }
+}
+
+opcode <<0x0F:8>> {
+  name sei;
+  cycles = 2;
+  sem {
+    I = 1;
+  }
+}
+
+// ============================================================================
+// JUMPS AND BRANCHES
+// ============================================================================
+opcode <<0x2:4, op:4, rel8 m>> {
+  name branch[op];
+  fmt = "$m";
+  target m:ea;
+  cycles = 4;
+  sem {
+    if (taken(op)) {
+      pc = target;
+    }
+  }
+}
+
+opcode <<0x6E:8, idx m>> {
+  name jmp;
+  cycles = 4;
+  sem {
+    pc = m:ea;
+  }
+}
+
+opcode <<0x7E:8, ext m>> {
+  name jmp;
+  cycles = 3;
+  sem {
+    pc = m:ea;
+  }
+}
+
+opcode <<0x8D:8, rel8 m>> {
+  name bsr;
+  cycles = 8;
+  sem {
+    push16(pc + 2);
+    pc = m:ea;
+  }
+}
+
+opcode <<0xAD:8, idx m>> {
+  name jsr;
+  cycles = 8;
+  sem {
+    push16(pc + 2);
+    pc = m:ea;
+  }
+}
+
+opcode <<0xBD:8, ext m>> {
+  name jsr;
+  cycles = 9;
+  sem {
+    push16(pc + 3);
+    pc = m:ea;
+  }
+}
+
+opcode <<0x39:8>> {
+  name rts;
+  cycles = 5;
+  sem {
+    pc = pull16();
+  }
+}
+
+opcode <<0x3B:8>> {
+  name rti;
+  cycles = 10;
+  sem {
+    p = pull8() | 0xC0;
+    b = pull8();
+    a = pull8();
+    x = pull16();
+    pc = pull16();
+  }
+}
+
+macro push_all(to) {
+  push16(to);
+  push16(x);
+  push8(a);
+  push8(b);
+  push8(p | 0xC0);
+}
+
+opcode <<0x3F:8>> {
+  name swi;
+  cycles = 12;
+  sem {
+    push_all(pc + 1);
+    I = 1;
+    pc = mem16[0xFFFA];
+  }
+}
+
+// Then waits for an interrupt, that is not here
+opcode <<0x3E:8>> {
+  name wai;
+  cycles = 9;
+  sem {
+    push_all(pc + 1);
+  }
+}
+
+opcode <<0x01:8>> {
+  name nop;
+  cycles = 2;
+  sem { }
+}

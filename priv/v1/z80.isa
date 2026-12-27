@@ -4,26 +4,49 @@
 // Zilog Z80 Instruction Table
 // ============================================================================
 version = 1;
-revision = "2026-04-18";
-machine = "z80";
+revision = "2026-12-27";
+machine = z80;
 endian = little;
 wordsize = 8;
 addrsize = 16;
 // ============================================================================
-// REGISTER TABLES
+// CPU STATE
 // ============================================================================
-table reg8 {
-  0 b,
-  1 c,
-  2 d,
-  3 e,
-  4 h,
-  5 l,
-  6 hl_ind,  // special: memory indirect
-  7 a,
+cpu z80 {
+  reg af : u16 {
+    a : 15..8;   // Accumulator
+    S : 7;       // Sign
+    Z : 6;       // Zero
+    F5 : 5;      // Undocumented, mostly bit 5 of the result
+    H : 4;       // Half carry
+    F3 : 3;      // Undocumented, mostly bit 3 of the result
+    P : 2;       // Parity
+    V : 2;       // Overflow, the same bit
+    N : 1;       // Subtract
+    C : 0;       // Carry
+  }
+  reg bc : u16 { b : 15..8; c : 7..0; }
+  reg de : u16 { d : 15..8; e : 7..0; }
+  reg hl : u16 { h : 15..8; l : 7..0; }
+  reg ix : u16 { ixh : 15..8; ixl : 7..0; }
+  reg iy : u16 { iyh : 15..8; iyl : 7..0; }
+  u16 reg sp;
+  u16 reg pc;
+  u16 reg af_s, bc_s, de_s, hl_s;  // af' bc' de' hl'
+  u8 reg i;          // Interrupt vector
+  u8 reg refresh;    // R, one more for every opcode byte
+  u16 reg wz;        // Internal, seen in F5 and F3 after bit b,(hl)
+  unsigned:1 reg q, q_last;     // Internal, the flags were written: now, and before
+  unsigned:1 reg iff1, iff2;    // Interrupt enable
+  unsigned:2 reg im;            // Interrupt mode
+  unsigned:1 reg halted;
 }
 
-table reg8_no_hl {
+// ============================================================================
+// REGISTER TABLES
+// ============================================================================
+// 6 is (hl) or (ix+d)
+table reg8 {
   0 b,
   1 c,
   2 d,
@@ -67,6 +90,12 @@ table reg16_af {
   3 af,
 }
 
+// The prefix 0xDD is ix and 0xFD is iy
+table xy {
+  0 ix,
+  1 iy,
+}
+
 table reg16_ix {
   0 bc,
   1 de,
@@ -92,18 +121,16 @@ table cc {
   7 m,
 }
 
-table cc4 {
-  0 nz,
-  1 z,
-  2 nc,
-  3 c,
-}
-
-table alu_op {
+// add a,r
+table alu_a {
   0 add,
   1 adc,
-  2 sub,
   3 sbc,
+}
+
+// sub r
+table alu {
+  2 sub,
   4 and,
   5 xor,
   6 or,
@@ -121,43 +148,59 @@ table rot_op {
   7 srl,
 }
 
+table bit_op {
+  2 res,
+  3 set,
+}
+
+table incdec {
+  0 inc,
+  1 dec,
+}
+
 // ============================================================================
 // ADDRESSING MODES
 // ============================================================================
+// A register or (hl)
+mode r8 <<r:3>> {
+  when r == 6:
+    fmt = "(hl)";
+    mem operand = mem8[hl];
+  when r != 6:
+    fmt = "$reg8[r]";
+    u8 reg operand = reg8[r];
+}
+
 mode imm8 <<n:8>> {
   fmt = "$n";
+  u8 imm operand = n;
 }
 
 mode imm16 <<nn:16/little>> {
   fmt = "$nn";
+  u16 imm operand = nn;
 }
 
 mode abs16 <<nn:16/little>> {
   fmt = "($nn)";
-  ea = nn;
-}
-
-mode idx_ix <<d:8/signed>> {
-  fmt = "(ix+$d)";
-  ea = ix + d;
-}
-
-mode idx_iy <<d:8/signed>> {
-  fmt = "(iy+$d)";
-  ea = iy + d;
+  u16 addr ea = nn;
 }
 
 mode rel8 <<d:8/signed>> {
-  fmt = "$d";
-  ea = pc + d + 2;
+  fmt = "$ea";
+  u16 addr ea = pc + d + 2;
 }
 
 // ============================================================================
 // SEMANTIC MACROS
 // ============================================================================
-macro set_sz(v) {
-  S = v >> 7 & 1;
-  Z = v == 0 ? 1 : 0;
+// This is done first in every instruction
+macro fetch() {
+  op = mem8[pc];
+  n = op == 0xCB || op == 0xDD || op == 0xED || op == 0xFD ? 2 : 1;
+  refresh = refresh & 0x80 | refresh + n & 0x7F;
+  q_last = q;
+  q = 0;
 }
 
 macro parity(v) {
@@ -167,229 +210,194 @@ macro parity(v) {
   return (p & 1) == 0;
 }
 
-macro set_szp(v) {
-  set_sz(v);
-  P = parity(v);
+macro set_53(v) {
+  F5 = v >> 5 & 1;
+  F3 = v >> 3 & 1;
+  q = 1;
 }
 
 macro set_sz53(v) {
-  set_sz(v);
-  F5 = v >> 5 & 1;
-  F3 = v >> 3 & 1;
+  S = v >> 7 & 1;
+  Z = v == 0 ? 1 : 0;
+  set_53(v);
 }
 
 macro set_szp53(v) {
-  set_szp(v);
-  F5 = v >> 5 & 1;
-  F3 = v >> 3 & 1;
+  set_sz53(v);
+  P = parity(v);
 }
 
 macro push16(v) {
   sp = sp - 1 & 0xFFFF;
-  mem[sp] = v >> 8 & 0xFF;
+  mem8[sp] = v >> 8 & 0xFF;
   sp = sp - 1 & 0xFFFF;
-  mem[sp] = v & 0xFF;
+  mem8[sp] = v & 0xFF;
 }
 
 macro pop16() {
-  lo = mem[sp];
+  lo = mem8[sp];
   sp = sp + 1 & 0xFFFF;
-  hi = mem[sp];
+  hi = mem8[sp];
   sp = sp + 1 & 0xFFFF;
   return hi << 8 | lo;
 }
 
-macro add8(a, b) {
-  result = a + b;
-  H = (a & 0x0F) + (b & 0x0F) > 0x0F;
+macro add8(x, y, carry) {
+  result = x + y + carry;
+  H = (x & 0x0F) + (y & 0x0F) + carry > 0x0F;
   C = result > 0xFF;
-  V = ((a ^ result) & (b ^ result) & 0x80) != 0;
-  result = result & 0xFF;
-  set_sz53(result);
+  V = ((x ^ result) & (y ^ result) & 0x80) != 0;
   N = 0;
-  return result;
+  set_sz53(result & 0xFF);
+  return result & 0xFF;
 }
 
-macro adc8(a, b) {
-  result = a + b + C;
-  H = (a & 0x0F) + (b & 0x0F) + C > 0x0F;
-  old_c = C;
-  C = result > 0xFF;
-  V = ((a ^ result) & (b ^ result) & 0x80) != 0;
-  result = result & 0xFF;
-  set_sz53(result);
-  N = 0;
-  return result;
-}
-
-macro sub8(a, b) {
-  result = a - b;
-  H = (a & 0x0F) < (b & 0x0F);
-  C = a < b;
-  V = ((a ^ b) & (a ^ result) & 0x80) != 0;
-  result = result & 0xFF;
-  set_sz53(result);
+macro sub8(x, y, carry) {
+  result = x - y - carry;
+  H = (x & 0x0F) < (y & 0x0F) + carry;
+  C = result < 0;
+  V = ((x ^ y) & (x ^ result) & 0x80) != 0;
   N = 1;
-  return result;
+  set_sz53(result & 0xFF);
+  return result & 0xFF;
 }
 
-macro sbc8(a, b) {
-  result = a - b - C;
-  H = (a & 0x0F) < (b & 0x0F) + C;
-  old_c = C;
-  C = a < b + old_c;
-  V = ((a ^ b) & (a ^ result) & 0x80) != 0;
-  result = result & 0xFF;
-  set_sz53(result);
-  N = 1;
-  return result;
-}
-
-macro and8(a, b) {
-  result = a & b;
+macro logic8(result, half) {
   set_szp53(result);
+  H = half;
+  N = 0;
+  C = 0;
+  return result;
+}
+
+// op as in the tables alu_a and alu
+macro alu8(op, v) {
+  switch (op) {
+    case 0:
+      a = add8(a, v, 0);
+    case 1:
+      a = add8(a, v, C);
+    case 2:
+      a = sub8(a, v, 0);
+    case 3:
+      a = sub8(a, v, C);
+    case 4:
+      a = logic8(a & v, 1);
+    case 5:
+      a = logic8(a ^ v, 0);
+    case 6:
+      a = logic8(a | v, 0);
+    case 7:
+      result = sub8(a, v, 0);
+      // F5 and F3 are from the operand, not the result
+      set_53(v);
+  }
+}
+
+macro inc8(v) {
+  result = v + 1 & 0xFF;
+  H = (v & 0x0F) == 0x0F;
+  V = v == 0x7F;
+  N = 0;
+  set_sz53(result);
+  return result;
+}
+
+macro dec8(v) {
+  result = v - 1 & 0xFF;
+  H = (v & 0x0F) == 0;
+  V = v == 0x80;
+  N = 1;
+  set_sz53(result);
+  return result;
+}
+
+macro add16(x, y) {
+  result = x + y;
+  H = (x & 0x0FFF) + (y & 0x0FFF) > 0x0FFF;
+  C = result > 0xFFFF;
+  N = 0;
+  set_53(result >> 8);
+  wz = x + 1;
+  return result & 0xFFFF;
+}
+
+macro adc16(x, y) {
+  result = x + y + C;
+  H = (x & 0x0FFF) + (y & 0x0FFF) + C > 0x0FFF;
+  C = result > 0xFFFF;
+  V = ((x ^ result) & (y ^ result) & 0x8000) != 0;
+  N = 0;
+  set_sz53(result >> 8 & 0xFF);
+  Z = (result & 0xFFFF) == 0;
+  wz = x + 1;
+  return result & 0xFFFF;
+}
+
+macro sbc16(x, y) {
+  result = x - y - C;
+  H = (x & 0x0FFF) < (y & 0x0FFF) + C;
+  C = result < 0;
+  V = ((x ^ y) & (x ^ result) & 0x8000) != 0;
+  N = 1;
+  set_sz53(result >> 8 & 0xFF);
+  Z = (result & 0xFFFF) == 0;
+  wz = x + 1;
+  return result & 0xFFFF;
+}
+
+// The new value and C, op as in rot_op
+macro rotate(op, v) {
+  old_c = C;
+  C = op & 1 ? v & 1 : v >> 7;
+  switch (op) {
+    case 0:
+      return (v << 1 | v >> 7) & 0xFF;
+    case 1:
+      return (v >> 1 | v << 7) & 0xFF;
+    case 2:
+      return (v << 1 | old_c) & 0xFF;
+    case 3:
+      return v >> 1 | old_c << 7;
+    case 4:
+      return v << 1 & 0xFF;
+    case 5:
+      return v >> 1 | v & 0x80;
+    case 6:
+      return (v << 1 | 1) & 0xFF;
+    case 7:
+      return v >> 1;
+  }
+}
+
+macro rotate8(op, v) {
+  result = rotate(op, v);
+  set_szp53(result);
+  H = 0;
+  N = 0;
+  return result;
+}
+
+// rlca rrca rla rra
+macro rotate_a(op) {
+  a = rotate(op, a);
+  set_53(a);
+  H = 0;
+  N = 0;
+}
+
+// F5 and F3 are from from
+macro test_bit(n, v, from) {
+  result = v & 1 << n;
+  set_sz53(result);
+  P = Z;
   H = 1;
   N = 0;
-  C = 0;
-  return result;
+  set_53(from);
 }
 
-macro xor8(a, b) {
-  result = a ^ b;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  C = 0;
-  return result;
-}
-
-macro or8(a, b) {
-  result = a | b;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  C = 0;
-  return result;
-}
-
-macro cp8(a, b) {
-  result = a - b;
-  H = (a & 0x0F) < (b & 0x0F);
-  C = a < b;
-  V = ((a ^ b) & (a ^ result) & 0x80) != 0;
-  result = result & 0xFF;
-  set_sz(result);
-  F5 = b >> 5 & 1;
-  // F5/F3 from operand, not result
-
-  F3 = b >> 3 & 1;
-  N = 1;
-}
-
-macro add16(a, b) {
-  result = a + b;
-  H = (a & 0x0FFF) + (b & 0x0FFF) > 0x0FFF;
-  C = result > 0xFFFF;
-  result = result & 0xFFFF;
-  F5 = result >> 13 & 1;
-  F3 = result >> 11 & 1;
-  N = 0;
-  return result;
-}
-
-macro adc16(a, b) {
-  result = a + b + C;
-  H = (a & 0x0FFF) + (b & 0x0FFF) + C > 0x0FFF;
-  old_c = C;
-  C = result > 0xFFFF;
-  V = ((a ^ result) & (b ^ result) & 0x8000) != 0;
-  result = result & 0xFFFF;
-  S = result >> 15 & 1;
-  Z = result == 0 ? 1 : 0;
-  F5 = result >> 13 & 1;
-  F3 = result >> 11 & 1;
-  N = 0;
-  return result;
-}
-
-macro sbc16(a, b) {
-  result = a - b - C;
-  H = (a & 0x0FFF) < (b & 0x0FFF) + C;
-  old_c = C;
-  C = a < b + old_c;
-  V = ((a ^ b) & (a ^ result) & 0x8000) != 0;
-  result = result & 0xFFFF;
-  S = result >> 15 & 1;
-  Z = result == 0 ? 1 : 0;
-  F5 = result >> 13 & 1;
-  F3 = result >> 11 & 1;
-  N = 1;
-  return result;
-}
-
-macro rlc(v) {
-  C = v >> 7 & 1;
-  result = (v << 1 | C) & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
-}
-
-macro rrc(v) {
-  C = v & 1;
-  result = (v >> 1 | C << 7) & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
-}
-
-macro rl(v) {
-  old_c = C;
-  C = v >> 7 & 1;
-  result = (v << 1 | old_c) & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
-}
-
-macro rr(v) {
-  old_c = C;
-  C = v & 1;
-  result = (v >> 1 | old_c << 7) & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
-}
-
-macro sla(v) {
-  C = v >> 7 & 1;
-  result = v << 1 & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
-}
-
-macro sra(v) {
-  C = v & 1;
-  result = (v >> 1 | v & 0x80) & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
-}
-
-macro srl(v) {
-  C = v & 1;
-  result = v >> 1 & 0xFF;
-  set_szp53(result);
-  H = 0;
-  N = 0;
-  return result;
+macro set_res(op, n, v) {
+  return op == 3 ? (v | 1 << n) : (v & ~(1 << n));
 }
 
 macro check_cc(cc) {
@@ -397,287 +405,306 @@ macro check_cc(cc) {
     case 0:
       return Z == 0;
     // NZ
-
     case 1:
       return Z == 1;
     // Z
-
     case 2:
       return C == 0;
     // NC
-
     case 3:
       return C == 1;
     // C
-
     case 4:
       return P == 0;
     // PO
-
     case 5:
       return P == 1;
     // PE
-
     case 6:
       return S == 0;
     // P
-
     case 7:
       return S == 1;
     // M
+  }
+}
 
+// The instructions that repeat are done again from the start, so there can be
+// an interrupt between
+macro again() {
+  pc = pc;
+  cycles = cycles + 5;
+  wz = pc + 1;
+  set_53(pc >> 8);
+}
+
+macro load_block(step) {
+  v = mem8[hl];
+  mem8[de] = v;
+  de = de + step;
+  hl = hl + step;
+  bc = bc - 1;
+  H = 0;
+  N = 0;
+  P = bc != 0;
+  F5 = a + v >> 1 & 1;
+  F3 = a + v >> 3 & 1;
+  q = 1;
+}
+
+macro compare_block(step) {
+  v = mem8[hl];
+  result = a - v & 0xFF;
+  hl = hl + step;
+  bc = bc - 1;
+  wz = wz + step;
+  H = (a & 0x0F) < (v & 0x0F);
+  N = 1;
+  set_sz53(result);
+  P = bc != 0;
+  F5 = result - H >> 1 & 1;
+  F3 = result - H >> 3 & 1;
+}
+
+macro io_flags(v, k) {
+  set_sz53(b);
+  N = v >> 7;
+  C = k > 0xFF;
+  H = C;
+  P = parity(k & 7 ^ b);
+}
+
+macro in_block(step) {
+  v = in8(bc);
+  mem8[hl] = v;
+  wz = bc + step;
+  b = b - 1;
+  hl = hl + step;
+  io_flags(v, v + (c + step & 0xFF));
+}
+
+macro out_block(step) {
+  v = mem8[hl];
+  b = b - 1;
+  out8(bc, v);
+  wz = bc + step;
+  hl = hl + step;
+  io_flags(v, v + l);
+}
+
+macro io_again() {
+  again();
+  if (C == 1) {
+    if (N == 1) {
+      P = P ^ parity(b - 1 & 7) ^ 1;
+      H = (b & 0x0F) == 0;
+    } else {
+      P = P ^ parity(b + 1 & 7) ^ 1;
+      H = (b & 0x0F) == 0x0F;
+    }
+  } else {
+    P = P ^ parity(b & 7) ^ 1;
   }
 }
 
 // ============================================================================
 // 8-BIT LOAD INSTRUCTIONS
 // ============================================================================
-// LD r, r'
-opcode <<0b01:2, d:3, s:3>> {
-  where d != 6 && s != 6
-  name ld;
-  reg reg8[d];
-  reg reg8[s];
+opcode <<0x76:8>> {
+  name halt;
   cycles = 4;
   sem {
-    reg8[d] = reg8[s];
+    halted = 1;
   }
 }
 
-// LD r, n
-opcode <<0b00:2, d:3, 0b110:3, imm8>> {
-  where d != 6
+// LD r, r'   LD r, (HL)   LD (HL), r
+// both can not be (HL), that is HALT
+opcode <<0b01:2, r8 to, r8 from>> {
+  where to:r != 6 || from:r != 6;
   name ld;
-  reg reg8[d];
-  u8 imm n;
+  dst to:operand;
+  src from:operand;
+  fmt = "$dst,$src";
+  cycles = to:r == 6 || from:r == 6 ? 7 : 4;
+  sem {
+    dst = src;
+  }
+}
+
+// LD r, n   LD (HL), n
+opcode <<0b00:2, r8 to, 0b110:3, imm8 m>> {
+  name ld;
+  dst to:operand;
+  src m:operand;
+  fmt = "$dst,$src";
+  cycles = to:r == 6 ? 10 : 7;
+  sem {
+    dst = src;
+  }
+}
+
+// LD A, (BC)   LD A, (DE)
+opcode <<0b000:3, rr:1, 0b1010:4>> {
+  name ld;
+  fmt = "a,($reg16[rr])";
   cycles = 7;
   sem {
-    reg8[d] = n;
+    a = mem8[reg16[rr]];
+    wz = reg16[rr] + 1;
   }
 }
 
-// LD r, (HL)
-opcode <<0b01:2, d:3, 0b110:3>> {
-  where d != 6
+// LD (BC), A   LD (DE), A
+opcode <<0b000:3, rr:1, 0b0010:4>> {
   name ld;
-  reg reg8[d];
-  u16 mem [hl];
+  fmt = "($reg16[rr]),a";
   cycles = 7;
   sem {
-    reg8[d] = mem[hl];
-  }
-}
-
-// LD (HL), r
-opcode <<0b01110:5, s:3>> {
-  where s != 6
-  name ld;
-  u16 mem[hl];
-  reg reg8[s];
-  cycles = 7;
-  sem {
-    mem[hl] = reg8[s];
-  }
-}
-
-// LD (HL), n
-opcode <<0x36:8, imm8>> {
-  name ld;
-  u16 mem[hl];
-  u8 imm n;
-  cycles = 10;
-  sem {
-    mem[hl] = n;
-  }
-}
-
-// LD A, (BC)
-opcode <<0x0A:8>> {
-  name ld;
-  reg a;
-  u16 mem[bc];
-  cycles = 7;
-  sem {
-    a = mem[bc];
-  }
-}
-
-// LD A, (DE)
-opcode <<0x1A:8>> {
-  name ld;
-  reg a;
-  u16 mem[de];
-  cycles = 7;
-  sem {
-    a = mem[de];
+    mem8[reg16[rr]] = a;
+    wz = a << 8 | reg16[rr] + 1 & 0xFF;
   }
 }
 
 // LD A, (nn)
-opcode <<0x3A:8, abs16>> {
+opcode <<0x3A:8, abs16 m>> {
   name ld;
-  reg a;
-  u16 addr nn;
+  fmt = "a,$m";
   cycles = 13;
   sem {
-    a = mem[nn];
-  }
-}
-
-// LD (BC), A
-opcode <<0x02:8>> {
-  name ld;
-  u16 mem[bc];
-  reg a;
-  cycles = 7;
-  sem {
-    mem[bc] = a;
-  }
-}
-
-// LD (DE), A
-opcode <<0x12:8>> {
-  name ld;
-  u16 mem[de];
-  reg a;
-  cycles = 7;
-  sem {
-    mem[de] = a;
+    a = mem8[m:ea];
+    wz = m:ea + 1;
   }
 }
 
 // LD (nn), A
-opcode <<0x32:8, abs16>> {
+opcode <<0x32:8, abs16 m>> {
   name ld;
-  u16 addr nn;
-  reg a;
+  fmt = "$m,a";
   cycles = 13;
   sem {
-    mem[nn] = a;
+    mem8[m:ea] = a;
+    wz = a << 8 | m:ea + 1 & 0xFF;
   }
 }
 
-// LD A, I
+macro load_ir(v) {
+  a = v;
+  set_sz53(v);
+  H = 0;
+  N = 0;
+  P = iff2;
+}
+
 opcode <<0xED:8, 0x57:8>> {
   name ld;
-  reg a;
-  reg i;
+  fmt = "a,i";
   cycles = 9;
   sem {
-    a = i;
-    set_sz53(a);
-    H = 0;
-    N = 0;
-    P = iff2;
+    load_ir(i);
   }
 }
 
-// LD A, R
 opcode <<0xED:8, 0x5F:8>> {
   name ld;
-  reg a;
-  reg r;
+  fmt = "a,r";
   cycles = 9;
   sem {
-    a = r;
-    set_sz53(a);
-    H = 0;
-    N = 0;
-    P = iff2;
+    load_ir(refresh);
   }
 }
 
-// LD I, A
 opcode <<0xED:8, 0x47:8>> {
   name ld;
-  reg i;
-  reg a;
+  fmt = "i,a";
   cycles = 9;
   sem {
     i = a;
   }
 }
 
-// LD R, A
 opcode <<0xED:8, 0x4F:8>> {
   name ld;
-  reg r;
-  reg a;
+  fmt = "r,a";
   cycles = 9;
   sem {
-    r = a;
+    refresh = a;
   }
 }
 
-// --- IX indexed loads ---
 // LD r, (IX+d)
-opcode <<0xDD:8, 0b01:2, d:3, 0b110:3, idx_ix>> {
-  where d != 6
+opcode <<0b11:2, y:1, 0b11101:5, 0b01:2, r:3, 0b110:3, d:8/signed>> {
+  where r != 6;
   name ld;
-  reg reg8[d];
-  idx_ix (ix+d);
+  fmt = "$reg8[r],($xy[y]+$d)";
   cycles = 19;
   sem {
-    reg8[d] = mem[ea];
+    wz = xy[y] + d;
+    reg8[r] = mem8[wz];
   }
 }
 
 // LD (IX+d), r
-opcode <<0xDD:8, 0b01110:5, s:3, idx_ix>> {
-  where s != 6
+opcode <<0b11:2, y:1, 0b11101:5, 0b01110:5, r:3, d:8/signed>> {
+  where r != 6;
   name ld;
-  idx_ix (ix+d);
-  reg reg8[s];
+  fmt = "($xy[y]+$d),$reg8[r]";
   cycles = 19;
   sem {
-    mem[ea] = reg8[s];
+    wz = xy[y] + d;
+    mem8[wz] = reg8[r];
   }
 }
 
 // LD (IX+d), n
-opcode <<0xDD:8, 0x36:8, idx_ix, imm8>> {
+opcode <<0b11:2, y:1, 0b11101:5, 0x36:8, d:8/signed, imm8 m>> {
   name ld;
-  idx_ix (ix+d);
-  imm8 n;
+  fmt = "($xy[y]+$d),$m";
   cycles = 19;
   sem {
-    mem[ea] = n;
+    wz = xy[y] + d;
+    mem8[wz] = m:operand;
   }
 }
 
-// --- IY indexed loads ---
-// LD r, (IY+d)
-opcode <<0xFD:8, 0b01:2, d:3, 0b110:3, idx_iy>> {
-  where d != 6
+// LD with the parts of IX and IY, undocumented
+opcode <<0xDD:8, 0b01:2, r:3, s:3>> {
+  where r != 6 && s != 6 && (r == 4 || r == 5 || s == 4 || s == 5);
   name ld;
-  reg reg8[d];
-  idx_iy (iy+d);
-  cycles = 19;
+  fmt = "$reg8_ix[r],$reg8_ix[s]";
+  cycles = 8;
   sem {
-    reg8[d] = mem[ea];
+    reg8_ix[r] = reg8_ix[s];
   }
 }
 
-// LD (IY+d), r
-opcode <<0xFD:8, 0b01110:5, s:3, idx_iy>> {
-  where s != 6
+opcode <<0xFD:8, 0b01:2, r:3, s:3>> {
+  where r != 6 && s != 6 && (r == 4 || r == 5 || s == 4 || s == 5);
   name ld;
-  idx_iy (iy+d);
-  reg reg8[s];
-  cycles = 19;
+  fmt = "$reg8_iy[r],$reg8_iy[s]";
+  cycles = 8;
   sem {
-    mem[ea] = reg8[s];
+    reg8_iy[r] = reg8_iy[s];
   }
 }
 
-// LD (IY+d), n
-opcode <<0xFD:8, 0x36:8, idx_iy, imm8>> {
+opcode <<0xDD:8, 0b00:2, r:3, 0b110:3, imm8 m>> {
+  where r == 4 || r == 5;
   name ld;
-  idx_iy (iy+d);
-  imm8 n;
-  cycles = 19;
+  fmt = "$reg8_ix[r],$m";
+  cycles = 11;
   sem {
-    mem[ea] = n;
+    reg8_ix[r] = m:operand;
+  }
+}
+
+opcode <<0xFD:8, 0b00:2, r:3, 0b110:3, imm8 m>> {
+  where r == 4 || r == 5;
+  name ld;
+  fmt = "$reg8_iy[r],$m";
+  cycles = 11;
+  sem {
+    reg8_iy[r] = m:operand;
   }
 }
 
@@ -685,216 +712,139 @@ opcode <<0xFD:8, 0x36:8, idx_iy, imm8>> {
 // 16-BIT LOAD INSTRUCTIONS
 // ============================================================================
 // LD dd, nn
-opcode <<0b00:2, dd:2, 0b0001:4, imm16>> {
+opcode <<0b00:2, dd:2, 0b0001:4, imm16 m>> {
   name ld;
-  reg reg16[dd];
-  imm16 nn;
+  fmt = "$reg16[dd],$m";
   cycles = 10;
   sem {
-    reg16[dd] = nn;
+    reg16[dd] = m:operand;
+  }
+}
+
+opcode <<0b11:2, y:1, 0b11101:5, 0x21:8, imm16 m>> {
+  name ld;
+  fmt = "$xy[y],$m";
+  cycles = 14;
+  sem {
+    xy[y] = m:operand;
   }
 }
 
 // LD HL, (nn)
-opcode <<0x2A:8, abs16>> {
+opcode <<0x2A:8, abs16 m>> {
   name ld;
-  reg hl;
-  abs16 (nn);
+  fmt = "hl,$m";
   cycles = 16;
   sem {
-    hl = mem16[nn];
+    hl = mem16[m:ea];
+    wz = m:ea + 1;
   }
 }
 
-// LD dd, (nn)
-opcode <<0xED:8, 0b01:2, dd:2, 0b1011:4, abs16>> {
+// LD dd, (nn). That with HL is two bytes longer than the one above
+opcode <<0xED:8, 0b01:2, dd:2, 0b1011:4, abs16 m>> {
   name ld;
-  reg reg16[dd];
-  abs16 (nn);
+  fmt = "$reg16[dd],$m";
   cycles = 20;
   sem {
-    reg16[dd] = mem16[nn];
+    reg16[dd] = mem16[m:ea];
+    wz = m:ea + 1;
+  }
+}
+
+opcode <<0b11:2, y:1, 0b11101:5, 0x2A:8, abs16 m>> {
+  name ld;
+  fmt = "$xy[y],$m";
+  cycles = 20;
+  sem {
+    xy[y] = mem16[m:ea];
+    wz = m:ea + 1;
   }
 }
 
 // LD (nn), HL
-opcode <<0x22:8, abs16>> {
+opcode <<0x22:8, abs16 m>> {
   name ld;
-  abs16 (nn);
-  reg hl;
+  fmt = "$m,hl";
   cycles = 16;
   sem {
-    mem16[nn] = hl;
+    mem16[m:ea] = hl;
+    wz = m:ea + 1;
   }
 }
 
 // LD (nn), dd
-opcode <<0xED:8, 0b01:2, dd:2, 0b0011:4, abs16>> {
+opcode <<0xED:8, 0b01:2, dd:2, 0b0011:4, abs16 m>> {
   name ld;
-  abs16 (nn);
-  reg reg16[dd];
+  fmt = "$m,$reg16[dd]";
   cycles = 20;
   sem {
-    mem16[nn] = reg16[dd];
+    mem16[m:ea] = reg16[dd];
+    wz = m:ea + 1;
   }
 }
 
-// LD SP, HL
+opcode <<0b11:2, y:1, 0b11101:5, 0x22:8, abs16 m>> {
+  name ld;
+  fmt = "$m,$xy[y]";
+  cycles = 20;
+  sem {
+    mem16[m:ea] = xy[y];
+    wz = m:ea + 1;
+  }
+}
+
 opcode <<0xF9:8>> {
   name ld;
-  reg sp;
-  reg hl;
+  fmt = "sp,hl";
   cycles = 6;
   sem {
     sp = hl;
   }
 }
 
-// LD IX, nn
-opcode <<0xDD:8, 0x21:8, imm16>> {
+opcode <<0b11:2, y:1, 0b11101:5, 0xF9:8>> {
   name ld;
-  reg ix;
-  imm16 nn;
-  cycles = 14;
-  sem {
-    ix = nn;
-  }
-}
-
-// LD IY, nn
-opcode <<0xFD:8, 0x21:8, imm16>> {
-  name ld;
-  reg iy;
-  imm16 nn;
-  cycles = 14;
-  sem {
-    iy = nn;
-  }
-}
-
-// LD IX, (nn)
-opcode <<0xDD:8, 0x2A:8, abs16>> {
-  name ld;
-  reg ix;
-  abs16 (nn);
-  cycles = 20;
-  sem {
-    ix = mem16[nn];
-  }
-}
-
-// LD IY, (nn)
-opcode <<0xFD:8, 0x2A:8, abs16>> {
-  name ld;
-  reg iy;
-  abs16 (nn);
-  cycles = 20;
-  sem {
-    iy = mem16[nn];
-  }
-}
-
-// LD (nn), IX
-opcode <<0xDD:8, 0x22:8, abs16>> {
-  name ld;
-  abs16 (nn);
-  reg ix;
-  cycles = 20;
-  sem {
-    mem16[nn] = ix;
-  }
-}
-
-// LD (nn), IY
-opcode <<0xFD:8, 0x22:8, abs16>> {
-  name ld;
-  abs16 (nn);
-  reg iy;
-  cycles = 20;
-  sem {
-    mem16[nn] = iy;
-  }
-}
-
-// LD SP, IX
-opcode <<0xDD:8, 0xF9:8>> {
-  name ld;
-  reg sp;
-  reg ix;
+  fmt = "sp,$xy[y]";
   cycles = 10;
   sem {
-    sp = ix;
+    sp = xy[y];
   }
 }
 
-// LD SP, IY
-opcode <<0xFD:8, 0xF9:8>> {
-  name ld;
-  reg sp;
-  reg iy;
-  cycles = 10;
-  sem {
-    sp = iy;
-  }
-}
-
-// PUSH qq
 opcode <<0b11:2, qq:2, 0b0101:4>> {
   name push;
-  reg reg16_af[qq];
+  fmt = "$reg16_af[qq]";
   cycles = 11;
   sem {
     push16(reg16_af[qq]);
   }
 }
 
-// PUSH IX
-opcode <<0xDD:8, 0xE5:8>> {
+opcode <<0b11:2, y:1, 0b11101:5, 0xE5:8>> {
   name push;
-  reg ix;
+  fmt = "$xy[y]";
   cycles = 15;
   sem {
-    push16(ix);
+    push16(xy[y]);
   }
 }
 
-// PUSH IY
-opcode <<0xFD:8, 0xE5:8>> {
-  name push;
-  reg iy;
-  cycles = 15;
-  sem {
-    push16(iy);
-  }
-}
-
-// POP qq
 opcode <<0b11:2, qq:2, 0b0001:4>> {
   name pop;
-  reg reg16_af[qq];
+  fmt = "$reg16_af[qq]";
   cycles = 10;
   sem {
     reg16_af[qq] = pop16();
   }
 }
 
-// POP IX
-opcode <<0xDD:8, 0xE1:8>> {
+opcode <<0b11:2, y:1, 0b11101:5, 0xE1:8>> {
   name pop;
-  reg ix;
+  fmt = "$xy[y]";
   cycles = 14;
   sem {
-    ix = pop16();
-  }
-}
-
-// POP IY
-opcode <<0xFD:8, 0xE1:8>> {
-  name pop;
-  reg iy;
-  cycles = 14;
-  sem {
-    iy = pop16();
+    xy[y] = pop16();
   }
 }
 
@@ -903,8 +853,7 @@ opcode <<0xFD:8, 0xE1:8>> {
 // ============================================================================
 opcode <<0xEB:8>> {
   name ex;
-  reg de;
-  reg hl;
+  fmt = "de,hl";
   cycles = 4;
   sem {
     tmp = de;
@@ -915,8 +864,7 @@ opcode <<0xEB:8>> {
 
 opcode <<0x08:8>> {
   name ex;
-  reg af;
-  reg af_s;
+  fmt = "af,af'";
   cycles = 4;
   sem {
     tmp = af;
@@ -943,709 +891,246 @@ opcode <<0xD9:8>> {
 
 opcode <<0xE3:8>> {
   name ex;
-  ind (sp);
-  reg hl;
+  fmt = "(sp),hl";
   cycles = 19;
   sem {
     tmp = mem16[sp];
     mem16[sp] = hl;
     hl = tmp;
+    wz = tmp;
   }
 }
 
-opcode <<0xDD:8, 0xE3:8>> {
+opcode <<0b11:2, y:1, 0b11101:5, 0xE3:8>> {
   name ex;
-  ind (sp);
-  reg ix;
+  fmt = "(sp),$xy[y]";
   cycles = 23;
   sem {
     tmp = mem16[sp];
-    mem16[sp] = ix;
-    ix = tmp;
-  }
-}
-
-opcode <<0xFD:8, 0xE3:8>> {
-  name ex;
-  ind (sp);
-  reg iy;
-  cycles = 23;
-  sem {
-    tmp = mem16[sp];
-    mem16[sp] = iy;
-    iy = tmp;
+    mem16[sp] = xy[y];
+    xy[y] = tmp;
+    wz = tmp;
   }
 }
 
 // ============================================================================
 // 8-BIT ARITHMETIC
 // ============================================================================
-// ADD A, r
-opcode <<0b10000:5, r:3>> {
-  where r != 6;
-  name add;
-  reg a;
-  reg reg8[r];
-  cycles = 4;
+// ADD A, r   ADD A, (HL)
+opcode <<0b10:2, op:3, r8 m>> {
+  name alu_a[op];
+  src m:operand;
+  fmt = "a,$src";
+  cycles = m:r == 6 ? 7 : 4;
   sem {
-    a = add8(a, reg8[r]);
+    alu8(op, src);
+  }
+}
+
+// SUB r   SUB (HL)
+opcode <<0b10:2, op:3, r8 m>> {
+  name alu[op];
+  src m:operand;
+  fmt = "$src";
+  cycles = m:r == 6 ? 7 : 4;
+  sem {
+    alu8(op, src);
   }
 }
 
 // ADD A, n
-opcode <<0xC6:8, imm8>> {
-  name add;
-  reg a;
-  imm8 n;
+opcode <<0b11:2, op:3, 0b110:3, imm8 m>> {
+  name alu_a[op];
+  fmt = "a,$m";
   cycles = 7;
   sem {
-    a = add8(a, n);
-  }
-}
-
-// ADD A, (HL)
-opcode <<0x86:8>> {
-  name add;
-  reg a;
-  ind (hl);
-  cycles = 7;
-  sem {
-    a = add8(a, mem[hl]);
-  }
-}
-
-// ADD A, (IX+d)
-opcode <<0xDD:8, 0x86:8, idx_ix>> {
-  name add;
-  reg a;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    a = add8(a, mem[ea]);
-  }
-}
-
-// ADD A, (IY+d)
-opcode <<0xFD:8, 0x86:8, idx_iy>> {
-  name add;
-  reg a;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    a = add8(a, mem[ea]);
-  }
-}
-
-// ADC A, r
-opcode <<0b10001:5, r:3>> {
-  where r != 6
-  name adc;
-  reg a;
-  reg reg8[r];
-  cycles = 4;
-  sem {
-    a = adc8(a, reg8[r]);
-  }
-}
-
-// ADC A, n
-opcode <<0xCE:8, imm8>> {
-  name adc;
-  reg a;
-  imm8 n;
-  cycles = 7;
-  sem {
-    a = adc8(a, n);
-  }
-}
-
-// ADC A, (HL)
-opcode <<0x8E:8>> {
-  name adc;
-  reg a;
-  ind (hl);
-  cycles = 7;
-  sem {
-    a = adc8(a, mem[hl]);
-  }
-}
-
-// ADC A, (IX+d)
-opcode <<0xDD:8, 0x8E:8, idx_ix>> {
-  name adc;
-  reg a;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    a = adc8(a, mem[ea]);
-  }
-}
-
-// ADC A, (IY+d)
-opcode <<0xFD:8, 0x8E:8, idx_iy>> {
-  name adc;
-  reg a;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    a = adc8(a, mem[ea]);
-  }
-}
-
-// SUB r
-opcode <<0b10010:5, r:3>> {
-  where r != 6;
-  name sub;
-  reg reg8[r];
-  cycles = 4;
-  sem {
-    a = sub8(a, reg8[r]);
+    alu8(op, m:operand);
   }
 }
 
 // SUB n
-opcode <<0xD6:8, imm8>> {
-  name sub;
-  imm8 n;
+opcode <<0b11:2, op:3, 0b110:3, imm8 m>> {
+  name alu[op];
+  fmt = "$m";
   cycles = 7;
   sem {
-    a = sub8(a, n);
+    alu8(op, m:operand);
   }
 }
 
-// SUB (HL)
-opcode <<0x96:8>> {
-  name sub;
-  ind (hl);
-  cycles = 7;
+// ADD A, (IX+d)
+opcode <<0b11:2, y:1, 0b11101:5, 0b10:2, op:3, 0b110:3, d:8/signed>> {
+  name alu_a[op];
+  fmt = "a,($xy[y]+$d)";
+  cycles = 19;
   sem {
-    a = sub8(a, mem[hl]);
+    wz = xy[y] + d;
+    alu8(op, mem8[wz]);
   }
 }
 
 // SUB (IX+d)
-opcode <<0xDD:8, 0x96:8, idx_ix>> {
-  name sub;
-  idx_ix (ix+d);
+opcode <<0b11:2, y:1, 0b11101:5, 0b10:2, op:3, 0b110:3, d:8/signed>> {
+  name alu[op];
+  fmt = "($xy[y]+$d)";
   cycles = 19;
   sem {
-    a = sub8(a, mem[ea]);
+    wz = xy[y] + d;
+    alu8(op, mem8[wz]);
   }
 }
 
-// SUB (IY+d)
-opcode <<0xFD:8, 0x96:8, idx_iy>> {
-  name sub;
-  idx_iy (iy+d);
-  cycles = 19;
+// With the parts of IX and IY, undocumented
+opcode <<0xDD:8, 0b10:2, op:3, 0b10:2, r:1>> {
+  name alu_a[op];
+  fmt = "a,$xh[r]";
+  cycles = 8;
   sem {
-    a = sub8(a, mem[ea]);
+    alu8(op, xh[r]);
   }
 }
 
-// SBC A, r
-opcode <<0b10011:5, r:3>> {
-  where r != 6;
-  name sbc;
-  reg a;
-  reg reg8[r];
-  cycles = 4;
+opcode <<0xDD:8, 0b10:2, op:3, 0b10:2, r:1>> {
+  name alu[op];
+  fmt = "$xh[r]";
+  cycles = 8;
   sem {
-    a = sbc8(a, reg8[r]);
+    alu8(op, xh[r]);
   }
 }
 
-// SBC A, n
-opcode <<0xDE:8, imm8>> {
-  name sbc;
-  reg a;
-  imm8 n;
-  cycles = 7;
+opcode <<0xFD:8, 0b10:2, op:3, 0b10:2, r:1>> {
+  name alu_a[op];
+  fmt = "a,$yh[r]";
+  cycles = 8;
   sem {
-    a = sbc8(a, n);
+    alu8(op, yh[r]);
   }
 }
 
-// SBC A, (HL)
-opcode <<0x9E:8>> {
-  name sbc;
-  reg a;
-  ind (hl);
-  cycles = 7;
+opcode <<0xFD:8, 0b10:2, op:3, 0b10:2, r:1>> {
+  name alu[op];
+  fmt = "$yh[r]";
+  cycles = 8;
   sem {
-    a = sbc8(a, mem[hl]);
+    alu8(op, yh[r]);
   }
 }
 
-// SBC A, (IX+d)
-opcode <<0xDD:8, 0x9E:8, idx_ix>> {
-  name sbc;
-  reg a;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    a = sbc8(a, mem[ea]);
-  }
+table xh {
+  0 ixh,
+  1 ixl,
 }
 
-// SBC A, (IY+d)
-opcode <<0xFD:8, 0x9E:8, idx_iy>> {
-  name sbc;
-  reg a;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    a = sbc8(a, mem[ea]);
-  }
+table yh {
+  0 iyh,
+  1 iyl,
 }
 
-// AND r
-opcode <<0b10100:5, r:3>> {
-  where r != 6;
-  name and;
-  reg reg8[r];
-  cycles = 4;
+// INC r   INC (HL)   DEC r   DEC (HL)
+opcode <<0b00:2, r8 m, 0b10:2, op:1>> {
+  name incdec[op];
+  dst m:operand;
+  fmt = "$dst";
+  cycles = m:r == 6 ? 11 : 4;
   sem {
-    a = and8(a, reg8[r]);
-  }
-}
-
-// AND n
-opcode <<0xE6:8, imm8>> {
-  name and;
-  imm8 n;
-  cycles = 7;
-  sem {
-    a = and8(a, n);
-  }
-}
-
-// AND (HL)
-opcode <<0xA6:8>> {
-  name and;
-  ind (hl);
-  cycles = 7;
-  sem {
-    a = and8(a, mem[hl]);
-  }
-}
-
-// AND (IX+d)
-opcode <<0xDD:8, 0xA6:8, idx_ix>> {
-  name and;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    a = and8(a, mem[ea]);
-  }
-}
-
-// AND (IY+d)
-opcode <<0xFD:8, 0xA6:8, idx_iy>> {
-  name and;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    a = and8(a, mem[ea]);
-  }
-}
-
-// XOR r
-opcode <<0b10101:5, r:3>> {
-  where r != 6;
-  name xor;
-  reg reg8[r];
-  cycles = 4;
-  sem {
-    a = xor8(a, reg8[r]);
-  }
-}
-
-// XOR n
-opcode <<0xEE:8, imm8>> {
-  name xor;
-  imm8 n;
-  cycles = 7;
-  sem {
-    a = xor8(a, n);
-  }
-}
-
-// XOR (HL)
-opcode <<0xAE:8>> {
-  name xor;
-  ind (hl);
-  cycles = 7;
-  sem {
-    a = xor8(a, mem[hl]);
-  }
-}
-
-// XOR (IX+d)
-opcode <<0xDD:8, 0xAE:8, idx_ix>> {
-  name xor;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    a = xor8(a, mem[ea]);
-  }
-}
-
-// XOR (IY+d)
-opcode <<0xFD:8, 0xAE:8, idx_iy>> {
-  name xor;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    a = xor8(a, mem[ea]);
-  }
-}
-
-// OR r
-opcode <<0b10110:5, r:3>> {
-  where r != 6;
-  name or;
-  reg reg8[r];
-  cycles = 4;
-  sem {
-    a = or8(a, reg8[r]);
-  }
-}
-
-// OR n
-opcode <<0xF6:8, imm8>> {
-  name or;
-  imm8 n;
-  cycles = 7;
-  sem {
-    a = or8(a, n);
-  }
-}
-
-// OR (HL)
-opcode <<0xB6:8>> {
-  name or;
-  ind (hl);
-  cycles = 7;
-  sem {
-    a = or8(a, mem[hl]);
-  }
-}
-
-// OR (IX+d)
-opcode <<0xDD:8, 0xB6:8, idx_ix>> {
-  name or;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    a = or8(a, mem[ea]);
-  }
-}
-
-// OR (IY+d)
-opcode <<0xFD:8, 0xB6:8, idx_iy>> {
-  name or;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    a = or8(a, mem[ea]);
-  }
-}
-
-// CP r
-opcode <<0b10111:5, r:3>> {
-  where r != 6;
-  name cp;
-  reg reg8[r];
-  cycles = 4;
-  sem {
-    cp8(a, reg8[r]);
-  }
-}
-
-// CP n
-opcode <<0xFE:8, imm8>> {
-  name cp;
-  imm8 n;
-  cycles = 7;
-  sem {
-    cp8(a, n);
-  }
-}
-
-// CP (HL)
-opcode <<0xBE:8>> {
-  name cp;
-  ind (hl);
-  cycles = 7;
-  sem {
-    cp8(a, mem[hl]);
-  }
-}
-
-// CP (IX+d)
-opcode <<0xDD:8, 0xBE:8, idx_ix>> {
-  name cp;
-  idx_ix (ix+d);
-  cycles = 19;
-  sem {
-    cp8(a, mem[ea]);
-  }
-}
-
-// CP (IY+d)
-opcode <<0xFD:8, 0xBE:8, idx_iy>> {
-  name cp;
-  idx_iy (iy+d);
-  cycles = 19;
-  sem {
-    cp8(a, mem[ea]);
-  }
-}
-
-// INC r
-opcode <<0b00:2, r:3, 0b100:3>> {
-  where r != 6;
-  name inc;
-  reg reg8[r];
-  cycles = 4;
-  sem {
-    result = reg8[r] + 1 & 0xFF;
-    H = (reg8[r] & 0x0F) == 0x0F;
-    V = reg8[r] == 0x7F;
-    reg8[r] = result;
-    set_sz53(result);
-    N = 0;
-  }
-}
-
-// INC (HL)
-opcode <<0x34:8>> {
-  name inc;
-  ind (hl);
-  cycles = 11;
-  sem {
-    v = mem[hl];
-    result = v + 1 & 0xFF;
-    H = (v & 0x0F) == 0x0F;
-    V = v == 0x7F;
-    mem[hl] = result;
-    set_sz53(result);
-    N = 0;
+    dst = op == 0 ? inc8(dst) : dec8(dst);
   }
 }
 
 // INC (IX+d)
-opcode <<0xDD:8, 0x34:8, idx_ix>> {
-  name inc;
-  idx_ix (ix+d);
+opcode <<0b11:2, y:1, 0b11101:5, 0b0011010:7, op:1, d:8/signed>> {
+  name incdec[op];
+  fmt = "($xy[y]+$d)";
   cycles = 23;
   sem {
-    v = mem[ea];
-    result = v + 1 & 0xFF;
-    H = (v & 0x0F) == 0x0F;
-    V = v == 0x7F;
-    mem[ea] = result;
-    set_sz53(result);
-    N = 0;
+    wz = xy[y] + d;
+    mem8[wz] = op == 0 ? inc8(mem8[wz]) : dec8(mem8[wz]);
   }
 }
 
-// INC (IY+d)
-opcode <<0xFD:8, 0x34:8, idx_iy>> {
-  name inc;
-  idx_iy (iy+d);
-  cycles = 23;
+opcode <<0xDD:8, 0b0010:4, r:1, 0b10:2, op:1>> {
+  name incdec[op];
+  fmt = "$xh[r]";
+  cycles = 8;
   sem {
-    v = mem[ea];
-    result = v + 1 & 0xFF;
-    H = (v & 0x0F) == 0x0F;
-    V = v == 0x7F;
-    mem[ea] = result;
-    set_sz53(result);
-    N = 0;
+    xh[r] = op == 0 ? inc8(xh[r]) : dec8(xh[r]);
   }
 }
 
-// DEC r
-opcode <<0b00:2, r:3, 0b101:3>> {
-  where r != 6;
-  name dec;
-  reg reg8[r];
-  cycles = 4;
+opcode <<0xFD:8, 0b0010:4, r:1, 0b10:2, op:1>> {
+  name incdec[op];
+  fmt = "$yh[r]";
+  cycles = 8;
   sem {
-    result = reg8[r] - 1 & 0xFF;
-    H = (reg8[r] & 0x0F) == 0x00;
-    V = reg8[r] == 0x80;
-    reg8[r] = result;
-    set_sz53(result);
-    N = 1;
-  }
-}
-
-// DEC (HL)
-opcode <<0x35:8>> {
-  name dec;
-  ind (hl);
-  cycles = 11;
-  sem {
-    v = mem[hl];
-    result = v - 1 & 0xFF;
-    H = (v & 0x0F) == 0x00;
-    V = v == 0x80;
-    mem[hl] = result;
-    set_sz53(result);
-    N = 1;
-  }
-}
-
-// DEC (IX+d)
-opcode <<0xDD:8, 0x35:8, idx_ix>> {
-  name dec;
-  idx_ix (ix+d);
-  cycles = 23;
-  sem {
-    v = mem[ea];
-    result = v - 1 & 0xFF;
-    H = (v & 0x0F) == 0x00;
-    V = v == 0x80;
-    mem[ea] = result;
-    set_sz53(result);
-    N = 1;
-  }
-}
-
-// DEC (IY+d)
-opcode <<0xFD:8, 0x35:8, idx_iy>> {
-  name dec;
-  idx_iy (iy+d);
-  cycles = 23;
-  sem {
-    v = mem[ea];
-    result = v - 1 & 0xFF;
-    H = (v & 0x0F) == 0x00;
-    V = v == 0x80;
-    mem[ea] = result;
-    set_sz53(result);
-    N = 1;
+    yh[r] = op == 0 ? inc8(yh[r]) : dec8(yh[r]);
   }
 }
 
 // ============================================================================
 // 16-BIT ARITHMETIC
 // ============================================================================
-// ADD HL, ss
 opcode <<0b00:2, ss:2, 0b1001:4>> {
   name add;
-  reg hl;
-  reg reg16[ss];
+  fmt = "hl,$reg16[ss]";
   cycles = 11;
   sem {
     hl = add16(hl, reg16[ss]);
   }
 }
 
-// ADC HL, ss
 opcode <<0xED:8, 0b01:2, ss:2, 0b1010:4>> {
   name adc;
-  reg hl;
-  reg reg16[ss];
+  fmt = "hl,$reg16[ss]";
   cycles = 15;
   sem {
     hl = adc16(hl, reg16[ss]);
   }
 }
 
-// SBC HL, ss
 opcode <<0xED:8, 0b01:2, ss:2, 0b0010:4>> {
   name sbc;
-  reg hl;
-  reg reg16[ss];
+  fmt = "hl,$reg16[ss]";
   cycles = 15;
   sem {
     hl = sbc16(hl, reg16[ss]);
   }
 }
 
-// ADD IX, pp
-opcode <<0xDD:8, 0b00:2, pp:2, 0b1001:4>> {
+opcode <<0xDD:8, 0b00:2, ss:2, 0b1001:4>> {
   name add;
-  reg ix;
-  reg reg16_ix[pp];
+  fmt = "ix,$reg16_ix[ss]";
   cycles = 15;
   sem {
-    ix = add16(ix, reg16_ix[pp]);
+    ix = add16(ix, reg16_ix[ss]);
   }
 }
 
-// ADD IY, rr
-opcode <<0xFD:8, 0b00:2, rr:2, 0b1001:4>> {
+opcode <<0xFD:8, 0b00:2, ss:2, 0b1001:4>> {
   name add;
-  reg iy;
-  reg reg16_iy[rr];
+  fmt = "iy,$reg16_iy[ss]";
   cycles = 15;
   sem {
-    iy = add16(iy, reg16_iy[rr]);
+    iy = add16(iy, reg16_iy[ss]);
   }
 }
 
-// INC ss
-opcode <<0b00:2, ss:2, 0b0011:4>> {
-  name inc;
-  reg reg16[ss];
+// INC ss   DEC ss, no flags
+opcode <<0b00:2, ss:2, op:1, 0b011:3>> {
+  name incdec[op];
+  fmt = "$reg16[ss]";
   cycles = 6;
   sem {
-    reg16[ss] = reg16[ss] + 1 & 0xFFFF;
+    reg16[ss] = op == 0 ? reg16[ss] + 1 : reg16[ss] - 1;
   }
 }
 
-// INC IX
-opcode <<0xDD:8, 0x23:8>> {
-  name inc;
-  reg ix;
+opcode <<0b11:2, y:1, 0b11101:5, 0b0010:4, op:1, 0b011:3>> {
+  name incdec[op];
+  fmt = "$xy[y]";
   cycles = 10;
   sem {
-    ix = ix + 1 & 0xFFFF;
-  }
-}
-
-// INC IY
-opcode <<0xFD:8, 0x23:8>> {
-  name inc;
-  reg iy;
-  cycles = 10;
-  sem {
-    iy = iy + 1 & 0xFFFF;
-  }
-}
-
-// DEC ss
-opcode <<0b00:2, ss:2, 0b1011:4>> {
-  name dec;
-  reg reg16[ss];
-  cycles = 6;
-  sem {
-    reg16[ss] = reg16[ss] - 1 & 0xFFFF;
-  }
-}
-
-// DEC IX
-opcode <<0xDD:8, 0x2B:8>> {
-  name dec;
-  reg ix;
-  cycles = 10;
-  sem {
-    ix = ix - 1 & 0xFFFF;
-  }
-}
-
-// DEC IY
-opcode <<0xFD:8, 0x2B:8>> {
-  name dec;
-  reg iy;
-  cycles = 10;
-  sem {
-    iy = iy - 1 & 0xFFFF;
+    xy[y] = op == 0 ? xy[y] + 1 : xy[y] - 1;
   }
 }
 
@@ -1656,22 +1141,21 @@ opcode <<0x27:8>> {
   name daa;
   cycles = 4;
   sem {
-    // Decimal Adjust Accumulator - complex BCD adjustment
-
+    low = a & 0x0F;
     correction = 0;
-    if (H || (a & 0x0F) > 9) {
+    if (H == 1 || low > 9) {
       correction = 0x06;
     }
-    if (C || a > 0x99) {
+    if (C == 1 || a > 0x99) {
       correction = correction | 0x60;
       C = 1;
     }
-    if (N) {
-      a = a - correction & 0xFF;
-      H = H && (a & 0x0F) > 5;
+    if (N == 1) {
+      H = H == 1 && low < 6;
+      a = a - correction;
     } else {
-      a = a + correction & 0xFF;
-      H = (a & 0x0F) > 9;
+      H = low > 9;
+      a = a + correction;
     }
     set_szp53(a);
   }
@@ -1684,8 +1168,7 @@ opcode <<0x2F:8>> {
     a = a ^ 0xFF;
     H = 1;
     N = 1;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
+    set_53(a);
   }
 }
 
@@ -1693,8 +1176,14 @@ opcode <<0xED:8, 0x44:8>> {
   name neg;
   cycles = 8;
   sem {
-    a = sub8(0, a);
+    a = sub8(0, a, 0);
   }
+}
+
+// F5 and F3 are from a when the instruction before wrote the flags, and
+// otherwise they are only set
+macro carry_53() {
+  set_53(a | (q_last == 1 ? 0 : af & 0xFF));
 }
 
 opcode <<0x3F:8>> {
@@ -1704,8 +1193,7 @@ opcode <<0x3F:8>> {
     H = C;
     C = C ^ 1;
     N = 0;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
+    carry_53();
   }
 }
 
@@ -1716,8 +1204,7 @@ opcode <<0x37:8>> {
     C = 1;
     H = 0;
     N = 0;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
+    carry_53();
   }
 }
 
@@ -1725,14 +1212,6 @@ opcode <<0x00:8>> {
   name nop;
   cycles = 4;
   sem { }
-}
-
-opcode <<0x76:8>> {
-  name halt;
-  cycles = 4;
-  sem {
-    halted = 1;
-  }
 }
 
 opcode <<0xF3:8>> {
@@ -1755,28 +1234,28 @@ opcode <<0xFB:8>> {
 
 opcode <<0xED:8, 0x46:8>> {
   name im;
-  lit 0;
+  fmt = "0";
   cycles = 8;
   sem {
-    im_mode = 0;
+    im = 0;
   }
 }
 
 opcode <<0xED:8, 0x56:8>> {
   name im;
-  lit 1;
+  fmt = "1";
   cycles = 8;
   sem {
-    im_mode = 1;
+    im = 1;
   }
 }
 
 opcode <<0xED:8, 0x5E:8>> {
   name im;
-  lit 2;
+  fmt = "2";
   cycles = 8;
   sem {
-    im_mode = 2;
+    im = 2;
   }
 }
 
@@ -1787,26 +1266,7 @@ opcode <<0x07:8>> {
   name rlca;
   cycles = 4;
   sem {
-    C = a >> 7 & 1;
-    a = (a << 1 | C) & 0xFF;
-    H = 0;
-    N = 0;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
-  }
-}
-
-opcode <<0x17:8>> {
-  name rla;
-  cycles = 4;
-  sem {
-    old_c = C;
-    C = a >> 7 & 1;
-    a = (a << 1 | old_c) & 0xFF;
-    H = 0;
-    N = 0;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
+    rotate_a(0);
   }
 }
 
@@ -1814,12 +1274,15 @@ opcode <<0x0F:8>> {
   name rrca;
   cycles = 4;
   sem {
-    C = a & 1;
-    a = (a >> 1 | C << 7) & 0xFF;
-    H = 0;
-    N = 0;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
+    rotate_a(1);
+  }
+}
+
+opcode <<0x17:8>> {
+  name rla;
+  cycles = 4;
+  sem {
+    rotate_a(2);
   }
 }
 
@@ -1827,408 +1290,182 @@ opcode <<0x1F:8>> {
   name rra;
   cycles = 4;
   sem {
-    old_c = C;
-    C = a & 1;
-    a = (a >> 1 | old_c << 7) & 0xFF;
-    H = 0;
-    N = 0;
-    F5 = a >> 5 & 1;
-    F3 = a >> 3 & 1;
+    rotate_a(3);
   }
 }
 
-// CB prefix: rotate/shift operations
-// RLC r
-opcode <<0xCB:8, 0b00000:5, r:3>> {
-  where r != 6;
-  name rlc;
-  reg reg8[r];
-  cycles = 8;
+// RLC r   RLC (HL)
+opcode <<0xCB:8, 0b00:2, op:3, r8 m>> {
+  name rot_op[op];
+  dst m:operand;
+  fmt = "$dst";
+  cycles = m:r == 6 ? 15 : 8;
   sem {
-    reg8[r] = rlc(reg8[r]);
+    dst = rotate8(op, dst);
   }
 }
 
-// RLC (HL)
-opcode <<0xCB:8, 0x06:8>> {
-  name rlc;
-  ind (hl);
-  cycles = 15;
+// RLC (IX+d)
+opcode <<0b11:2, y:1, 0b11101:5, 0xCB:8, d:8/signed, 0b00:2, op:3, 0b110:3>> {
+  name rot_op[op];
+  fmt = "($xy[y]+$d)";
+  cycles = 23;
   sem {
-    mem[hl] = rlc(mem[hl]);
+    wz = xy[y] + d;
+    mem8[wz] = rotate8(op, mem8[wz]);
   }
 }
 
-// RRC r
-opcode <<0xCB:8, 0b00001:5, r:3>> {
-  where r != 6;
-  name rrc;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = rrc(reg8[r]);
-  }
-}
-
-// RRC (HL)
-opcode <<0xCB:8, 0x0E:8>> {
-  name rrc;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = rrc(mem[hl]);
-  }
-}
-
-// RL r
-opcode <<0xCB:8, 0b00010:5, r:3>> {
-  where r != 6;
-  name rl;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = rl(reg8[r]);
-  }
-}
-
-// RL (HL)
-opcode <<0xCB:8, 0x16:8>> {
-  name rl;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = rl(mem[hl]);
-  }
-}
-
-// RR r
-opcode <<0xCB:8, 0b00011:5, r:3>> {
-  where r != 6;
-  name rr;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = rr(reg8[r]);
-  }
-}
-
-// RR (HL)
-opcode <<0xCB:8, 0x1E:8>> {
-  name rr;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = rr(mem[hl]);
-  }
-}
-
-// SLA r
-opcode <<0xCB:8, 0b00100:5, r:3>> {
-  where r != 6;
-  name sla;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = sla(reg8[r]);
-  }
-}
-
-// SLA (HL)
-opcode <<0xCB:8, 0x26:8>> {
-  name sla;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = sla(mem[hl]);
-  }
-}
-
-// SRA r
-opcode <<0xCB:8, 0b00101:5, r:3>> {
-  where r != 6;
-  name sra;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = sra(reg8[r]);
-  }
-}
-
-// SRA (HL)
-opcode <<0xCB:8, 0x2E:8>> {
-  name sra;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = sra(mem[hl]);
-  }
-}
-
-// SRL r
-opcode <<0xCB:8, 0b00111:5, r:3>> {
-  where r != 6;
-  name srl;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = srl(reg8[r]);
-  }
-}
-
-// SRL (HL)
-opcode <<0xCB:8, 0x3E:8>> {
-  name srl;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = srl(mem[hl]);
-  }
-}
-
-// RLD
 opcode <<0xED:8, 0x6F:8>> {
   name rld;
   cycles = 18;
   sem {
-    v = mem[hl];
-    mem[hl] = (v << 4 | a & 0x0F) & 0xFF;
-    a = a & 0xF0 | v >> 4 & 0x0F;
+    v = mem8[hl];
+    mem8[hl] = (v << 4 | a & 0x0F) & 0xFF;
+    a = a & 0xF0 | v >> 4;
     set_szp53(a);
     H = 0;
     N = 0;
+    wz = hl + 1;
   }
 }
 
-// RRD
 opcode <<0xED:8, 0x67:8>> {
   name rrd;
   cycles = 18;
   sem {
-    v = mem[hl];
-    mem[hl] = (a << 4 | v >> 4 & 0x0F) & 0xFF;
+    v = mem8[hl];
+    mem8[hl] = (a << 4 | v >> 4) & 0xFF;
     a = a & 0xF0 | v & 0x0F;
     set_szp53(a);
     H = 0;
     N = 0;
+    wz = hl + 1;
   }
 }
 
 // ============================================================================
 // BIT OPERATIONS (CB prefix)
 // ============================================================================
-// BIT b, r
-opcode <<0xCB:8, 0b01:2, b:3, r:3>> {
-  where r != 6;
+// BIT n, r   BIT n, (HL)
+opcode <<0xCB:8, 0b01:2, n:3, r8 m>> {
   name bit;
-  lit b;
-  reg reg8[r];
-  cycles = 8;
+  src m:operand;
+  fmt = "$n,$src";
+  cycles = m:r == 6 ? 12 : 8;
   sem {
-    result = reg8[r] & 1 << b;
-    Z = result == 0 ? 1 : 0;
-    H = 1;
-    N = 0;
-    S = b == 7 && result != 0 ? 1 : 0;
-    P = Z;
-    F5 = reg8[r] >> 5 & 1;
-    F3 = reg8[r] >> 3 & 1;
+    v = src;
+    test_bit(n, v, m:r == 6 ? wz >> 8 : v);
   }
 }
 
-// BIT b, (HL)
-opcode <<0xCB:8, 0b01:2, b:3, 0b110:3>> {
+// BIT n, (IX+d)
+opcode <<0b11:2, y:1, 0b11101:5, 0xCB:8, d:8/signed, 0b01:2, n:3, 0b110:3>> {
   name bit;
-  lit b;
-  ind (hl);
-  cycles = 12;
+  fmt = "$n,($xy[y]+$d)";
+  cycles = 20;
   sem {
-    v = mem[hl];
-    result = v & 1 << b;
-    Z = result == 0 ? 1 : 0;
-    H = 1;
-    N = 0;
-    S = b == 7 && result != 0 ? 1 : 0;
-    P = Z;
+    wz = xy[y] + d;
+    test_bit(n, mem8[wz], wz >> 8);
   }
 }
 
-// SET b, r
-opcode <<0xCB:8, 0b11:2, b:3, r:3>> {
-  where r != 6;
-  name set;
-  lit b;
-  reg reg8[r];
-  cycles = 8;
+// SET n, r   RES n, (HL)
+opcode <<0xCB:8, op:2, n:3, r8 m>> {
+  name bit_op[op];
+  dst m:operand;
+  fmt = "$n,$dst";
+  cycles = m:r == 6 ? 15 : 8;
   sem {
-    reg8[r] = reg8[r] | 1 << b;
+    dst = set_res(op, n, dst);
   }
 }
 
-// SET b, (HL)
-opcode <<0xCB:8, 0b11:2, b:3, 0b110:3>> {
-  name set;
-  lit b;
-  ind (hl);
-  cycles = 15;
+// SET n, (IX+d)
+opcode <<0b11:2, y:1, 0b11101:5, 0xCB:8, d:8/signed, op:2, n:3, 0b110:3>> {
+  name bit_op[op];
+  fmt = "$n,($xy[y]+$d)";
+  cycles = 23;
   sem {
-    mem[hl] = mem[hl] | 1 << b;
-  }
-}
-
-// RES b, r
-opcode <<0xCB:8, 0b10:2, b:3, r:3>> {
-  where r != 6;
-  name res;
-  lit b;
-  reg reg8[r];
-  cycles = 8;
-  sem {
-    reg8[r] = reg8[r] & ~1 << b;
-  }
-}
-
-// RES b, (HL)
-opcode <<0xCB:8, 0b10:2, b:3, 0b110:3>> {
-  name res;
-  lit b;
-  ind (hl);
-  cycles = 15;
-  sem {
-    mem[hl] = mem[hl] & ~1 << b;
+    wz = xy[y] + d;
+    mem8[wz] = set_res(op, n, mem8[wz]);
   }
 }
 
 // ============================================================================
 // JUMP INSTRUCTIONS
 // ============================================================================
-opcode <<0xC3:8, imm16>> {
+opcode <<0xC3:8, imm16 m>> {
   name jp;
-  imm16 nn;
   cycles = 10;
   sem {
-    pc = nn;
+    pc = m:operand;
+    wz = m:operand;
   }
 }
 
-opcode <<0b11:2, cc:3, 0b010:3, imm16>> {
+opcode <<0b11:2, cc:3, 0b010:3, imm16 m>> {
   name jp;
-  cc cc[cc];
-  imm16 nn;
+  fmt = "$cc[cc],$m";
   cycles = 10;
+  sem {
+    wz = m:operand;
+    if (check_cc(cc)) {
+      pc = m:operand;
+    }
+  }
+}
+
+macro jump_relative(to) {
+  pc = to;
+  wz = to;
+  cycles = cycles + 5;
+}
+
+opcode <<0x18:8, rel8 m>> {
+  name jr;
+  cycles = 7;
+  sem {
+    jump_relative(m:ea);
+  }
+}
+
+opcode <<0b001:3, cc:2, 0b000:3, rel8 m>> {
+  name jr;
+  fmt = "$cc[cc],$m";
+  cycles = 7..12;
   sem {
     if (check_cc(cc)) {
-      pc = nn;
-    }
-  }
-}
-
-opcode <<0x18:8, rel8>> {
-  name jr;
-  rel8 d;
-  cycles = 12;
-  sem {
-    pc = ea;
-  }
-}
-
-opcode <<0x38:8, rel8>> {
-  name jr;
-  cc c;
-  rel8 d;
-  cycles = 7..12;
-  sem {
-    if (C) {
-      pc = ea;
-      cycles = 12;
-    } else {
-      cycles = 7;
-    }
-  }
-}
-
-opcode <<0x30:8, rel8>> {
-  name jr;
-  cc nc;
-  rel8 d;
-  cycles = 7..12;
-  sem {
-    if (!C) {
-      pc = ea;
-      cycles = 12;
-    } else {
-      cycles = 7;
-    }
-  }
-}
-
-opcode <<0x28:8, rel8>> {
-  name jr;
-  cc z;
-  rel8 d;
-  cycles = 7..12;
-  sem {
-    if (Z) {
-      pc = ea;
-      cycles = 12;
-    } else {
-      cycles = 7;
-    }
-  }
-}
-
-opcode <<0x20:8, rel8>> {
-  name jr;
-  cc nz;
-  rel8 d;
-  cycles = 7..12;
-  sem {
-    if (!Z) {
-      pc = ea;
-      cycles = 12;
-    } else {
-      cycles = 7;
+      jump_relative(m:ea);
     }
   }
 }
 
 opcode <<0xE9:8>> {
   name jp;
-  ind (hl);
+  fmt = "(hl)";
   cycles = 4;
   sem {
     pc = hl;
   }
 }
 
-opcode <<0xDD:8, 0xE9:8>> {
+opcode <<0b11:2, y:1, 0b11101:5, 0xE9:8>> {
   name jp;
-  ind (ix);
+  fmt = "($xy[y])";
   cycles = 8;
   sem {
-    pc = ix;
+    pc = xy[y];
   }
 }
 
-opcode <<0xFD:8, 0xE9:8>> {
-  name jp;
-  ind (iy);
-  cycles = 8;
-  sem {
-    pc = iy;
-  }
-}
-
-opcode <<0x10:8, rel8>> {
+opcode <<0x10:8, rel8 m>> {
   name djnz;
-  rel8 d;
   cycles = 8..13;
   sem {
-    b = b - 1 & 0xFF;
+    b = b - 1;
     if (b != 0) {
-      pc = ea;
-      cycles = 13;
-    } else {
-      cycles = 8;
+      jump_relative(m:ea);
     }
   }
 }
@@ -2236,50 +1473,51 @@ opcode <<0x10:8, rel8>> {
 // ============================================================================
 // CALL AND RETURN
 // ============================================================================
-opcode <<0xCD:8, imm16>> {
+opcode <<0xCD:8, imm16 m>> {
   name call;
-  imm16 nn;
   cycles = 17;
   sem {
-    push16(pc);
-    pc = nn;
+    push16(pc + 3);
+    pc = m:operand;
+    wz = m:operand;
   }
 }
 
-opcode <<0b11:2, cc:3, 0b100:3, imm16>> {
+opcode <<0b11:2, cc:3, 0b100:3, imm16 m>> {
   name call;
-  cc cc[cc];
-  imm16 nn;
+  fmt = "$cc[cc],$m";
   cycles = 10..17;
   sem {
+    wz = m:operand;
     if (check_cc(cc)) {
-      push16(pc);
-      pc = nn;
-      cycles = 17;
-    } else {
-      cycles = 10;
+      push16(pc + 3);
+      pc = m:operand;
+      cycles = cycles + 7;
     }
   }
+}
+
+macro return_to() {
+  wz = pop16();
+  pc = wz;
 }
 
 opcode <<0xC9:8>> {
   name ret;
   cycles = 10;
   sem {
-    pc = pop16();
+    return_to();
   }
 }
 
 opcode <<0b11:2, cc:3, 0b000:3>> {
   name ret;
-  cc cc[cc];
+  fmt = "$cc[cc]";
   cycles = 5..11;
   sem {
     if (check_cc(cc)) {
-      pc = pop16();
-      cycles = 11;
-    } else {
-      cycles = 5;
+      return_to();
+      cycles = cycles + 6;
     }
   }
 }
@@ -2288,7 +1526,7 @@ opcode <<0xED:8, 0x4D:8>> {
   name reti;
   cycles = 14;
   sem {
-    pc = pop16();
+    return_to();
     iff1 = iff2;
   }
 }
@@ -2297,67 +1535,73 @@ opcode <<0xED:8, 0x45:8>> {
   name retn;
   cycles = 14;
   sem {
-    pc = pop16();
+    return_to();
     iff1 = iff2;
   }
 }
 
-// RST p
 opcode <<0b11:2, p:3, 0b111:3>> {
   name rst;
-  lit rst_addr;
+  u16 to = p * 8;
+  fmt = "$to";
   cycles = 11;
   sem {
-    push16(pc);
-    pc = p * 8;
+    push16(pc + 1);
+    pc = to;
+    wz = to;
   }
 }
 
 // ============================================================================
 // INPUT/OUTPUT
 // ============================================================================
-opcode <<0xDB:8, imm8>> {
+opcode <<0xDB:8, n:8>> {
   name in;
-  reg a;
-  port (n);
+  fmt = "a,($n)";
   cycles = 11;
   sem {
-    a = io_in(a << 8 | n);
+    wz = (a << 8 | n) + 1;
+    a = in8(a << 8 | n);
   }
+}
+
+macro input() {
+  v = in8(bc);
+  wz = bc + 1;
+  set_szp53(v);
+  H = 0;
+  N = 0;
+  return v;
 }
 
 opcode <<0xED:8, 0b01:2, r:3, 0b000:3>> {
   where r != 6;
   name in;
-  reg reg8[r];
-  port (c);
+  fmt = "$reg8[r],(c)";
   cycles = 12;
   sem {
-    reg8[r] = io_in(bc);
-    set_szp53(reg8[r]);
-    H = 0;
-    N = 0;
+    reg8[r] = input();
   }
 }
 
-opcode <<0xD3:8, imm8>> {
+opcode <<0xD3:8, n:8>> {
   name out;
-  port (n);
-  reg a;
+  fmt = "($n),a";
   cycles = 11;
   sem {
-    io_out(a << 8 | n, a);
+    out8(a << 8 | n, a);
+    wz = a << 8 | n + 1 & 0xFF;
   }
 }
 
 opcode <<0xED:8, 0b01:2, r:3, 0b001:3>> {
   where r != 6;
   name out;
-  port (c);
-  reg reg8[r];
+  fmt = "(c),$reg8[r]";
   cycles = 12;
   sem {
-    io_out(bc, reg8[r]);
+    out8(bc, reg8[r]);
+    wz = bc + 1;
   }
 }
 
@@ -2368,29 +1612,18 @@ opcode <<0xED:8, 0xA0:8>> {
   name ldi;
   cycles = 16;
   sem {
-    mem[de] = mem[hl];
-    de = de + 1 & 0xFFFF;
-    hl = hl + 1 & 0xFFFF;
-    bc = bc - 1 & 0xFFFF;
-    H = 0;
-    N = 0;
-    P = bc != 0 ? 1 : 0;
+    load_block(1);
   }
 }
 
 opcode <<0xED:8, 0xB0:8>> {
   name ldir;
-  cycles = 10..21;
+  cycles = 16..21;
   sem {
-    do {
-      mem[de] = mem[hl];
-      de = de + 1 & 0xFFFF;
-      hl = hl + 1 & 0xFFFF;
-      bc = bc - 1 & 0xFFFF;
-    } while (bc != 0);
-    H = 0;
-    N = 0;
-    P = 0;
+    load_block(1);
+    if (bc != 0) {
+      again();
+    }
   }
 }
 
@@ -2398,13 +1631,7 @@ opcode <<0xED:8, 0xA8:8>> {
   name ldd;
   cycles = 16;
   sem {
-    mem[de] = mem[hl];
-    de = de - 1 & 0xFFFF;
-    hl = hl - 1 & 0xFFFF;
-    bc = bc - 1 & 0xFFFF;
-    H = 0;
-    N = 0;
-    P = bc != 0 ? 1 : 0;
+    load_block(-1);
   }
 }
 
@@ -2412,15 +1639,10 @@ opcode <<0xED:8, 0xB8:8>> {
   name lddr;
   cycles = 16..21;
   sem {
-    do {
-      mem[de] = mem[hl];
-      de = de - 1 & 0xFFFF;
-      hl = hl - 1 & 0xFFFF;
-      bc = bc - 1 & 0xFFFF;
-    } while (bc != 0);
-    H = 0;
-    N = 0;
-    P = 0;
+    load_block(-1);
+    if (bc != 0) {
+      again();
+    }
   }
 }
 
@@ -2428,14 +1650,7 @@ opcode <<0xED:8, 0xA1:8>> {
   name cpi;
   cycles = 16;
   sem {
-    v = mem[hl];
-    result = a - v & 0xFF;
-    hl = hl + 1 & 0xFFFF;
-    bc = bc - 1 & 0xFFFF;
-    set_sz(result);
-    H = (a & 0x0F) < (v & 0x0F);
-    N = 1;
-    P = bc != 0 ? 1 : 0;
+    compare_block(1);
   }
 }
 
@@ -2443,16 +1658,10 @@ opcode <<0xED:8, 0xB1:8>> {
   name cpir;
   cycles = 16..21;
   sem {
-    do {
-      v = mem[hl];
-      result = a - v & 0xFF;
-      hl = hl + 1 & 0xFFFF;
-      bc = bc - 1 & 0xFFFF;
-    } while (bc != 0 && result != 0);
-    set_sz(result);
-    H = (a & 0x0F) < (v & 0x0F);
-    N = 1;
-    P = bc != 0 ? 1 : 0;
+    compare_block(1);
+    if (bc != 0 && Z == 0) {
+      again();
+    }
   }
 }
 
@@ -2460,14 +1669,7 @@ opcode <<0xED:8, 0xA9:8>> {
   name cpd;
   cycles = 16;
   sem {
-    v = mem[hl];
-    result = a - v & 0xFF;
-    hl = hl - 1 & 0xFFFF;
-    bc = bc - 1 & 0xFFFF;
-    set_sz(result);
-    H = (a & 0x0F) < (v & 0x0F);
-    N = 1;
-    P = bc != 0 ? 1 : 0;
+    compare_block(-1);
   }
 }
 
@@ -2475,16 +1677,10 @@ opcode <<0xED:8, 0xB9:8>> {
   name cpdr;
   cycles = 16..21;
   sem {
-    do {
-      v = mem[hl];
-      result = a - v & 0xFF;
-      hl = hl - 1 & 0xFFFF;
-      bc = bc - 1 & 0xFFFF;
-    } while (bc != 0 && result != 0);
-    set_sz(result);
-    H = (a & 0x0F) < (v & 0x0F);
-    N = 1;
-    P = bc != 0 ? 1 : 0;
+    compare_block(-1);
+    if (bc != 0 && Z == 0) {
+      again();
+    }
   }
 }
 
@@ -2495,11 +1691,7 @@ opcode <<0xED:8, 0xA2:8>> {
   name ini;
   cycles = 16;
   sem {
-    mem[hl] = io_in(bc);
-    hl = hl + 1 & 0xFFFF;
-    b = b - 1 & 0xFF;
-    Z = b == 0 ? 1 : 0;
-    N = 1;
+    in_block(1);
   }
 }
 
@@ -2507,13 +1699,10 @@ opcode <<0xED:8, 0xB2:8>> {
   name inir;
   cycles = 16..21;
   sem {
-    do {
-      mem[hl] = io_in(bc);
-      hl = hl + 1 & 0xFFFF;
-      b = b - 1 & 0xFF;
-    } while (b != 0);
-    Z = 1;
-    N = 1;
+    in_block(1);
+    if (b != 0) {
+      io_again();
+    }
   }
 }
 
@@ -2521,11 +1710,7 @@ opcode <<0xED:8, 0xAA:8>> {
   name ind;
   cycles = 16;
   sem {
-    mem[hl] = io_in(bc);
-    hl = hl - 1 & 0xFFFF;
-    b = b - 1 & 0xFF;
-    Z = b == 0 ? 1 : 0;
-    N = 1;
+    in_block(-1);
   }
 }
 
@@ -2533,13 +1718,10 @@ opcode <<0xED:8, 0xBA:8>> {
   name indr;
   cycles = 16..21;
   sem {
-    do {
-      mem[hl] = io_in(bc);
-      hl = hl - 1 & 0xFFFF;
-      b = b - 1 & 0xFF;
-    } while (b != 0);
-    Z = 1;
-    N = 1;
+    in_block(-1);
+    if (b != 0) {
+      io_again();
+    }
   }
 }
 
@@ -2547,11 +1729,7 @@ opcode <<0xED:8, 0xA3:8>> {
   name outi;
   cycles = 16;
   sem {
-    io_out(bc, mem[hl]);
-    hl = hl + 1 & 0xFFFF;
-    b = b - 1 & 0xFF;
-    Z = b == 0 ? 1 : 0;
-    N = 1;
+    out_block(1);
   }
 }
 
@@ -2559,13 +1737,10 @@ opcode <<0xED:8, 0xB3:8>> {
   name otir;
   cycles = 16..21;
   sem {
-    do {
-      io_out(bc, mem[hl]);
-      hl = hl + 1 & 0xFFFF;
-      b = b - 1 & 0xFF;
-    } while (b != 0);
-    Z = 1;
-    N = 1;
+    out_block(1);
+    if (b != 0) {
+      io_again();
+    }
   }
 }
 
@@ -2573,11 +1748,7 @@ opcode <<0xED:8, 0xAB:8>> {
   name outd;
   cycles = 16;
   sem {
-    io_out(bc, mem[hl]);
-    hl = hl - 1 & 0xFFFF;
-    b = b - 1 & 0xFF;
-    Z = b == 0 ? 1 : 0;
-    N = 1;
+    out_block(-1);
   }
 }
 
@@ -2585,13 +1756,9 @@ opcode <<0xED:8, 0xBB:8>> {
   name otdr;
   cycles = 16..21;
   sem {
-    do {
-      io_out(bc, mem[hl]);
-      hl = hl - 1 & 0xFFFF;
-      b = b - 1 & 0xFF;
-    } while (b != 0);
-    Z = 1;
-    N = 1;
+    out_block(-1);
+    if (b != 0) {
+      io_again();
+    }
   }
 }
-

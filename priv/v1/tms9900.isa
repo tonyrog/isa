@@ -92,15 +92,14 @@ mode general <<t:2, r:4>> {
     mem operand = mem16[ea];
 
   // @ADDR or @ADDR(Rx) - Symbolic/Indexed
-  when t == 0b10: <<a:16>>
-    when r == 0b0000:
-      u16 dsp = a;
-      addr ea = a;
-      mem operand = mem16[ea];
-    when r != 0b0000:
-      u16 dsp = a;
-      addr ea = a + mem16[wp + r * 2];
-      mem operand = mem16[ea];
+  when t == 0b10 && r == 0b0000: <<a:16>>
+    u16 dsp = a;
+    addr ea = a;
+    mem operand = mem16[ea];
+  when t == 0b10 && r != 0b0000: <<a:16>>
+    u16 dsp = a;
+    addr ea = a + mem16[wp + r * 2];
+    mem operand = mem16[ea];
 
   // *Rx+ - Workspace register indirect with auto-increment
   when t == 0b11:

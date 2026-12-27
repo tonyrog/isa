@@ -24,10 +24,41 @@
 //
 // ============================================================================
 version = 1;
+revision = "2026-12-27";
 machine = "riscv32";
 endian = little;
 wordsize = 32;
 addrsize = 32;
+insnsize = 32;
+hex = "0x";
+// ============================================================================
+// CPU STATE
+// ============================================================================
+cpu riscv32 {
+  u32 reg pc;
+  u32 reg x0, x1, x2, x3, x4, x5, x6, x7;
+  u32 reg x8, x9, x10, x11, x12, x13, x14, x15;
+  u32 reg x16, x17, x18, x19, x20, x21, x22, x23;
+  u32 reg x24, x25, x26, x27, x28, x29, x30, x31;
+
+  // Machine mode, and what there is of supervisor mode
+  reg mstatus : u32 {
+    MPP : 12..11;  // The mode before the trap
+    SPP : 8;
+    MPIE : 7;      // MIE before the trap
+    SPIE : 5;
+    MIE : 3;       // Interrupts are enabled
+    SIE : 1;
+  }
+  u32 reg mie, mtvec, mscratch, mepc, mcause, mtval, mip;
+  u32 reg sstatus, sie, stvec, sscratch, sepc, scause, stval, sip, satp;
+  u32 reg cycle, time, instret;
+  unsigned:2 reg privilege;       // 0 user, 1 supervisor, 3 machine
+  u32 reg retired;                // Instructions done
+  u32 reg reservation_set;        // The address in the last lr.w
+  unsigned:1 reg reserved;        // and that no sc.w was done after
+}
+
 // ============================================================================
 // REGISTERS
 // ============================================================================
@@ -92,7 +123,7 @@ alias s4 x20;
 alias s5 x21;
 alias s6 x22;
 alias s7 x23;
-alias s8 x24;
+alias 's8' x24;
 alias s9 x25;
 alias s10 x26;
 alias s11 x27;
@@ -100,6 +131,58 @@ alias t3 x28;
 alias t4 x29;
 alias t5 x30;
 alias t6 x31;
+// Control and status registers, others are written with their number. Those
+// not here are 0
+table csr {
+  0x100 sstatus,
+  0x104 sie,
+  0x105 stvec,
+  0x140 sscratch,
+  0x141 sepc,
+  0x142 scause,
+  0x143 stval,
+  0x144 sip,
+  0x180 satp,
+  0x300 mstatus,
+  0x304 mie,
+  0x305 mtvec,
+  0x340 mscratch,
+  0x341 mepc,
+  0x342 mcause,
+  0x343 mtval,
+  0x344 mip,
+  0xC00 cycle,
+  0xC01 time,
+  0xC02 instret,
+}
+
+// Order of the accesses before and after a fence
+table fence_set {
+  1 w,
+  2 r,
+  3 rw,
+  4 o,
+  5 ow,
+  6 or,
+  7 orw,
+  8 i,
+  9 iw,
+  10 ir,
+  11 irw,
+  12 io,
+  13 iow,
+  14 ior,
+  15 iorw,
+}
+
+// Acquire and release
+table aqrl {
+  0 '',
+  1 '.rl',
+  2 '.aq',
+  3 '.aqrl',
+}
+
 // Floating point registers (for F/D extensions)
 table freg {
   0 f0,  // ft0  - temporary
@@ -188,30 +271,26 @@ const OP_SYSTEM = 0b1110011;
 // ============================================================================
 // SEMANTIC MACROS
 // ============================================================================
-macro sext(val, bits) {
-  // Sign-extend from 'bits' to 32 bits
+// sext(val, bits) and zext(val, bits) need not be defined
 
-  sign_bit = 1 << bits - 1;
-  if (val & sign_bit) {
-    return val | 0xFFFFFFFF << bits;
-  }
-  return val;
+// This is done first in every instruction
+macro fetch() {
+  instret = retired;
+  cycle = retired;
+  time = retired;
+  retired = retired + 1;
 }
 
-macro sext12(val) {
-  return sext(val, 12);
-}
-
-macro sext13(val) {
-  return sext(val, 13);
-}
-
-macro sext20(val) {
-  return sext(val, 20);
-}
-
-macro sext21(val) {
-  return sext(val, 21);
+// A trap to machine mode
+macro raise_exception(cause, value) {
+  mepc = pc;
+  mcause = cause;
+  mtval = value;
+  MPP = privilege;
+  MPIE = MIE;
+  MIE = 0;
+  privilege = 3;
+  pc = mtvec & 0xFFFFFFFC;
 }
 
 macro read_reg(r) {
@@ -282,8 +361,7 @@ macro j_imm(instr) {
 // LUI rd, imm - Load Upper Immediate
 opcode <<imm_31_12:20, rd:5, 0b0110111:7>> {
   name lui;
-  reg gpr[rd];
-  imm20 imm_31_12;
+  fmt = "$gpr[rd],$imm_31_12";
   sem {
     write_reg(rd, imm_31_12 << 12);
   }
@@ -292,8 +370,7 @@ opcode <<imm_31_12:20, rd:5, 0b0110111:7>> {
 // AUIPC rd, imm - Add Upper Immediate to PC
 opcode <<imm_31_12:20, rd:5, 0b0010111:7>> {
   name auipc;
-  reg gpr[rd];
-  imm20 imm_31_12;
+  fmt = "$gpr[rd],$imm_31_12";
   sem {
     write_reg(rd, pc + (imm_31_12 << 12));
   }
@@ -306,13 +383,11 @@ opcode <<imm_31_12:20, rd:5, 0b0010111:7>> {
 // imm encoding: [20|10:1|11|19:12]
 opcode <<imm_20:1, imm_10_1:10, imm_11:1, imm_19_12:8, rd:5, 0b1101111:7>> {
   name jal;
-  reg gpr[rd];
-  rel21 offset;
+  u32 target = pc + sext(imm_20 << 20 | imm_19_12 << 12 | imm_11 << 11 | imm_10_1 << 1, 21);
+  fmt = "$gpr[rd],$target";
   sem {
-    offset = imm_20 << 20 | imm_19_12 << 12 | imm_11 << 11 | imm_10_1 << 1;
-    offset = sext21(offset);
     write_reg(rd, pc + 4);
-    pc = pc + offset;
+    pc = target;
   }
 }
 
@@ -332,11 +407,9 @@ pseudo jal offset {
 // JALR rd, rs1, offset - Jump And Link Register
 opcode <<imm_11_0:12, rs1:5, 0b000:3, rd:5, 0b1100111:7>> {
   name jalr;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_0);
     target = read_reg(rs1) + offset & 0xFFFFFFFE;
     // clear LSB
 
@@ -347,12 +420,12 @@ opcode <<imm_11_0:12, rs1:5, 0b000:3, rd:5, 0b1100111:7>> {
 
 // Pseudo: JR rs1 (JALR x0, rs1, 0)
 pseudo jr rs1 {
-  expand jalr x0, rs1, 0
+  expand jalr x0, 0(rs1)
 }
 
 // Pseudo: RET (JALR x0, ra, 0)
 pseudo ret  {
-  expand jalr x0, ra, 0
+  expand jalr x0, 0(ra)
 }
 
 // ----------------------------------------------------------------------------
@@ -363,16 +436,11 @@ pseudo ret  {
 // BEQ rs1, rs2, offset - Branch if Equal
 opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b000:3, imm_4_1:4, imm_11:1, 0b1100011:7>> {
   name beq;
-  reg gpr[rs1];
-  reg gpr[rs2];
-  rel13 offset;
+  u32 target = pc + sext(imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1, 13);
+  fmt = "$gpr[rs1],$gpr[rs2],$target";
   sem {
-    offset = imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1;
-    offset = sext13(offset);
     if (read_reg(rs1) == read_reg(rs2)) {
-      pc = pc + offset;
-    } else {
-      pc = pc + 4;
+      pc = target;
     }
   }
 }
@@ -380,16 +448,11 @@ opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b000:3, imm_4_1:4, imm_11:1, 0b110
 // BNE rs1, rs2, offset - Branch if Not Equal
 opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b001:3, imm_4_1:4, imm_11:1, 0b1100011:7>> {
   name bne;
-  reg gpr[rs1];
-  reg gpr[rs2];
-  rel13 offset;
+  u32 target = pc + sext(imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1, 13);
+  fmt = "$gpr[rs1],$gpr[rs2],$target";
   sem {
-    offset = imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1;
-    offset = sext13(offset);
     if (read_reg(rs1) != read_reg(rs2)) {
-      pc = pc + offset;
-    } else {
-      pc = pc + 4;
+      pc = target;
     }
   }
 }
@@ -397,16 +460,11 @@ opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b001:3, imm_4_1:4, imm_11:1, 0b110
 // BLT rs1, rs2, offset - Branch if Less Than (signed)
 opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b100:3, imm_4_1:4, imm_11:1, 0b1100011:7>> {
   name blt;
-  reg gpr[rs1];
-  reg gpr[rs2];
-  rel13 offset;
+  u32 target = pc + sext(imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1, 13);
+  fmt = "$gpr[rs1],$gpr[rs2],$target";
   sem {
-    offset = imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1;
-    offset = sext13(offset);
     if ((int32_t)read_reg(rs1) < (int32_t)read_reg(rs2)) {
-      pc = pc + offset;
-    } else {
-      pc = pc + 4;
+      pc = target;
     }
   }
 }
@@ -414,16 +472,11 @@ opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b100:3, imm_4_1:4, imm_11:1, 0b110
 // BGE rs1, rs2, offset - Branch if Greater or Equal (signed)
 opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b101:3, imm_4_1:4, imm_11:1, 0b1100011:7>> {
   name bge;
-  reg gpr[rs1];
-  reg gpr[rs2];
-  rel13 offset;
+  u32 target = pc + sext(imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1, 13);
+  fmt = "$gpr[rs1],$gpr[rs2],$target";
   sem {
-    offset = imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1;
-    offset = sext13(offset);
     if ((int32_t)read_reg(rs1) >= (int32_t)read_reg(rs2)) {
-      pc = pc + offset;
-    } else {
-      pc = pc + 4;
+      pc = target;
     }
   }
 }
@@ -431,16 +484,11 @@ opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b101:3, imm_4_1:4, imm_11:1, 0b110
 // BLTU rs1, rs2, offset - Branch if Less Than (unsigned)
 opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b110:3, imm_4_1:4, imm_11:1, 0b1100011:7>> {
   name bltu;
-  reg gpr[rs1];
-  reg gpr[rs2];
-  rel13 offset;
+  u32 target = pc + sext(imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1, 13);
+  fmt = "$gpr[rs1],$gpr[rs2],$target";
   sem {
-    offset = imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1;
-    offset = sext13(offset);
     if (read_reg(rs1) < read_reg(rs2)) {
-      pc = pc + offset;
-    } else {
-      pc = pc + 4;
+      pc = target;
     }
   }
 }
@@ -448,16 +496,11 @@ opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b110:3, imm_4_1:4, imm_11:1, 0b110
 // BGEU rs1, rs2, offset - Branch if Greater or Equal (unsigned)
 opcode <<imm_12:1, imm_10_5:6, rs2:5, rs1:5, 0b111:3, imm_4_1:4, imm_11:1, 0b1100011:7>> {
   name bgeu;
-  reg gpr[rs1];
-  reg gpr[rs2];
-  rel13 offset;
+  u32 target = pc + sext(imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1, 13);
+  fmt = "$gpr[rs1],$gpr[rs2],$target";
   sem {
-    offset = imm_12 << 12 | imm_11 << 11 | imm_10_5 << 5 | imm_4_1 << 1;
-    offset = sext13(offset);
     if (read_reg(rs1) >= read_reg(rs2)) {
-      pc = pc + offset;
-    } else {
-      pc = pc + 4;
+      pc = target;
     }
   }
 }
@@ -509,10 +552,9 @@ pseudo bleu rs1,rs2,offset {
 // LB rd, offset(rs1) - Load Byte (sign-extended)
 opcode <<imm_11_0:12, rs1:5, 0b000:3, rd:5, 0b0000011:7>> {
   name lb;
-  reg gpr[rd];
-  mem imm_11_0(gpr[rs1]);
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_0);
     addr = read_reg(rs1) + offset;
     val = mem8[addr];
     write_reg(rd, sext(val, 8));
@@ -522,10 +564,9 @@ opcode <<imm_11_0:12, rs1:5, 0b000:3, rd:5, 0b0000011:7>> {
 // LH rd, offset(rs1) - Load Halfword (sign-extended)
 opcode <<imm_11_0:12, rs1:5, 0b001:3, rd:5, 0b0000011:7>> {
   name lh;
-  reg gpr[rd];
-  mem imm_11_0(gpr[rs1]);
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_0);
     addr = read_reg(rs1) + offset;
     val = mem16[addr];
     write_reg(rd, sext(val, 16));
@@ -535,10 +576,9 @@ opcode <<imm_11_0:12, rs1:5, 0b001:3, rd:5, 0b0000011:7>> {
 // LW rd, offset(rs1) - Load Word
 opcode <<imm_11_0:12, rs1:5, 0b010:3, rd:5, 0b0000011:7>> {
   name lw;
-  reg gpr[rd];
-  mem imm_11_0(gpr[rs1]);
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_0);
     addr = read_reg(rs1) + offset;
     write_reg(rd, mem32[addr]);
   }
@@ -547,10 +587,9 @@ opcode <<imm_11_0:12, rs1:5, 0b010:3, rd:5, 0b0000011:7>> {
 // LBU rd, offset(rs1) - Load Byte Unsigned
 opcode <<imm_11_0:12, rs1:5, 0b100:3, rd:5, 0b0000011:7>> {
   name lbu;
-  reg gpr[rd];
-  mem imm_11_0(gpr[rs1]);
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_0);
     addr = read_reg(rs1) + offset;
     write_reg(rd, mem8[addr]);
   }
@@ -559,10 +598,9 @@ opcode <<imm_11_0:12, rs1:5, 0b100:3, rd:5, 0b0000011:7>> {
 // LHU rd, offset(rs1) - Load Halfword Unsigned
 opcode <<imm_11_0:12, rs1:5, 0b101:3, rd:5, 0b0000011:7>> {
   name lhu;
-  reg gpr[rd];
-  mem imm_11_0(gpr[rs1]);
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_0);
     addr = read_reg(rs1) + offset;
     write_reg(rd, mem16[addr]);
   }
@@ -574,10 +612,9 @@ opcode <<imm_11_0:12, rs1:5, 0b101:3, rd:5, 0b0000011:7>> {
 // SB rs2, offset(rs1) - Store Byte
 opcode <<imm_11_5:7, rs2:5, rs1:5, 0b000:3, imm_4_0:5, 0b0100011:7>> {
   name sb;
-  reg gpr[rs2];
-  mem offset(gpr[rs1]);
+  s32 offset = sext(imm_11_5 << 5 | imm_4_0, 12);
+  fmt = "$gpr[rs2],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_5 << 5 | imm_4_0);
     addr = read_reg(rs1) + offset;
     mem8[addr] = read_reg(rs2) & 0xFF;
   }
@@ -586,10 +623,9 @@ opcode <<imm_11_5:7, rs2:5, rs1:5, 0b000:3, imm_4_0:5, 0b0100011:7>> {
 // SH rs2, offset(rs1) - Store Halfword
 opcode <<imm_11_5:7, rs2:5, rs1:5, 0b001:3, imm_4_0:5, 0b0100011:7>> {
   name sh;
-  reg gpr[rs2];
-  mem offset(gpr[rs1]);
+  s32 offset = sext(imm_11_5 << 5 | imm_4_0, 12);
+  fmt = "$gpr[rs2],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_5 << 5 | imm_4_0);
     addr = read_reg(rs1) + offset;
     mem16[addr] = read_reg(rs2) & 0xFFFF;
   }
@@ -598,10 +634,9 @@ opcode <<imm_11_5:7, rs2:5, rs1:5, 0b001:3, imm_4_0:5, 0b0100011:7>> {
 // SW rs2, offset(rs1) - Store Word
 opcode <<imm_11_5:7, rs2:5, rs1:5, 0b010:3, imm_4_0:5, 0b0100011:7>> {
   name sw;
-  reg gpr[rs2];
-  mem offset(gpr[rs1]);
+  s32 offset = sext(imm_11_5 << 5 | imm_4_0, 12);
+  fmt = "$gpr[rs2],$offset($gpr[rs1])";
   sem {
-    offset = sext12(imm_11_5 << 5 | imm_4_0);
     addr = read_reg(rs1) + offset;
     mem32[addr] = read_reg(rs2);
   }
@@ -613,11 +648,9 @@ opcode <<imm_11_5:7, rs2:5, rs1:5, 0b010:3, imm_4_0:5, 0b0100011:7>> {
 // ADDI rd, rs1, imm - Add Immediate
 opcode <<imm_11_0:12, rs1:5, 0b000:3, rd:5, 0b0010011:7>> {
   name addi;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
   sem {
-    imm = sext12(imm_11_0);
     write_reg(rd, read_reg(rs1) + imm);
   }
 }
@@ -641,11 +674,9 @@ pseudo nop  {
 // SLTI rd, rs1, imm - Set Less Than Immediate (signed)
 opcode <<imm_11_0:12, rs1:5, 0b010:3, rd:5, 0b0010011:7>> {
   name slti;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
   sem {
-    imm = sext12(imm_11_0);
     result = (int32_t)read_reg(rs1) < (int32_t)imm ? 1 : 0;
     write_reg(rd, result);
   }
@@ -654,11 +685,9 @@ opcode <<imm_11_0:12, rs1:5, 0b010:3, rd:5, 0b0010011:7>> {
 // SLTIU rd, rs1, imm - Set Less Than Immediate Unsigned
 opcode <<imm_11_0:12, rs1:5, 0b011:3, rd:5, 0b0010011:7>> {
   name sltiu;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
   sem {
-    imm = sext12(imm_11_0);
     // Compare as unsigned (but imm is sign-extended first)
 
     result = read_reg(rs1) < (uint32_t)imm ? 1 : 0;
@@ -679,11 +708,9 @@ pseudo snez rd,rs1 {
 // XORI rd, rs1, imm - XOR Immediate
 opcode <<imm_11_0:12, rs1:5, 0b100:3, rd:5, 0b0010011:7>> {
   name xori;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
   sem {
-    imm = sext12(imm_11_0);
     write_reg(rd, read_reg(rs1) ^ imm);
   }
 }
@@ -696,11 +723,9 @@ pseudo not rd,rs1 {
 // ORI rd, rs1, imm - OR Immediate
 opcode <<imm_11_0:12, rs1:5, 0b110:3, rd:5, 0b0010011:7>> {
   name ori;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
   sem {
-    imm = sext12(imm_11_0);
     write_reg(rd, read_reg(rs1) | imm);
   }
 }
@@ -708,11 +733,9 @@ opcode <<imm_11_0:12, rs1:5, 0b110:3, rd:5, 0b0010011:7>> {
 // ANDI rd, rs1, imm - AND Immediate
 opcode <<imm_11_0:12, rs1:5, 0b111:3, rd:5, 0b0010011:7>> {
   name andi;
-  reg gpr[rd];
-  reg gpr[rs1];
-  imm12 imm_11_0;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
   sem {
-    imm = sext12(imm_11_0);
     write_reg(rd, read_reg(rs1) & imm);
   }
 }
@@ -720,9 +743,7 @@ opcode <<imm_11_0:12, rs1:5, 0b111:3, rd:5, 0b0010011:7>> {
 // SLLI rd, rs1, shamt - Shift Left Logical Immediate
 opcode <<0b0000000:7, shamt:5, rs1:5, 0b001:3, rd:5, 0b0010011:7>> {
   name slli;
-  reg gpr[rd];
-  reg gpr[rs1];
-  shamt shamt;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
   sem {
     write_reg(rd, read_reg(rs1) << shamt);
   }
@@ -731,9 +752,7 @@ opcode <<0b0000000:7, shamt:5, rs1:5, 0b001:3, rd:5, 0b0010011:7>> {
 // SRLI rd, rs1, shamt - Shift Right Logical Immediate
 opcode <<0b0000000:7, shamt:5, rs1:5, 0b101:3, rd:5, 0b0010011:7>> {
   name srli;
-  reg gpr[rd];
-  reg gpr[rs1];
-  shamt shamt;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
   sem {
     write_reg(rd, read_reg(rs1) >> shamt);
   }
@@ -742,9 +761,7 @@ opcode <<0b0000000:7, shamt:5, rs1:5, 0b101:3, rd:5, 0b0010011:7>> {
 // SRAI rd, rs1, shamt - Shift Right Arithmetic Immediate
 opcode <<0b0100000:7, shamt:5, rs1:5, 0b101:3, rd:5, 0b0010011:7>> {
   name srai;
-  reg gpr[rd];
-  reg gpr[rs1];
-  shamt shamt;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
   sem {
     write_reg(rd, (int32_t)read_reg(rs1) >> shamt);
   }
@@ -756,9 +773,7 @@ opcode <<0b0100000:7, shamt:5, rs1:5, 0b101:3, rd:5, 0b0010011:7>> {
 // ADD rd, rs1, rs2
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0110011:7>> {
   name add;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     write_reg(rd, read_reg(rs1) + read_reg(rs2));
   }
@@ -767,9 +782,7 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0110011:7>> {
 // SUB rd, rs1, rs2
 opcode <<0b0100000:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0110011:7>> {
   name sub;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     write_reg(rd, read_reg(rs1) - read_reg(rs2));
   }
@@ -783,9 +796,7 @@ pseudo neg rd,rs1 {
 // SLL rd, rs1, rs2 - Shift Left Logical
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b001:3, rd:5, 0b0110011:7>> {
   name sll;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     shamt = read_reg(rs2) & 0x1F;
     write_reg(rd, read_reg(rs1) << shamt);
@@ -795,9 +806,7 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b001:3, rd:5, 0b0110011:7>> {
 // SLT rd, rs1, rs2 - Set Less Than (signed)
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b010:3, rd:5, 0b0110011:7>> {
   name slt;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     result = (int32_t)read_reg(rs1) < (int32_t)read_reg(rs2) ? 1 : 0;
     write_reg(rd, result);
@@ -817,9 +826,7 @@ pseudo sgtz rd,rs1 {
 // SLTU rd, rs1, rs2 - Set Less Than Unsigned
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b011:3, rd:5, 0b0110011:7>> {
   name sltu;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     result = read_reg(rs1) < read_reg(rs2) ? 1 : 0;
     write_reg(rd, result);
@@ -829,9 +836,7 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b011:3, rd:5, 0b0110011:7>> {
 // XOR rd, rs1, rs2
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b100:3, rd:5, 0b0110011:7>> {
   name xor;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     write_reg(rd, read_reg(rs1) ^ read_reg(rs2));
   }
@@ -840,9 +845,7 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b100:3, rd:5, 0b0110011:7>> {
 // SRL rd, rs1, rs2 - Shift Right Logical
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0110011:7>> {
   name srl;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     shamt = read_reg(rs2) & 0x1F;
     write_reg(rd, read_reg(rs1) >> shamt);
@@ -852,9 +855,7 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0110011:7>> {
 // SRA rd, rs1, rs2 - Shift Right Arithmetic
 opcode <<0b0100000:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0110011:7>> {
   name sra;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     shamt = read_reg(rs2) & 0x1F;
     write_reg(rd, (int32_t)read_reg(rs1) >> shamt);
@@ -864,9 +865,7 @@ opcode <<0b0100000:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0110011:7>> {
 // OR rd, rs1, rs2
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b110:3, rd:5, 0b0110011:7>> {
   name or;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     write_reg(rd, read_reg(rs1) | read_reg(rs2));
   }
@@ -875,9 +874,7 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b110:3, rd:5, 0b0110011:7>> {
 // AND rd, rs1, rs2
 opcode <<0b0000000:7, rs2:5, rs1:5, 0b111:3, rd:5, 0b0110011:7>> {
   name and;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     write_reg(rd, read_reg(rs1) & read_reg(rs2));
   }
@@ -889,14 +886,12 @@ opcode <<0b0000000:7, rs2:5, rs1:5, 0b111:3, rd:5, 0b0110011:7>> {
 // FENCE - Memory Fence
 opcode <<0b0000:4, pred:4, succ:4, 0b00000:5, 0b000:3, 0b00000:5, 0b0001111:7>> {
   name fence;
-  pred pred;
-  succ succ;
+  fmt = "$fence_set[pred?],$fence_set[succ?]";
   sem {
     // Memory barrier
 
     // pred/succ bits: I=8, O=4, R=2, W=1
 
-    memory_fence(pred, succ);
   }
 }
 
@@ -904,7 +899,7 @@ opcode <<0b0000:4, pred:4, succ:4, 0b00000:5, 0b000:3, 0b00000:5, 0b0001111:7>> 
 opcode <<0b000000000000:12, 0b00000:5, 0b001:3, 0b00000:5, 0b0001111:7>> {
   name 'fence.i';
   sem {
-    instruction_fence();
+    // The memory is never old here
   }
 }
 
@@ -915,7 +910,7 @@ opcode <<0b000000000000:12, 0b00000:5, 0b001:3, 0b00000:5, 0b0001111:7>> {
 opcode <<0b000000000000:12, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
   name ecall;
   sem {
-    raise_exception(ECALL);
+    raise_exception(8 + privilege, 0);
   }
 }
 
@@ -923,7 +918,7 @@ opcode <<0b000000000000:12, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
 opcode <<0b000000000001:12, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
   name ebreak;
   sem {
-    raise_exception(EBREAK);
+    raise_exception(3, pc);
   }
 }
 
@@ -933,12 +928,10 @@ opcode <<0b000000000001:12, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
 // CSRRW rd, csr, rs1 - CSR Read/Write
 opcode <<csr:12, rs1:5, 0b001:3, rd:5, 0b1110011:7>> {
   name csrrw;
-  reg gpr[rd];
-  csr csr;
-  reg gpr[rs1];
+  fmt = "$gpr[rd],$csr[csr?],$gpr[rs1]";
   sem {
-    old_val = read_csr(csr);
-    write_csr(csr, read_reg(rs1));
+    old_val = csr[csr];
+    csr[csr] = read_reg(rs1);
     write_reg(rd, old_val);
   }
 }
@@ -946,13 +939,11 @@ opcode <<csr:12, rs1:5, 0b001:3, rd:5, 0b1110011:7>> {
 // CSRRS rd, csr, rs1 - CSR Read/Set
 opcode <<csr:12, rs1:5, 0b010:3, rd:5, 0b1110011:7>> {
   name csrrs;
-  reg gpr[rd];
-  csr csr;
-  reg gpr[rs1];
+  fmt = "$gpr[rd],$csr[csr?],$gpr[rs1]";
   sem {
-    old_val = read_csr(csr);
+    old_val = csr[csr];
     if (rs1 != 0) {
-      write_csr(csr, old_val | read_reg(rs1));
+      csr[csr] = old_val | read_reg(rs1);
     }
     write_reg(rd, old_val);
   }
@@ -976,13 +967,11 @@ pseudo csrs csr,rs1 {
 // CSRRC rd, csr, rs1 - CSR Read/Clear
 opcode <<csr:12, rs1:5, 0b011:3, rd:5, 0b1110011:7>> {
   name csrrc;
-  reg gpr[rd];
-  csr csr;
-  reg gpr[rs1];
+  fmt = "$gpr[rd],$csr[csr?],$gpr[rs1]";
   sem {
-    old_val = read_csr(csr);
+    old_val = csr[csr];
     if (rs1 != 0) {
-      write_csr(csr, old_val & ~read_reg(rs1));
+      csr[csr] = old_val & ~read_reg(rs1);
     }
     write_reg(rd, old_val);
   }
@@ -996,12 +985,10 @@ pseudo csrc csr,rs1 {
 // CSRRWI rd, csr, uimm - CSR Read/Write Immediate
 opcode <<csr:12, uimm:5, 0b101:3, rd:5, 0b1110011:7>> {
   name csrrwi;
-  reg gpr[rd];
-  csr csr;
-  uimm5 uimm;
+  fmt = "$gpr[rd],$csr[csr?],$uimm";
   sem {
-    old_val = read_csr(csr);
-    write_csr(csr, uimm);
+    old_val = csr[csr];
+    csr[csr] = uimm;
     write_reg(rd, old_val);
   }
 }
@@ -1014,13 +1001,11 @@ pseudo csrwi csr,uimm {
 // CSRRSI rd, csr, uimm - CSR Read/Set Immediate
 opcode <<csr:12, uimm:5, 0b110:3, rd:5, 0b1110011:7>> {
   name csrrsi;
-  reg gpr[rd];
-  csr csr;
-  uimm5 uimm;
+  fmt = "$gpr[rd],$csr[csr?],$uimm";
   sem {
-    old_val = read_csr(csr);
+    old_val = csr[csr];
     if (uimm != 0) {
-      write_csr(csr, old_val | uimm);
+      csr[csr] = old_val | uimm;
     }
     write_reg(rd, old_val);
   }
@@ -1034,13 +1019,11 @@ pseudo csrsi csr,uimm {
 // CSRRCI rd, csr, uimm - CSR Read/Clear Immediate
 opcode <<csr:12, uimm:5, 0b111:3, rd:5, 0b1110011:7>> {
   name csrrci;
-  reg gpr[rd];
-  csr csr;
-  uimm5 uimm;
+  fmt = "$gpr[rd],$csr[csr?],$uimm";
   sem {
-    old_val = read_csr(csr);
+    old_val = csr[csr];
     if (uimm != 0) {
-      write_csr(csr, old_val & ~uimm);
+      csr[csr] = old_val & ~uimm;
     }
     write_reg(rd, old_val);
   }
@@ -1072,9 +1055,7 @@ pseudo rdinstret rd {
 // MUL rd, rs1, rs2 - Multiply (lower 32 bits)
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0110011:7>> {
   name mul;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     result = (int64_t)(int32_t)read_reg(rs1) * (int64_t)(int32_t)read_reg(rs2);
     write_reg(rd, result & 0xFFFFFFFF);
@@ -1084,9 +1065,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0110011:7>> {
 // MULH rd, rs1, rs2 - Multiply High (signed x signed)
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b001:3, rd:5, 0b0110011:7>> {
   name mulh;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     result = (int64_t)(int32_t)read_reg(rs1) * (int64_t)(int32_t)read_reg(rs2);
     write_reg(rd, result >> 32 & 0xFFFFFFFF);
@@ -1096,9 +1075,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b001:3, rd:5, 0b0110011:7>> {
 // MULHSU rd, rs1, rs2 - Multiply High (signed x unsigned)
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b010:3, rd:5, 0b0110011:7>> {
   name mulhsu;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     result = (int64_t)(int32_t)read_reg(rs1) * (uint64_t)read_reg(rs2);
     write_reg(rd, result >> 32 & 0xFFFFFFFF);
@@ -1108,9 +1085,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b010:3, rd:5, 0b0110011:7>> {
 // MULHU rd, rs1, rs2 - Multiply High (unsigned x unsigned)
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b011:3, rd:5, 0b0110011:7>> {
   name mulhu;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     result = (uint64_t)read_reg(rs1) * (uint64_t)read_reg(rs2);
     write_reg(rd, result >> 32 & 0xFFFFFFFF);
@@ -1120,9 +1095,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b011:3, rd:5, 0b0110011:7>> {
 // DIV rd, rs1, rs2 - Divide (signed)
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b100:3, rd:5, 0b0110011:7>> {
   name div;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     dividend = (int32_t)read_reg(rs1);
     divisor = (int32_t)read_reg(rs2);
@@ -1130,7 +1103,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b100:3, rd:5, 0b0110011:7>> {
       write_reg(rd, 0xFFFFFFFF);
       // -1
 
-    } else if (dividend == 0x80000000 && divisor == -1) {
+    } else if (dividend == -0x80000000 && divisor == -1) {
       write_reg(rd, 0x80000000);
       // overflow
 
@@ -1143,9 +1116,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b100:3, rd:5, 0b0110011:7>> {
 // DIVU rd, rs1, rs2 - Divide Unsigned
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0110011:7>> {
   name divu;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     dividend = read_reg(rs1);
     divisor = read_reg(rs2);
@@ -1160,15 +1131,13 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0110011:7>> {
 // REM rd, rs1, rs2 - Remainder (signed)
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b110:3, rd:5, 0b0110011:7>> {
   name rem;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     dividend = (int32_t)read_reg(rs1);
     divisor = (int32_t)read_reg(rs2);
     if (divisor == 0) {
       write_reg(rd, dividend);
-    } else if (dividend == 0x80000000 && divisor == -1) {
+    } else if (dividend == -0x80000000 && divisor == -1) {
       write_reg(rd, 0);
     } else {
       write_reg(rd, dividend % divisor);
@@ -1179,9 +1148,7 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b110:3, rd:5, 0b0110011:7>> {
 // REMU rd, rs1, rs2 - Remainder Unsigned
 opcode <<0b0000001:7, rs2:5, rs1:5, 0b111:3, rd:5, 0b0110011:7>> {
   name remu;
-  reg gpr[rd];
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
   sem {
     dividend = read_reg(rs1);
     divisor = read_reg(rs2);
@@ -1197,51 +1164,42 @@ opcode <<0b0000001:7, rs2:5, rs1:5, 0b111:3, rd:5, 0b0110011:7>> {
 // A EXTENSION - ATOMICS
 // ============================================================================
 // LR.W rd, (rs1) - Load Reserved Word
-opcode <<0b00010:5, aq:1, rl:1, 0b00000:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b00010:5, aqrl:2, 0b00000:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'lr.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     write_reg(rd, mem32[addr]);
     reservation_set = addr;
+    reserved = 1;
   }
 }
 
 // SC.W rd, rs2, (rs1) - Store Conditional Word
-opcode <<0b00011:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b00011:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'sc.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
-    if (reservation_set == addr) {
+    if (reserved == 1 && reservation_set == addr) {
       mem32[addr] = read_reg(rs2);
       write_reg(rd, 0);
       // success
-
-      reservation_set = -1;
     } else {
       write_reg(rd, 1);
       // failure
-
     }
+    reserved = 0;
   }
 }
 
 // AMOSWAP.W rd, rs2, (rs1) - Atomic Swap
-opcode <<0b00001:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b00001:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amoswap.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1251,13 +1209,10 @@ opcode <<0b00001:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOADD.W rd, rs2, (rs1) - Atomic Add
-opcode <<0b00000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b00000:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amoadd.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1267,13 +1222,10 @@ opcode <<0b00000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOXOR.W rd, rs2, (rs1) - Atomic XOR
-opcode <<0b00100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b00100:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amoxor.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1283,13 +1235,10 @@ opcode <<0b00100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOAND.W rd, rs2, (rs1) - Atomic AND
-opcode <<0b01100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b01100:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amoand.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1299,13 +1248,10 @@ opcode <<0b01100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOOR.W rd, rs2, (rs1) - Atomic OR
-opcode <<0b01000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b01000:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amoor.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1315,13 +1261,10 @@ opcode <<0b01000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOMIN.W rd, rs2, (rs1) - Atomic Min (signed)
-opcode <<0b10000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b10000:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amomin.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1332,13 +1275,10 @@ opcode <<0b10000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOMAX.W rd, rs2, (rs1) - Atomic Max (signed)
-opcode <<0b10100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b10100:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amomax.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1349,13 +1289,10 @@ opcode <<0b10100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOMINU.W rd, rs2, (rs1) - Atomic Min Unsigned
-opcode <<0b11000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b11000:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amominu.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1366,13 +1303,10 @@ opcode <<0b11000:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
 }
 
 // AMOMAXU.W rd, rs2, (rs1) - Atomic Max Unsigned
-opcode <<0b11100:5, aq:1, rl:1, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
+opcode <<0b11100:5, aqrl:2, rs2:5, rs1:5, 0b010:3, rd:5, 0b0101111:7>> {
   name 'amomaxu.w';
-  suffix.aq aq;
-  suffix.rl rl;
-  reg gpr[rd];
-  reg gpr[rs2];
-  mem gpr[rs1];
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
   sem {
     addr = read_reg(rs1);
     old = mem32[addr];
@@ -1394,9 +1328,10 @@ opcode <<0b0011000:7, 0b00010:5, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
     pc = mepc;
     // Restore privilege mode from mstatus.MPP
 
-    privilege = 'mstatus.MPP';
-    'mstatus.MIE' = 'mstatus.MPIE';
-    'mstatus.MPIE' = 1;
+    privilege = MPP;
+    MIE = MPIE;
+    MPIE = 1;
+    MPP = 0;
   }
 }
 
@@ -1407,9 +1342,10 @@ opcode <<0b0001000:7, 0b00010:5, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
     // Return from supervisor trap handler
 
     pc = sepc;
-    privilege = 'mstatus.SPP';
-    'mstatus.SIE' = 'mstatus.SPIE';
-    'mstatus.SPIE' = 1;
+    privilege = SPP;
+    SIE = SPIE;
+    SPIE = 1;
+    SPP = 0;
   }
 }
 
@@ -1419,27 +1355,17 @@ opcode <<0b0001000:7, 0b00101:5, 0b00000:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
   sem {
     // Hint to implementation: idle until interrupt
 
-    wait_for_interrupt();
   }
 }
 
 // SFENCE.VMA - Supervisor Fence Virtual Memory
 opcode <<0b0001001:7, rs2:5, rs1:5, 0b000:3, 0b00000:5, 0b1110011:7>> {
   name 'sfence.vma';
-  reg gpr[rs1];
-  reg gpr[rs2];
+  fmt = "$gpr[rs1],$gpr[rs2]";
   sem {
     // Flush TLB entries
 
-    if (rs1 == 0 && rs2 == 0) {
-      flush_tlb_all();
-    } else if (rs2 == 0) {
-      flush_tlb_addr(read_reg(rs1));
-    } else if (rs1 == 0) {
-      flush_tlb_asid(read_reg(rs2));
-    } else {
-      flush_tlb_addr_asid(read_reg(rs1), read_reg(rs2));
-    }
+    // There is no TLB here
   }
 }
 
@@ -1476,36 +1402,37 @@ const CSR_MIP = 0x344;
 // ============================================================================
 // PSEUDO-INSTRUCTIONS FOR LOADING LARGE IMMEDIATES
 // ============================================================================
+// lui and auipc add 0x1000 for each, and the signed 12 bits after it are up
+// to 0x800 less
+
 // LI rd, imm (for large immediates - needs LUI + ADDI)
 pseudo li rd,imm {
-  where imm < -2048 || imm >= 2048;
   expand {
-    lui rd, %hi(imm);
-    addi rd, rd, %lo(imm);
+    lui rd, imm + 0x800 >> 12 & 0xFFFFF;
+    addi rd, rd, sext(imm, 12);
   }
 }
 
-// LA rd, symbol - Load Address (PC-relative)
+// LA rd, symbol - Load Address (PC-relative). pc is that of the instruction
 pseudo la rd,symbol {
   expand {
-    auipc rd, %pcrel_hi(symbol);
-    addi rd, rd, %pcrel_lo(symbol);
+    auipc rd, symbol - pc + 0x800 >> 12 & 0xFFFFF;
+    addi rd, rd, sext(symbol - pc + 4, 12);
   }
 }
 
 // CALL symbol - Far call
 pseudo call symbol {
   expand {
-    auipc ra, %pcrel_hi(symbol);
-    jalr ra, %pcrel_lo(symbol)(ra);
+    auipc ra, symbol - pc + 0x800 >> 12 & 0xFFFFF;
+    jalr ra, sext(symbol - pc + 4, 12)(ra);
   }
 }
 
 // TAIL symbol - Far tail call
 pseudo tail symbol {
   expand {
-    auipc t1, %pcrel_hi(symbol);
-    jalr x0, %pcrel_lo(symbol)(t1);
+    auipc t1, symbol - pc + 0x800 >> 12 & 0xFFFFF;
+    jalr x0, sext(symbol - pc + 4, 12)(t1);
   }
 }
-
