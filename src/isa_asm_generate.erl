@@ -13,11 +13,13 @@
 
 -module(isa_asm_generate).
 
--export([source/1, syntax/1, info/1]).
+-export([source/1, syntax/1, info/1, calc/4, pseudos/1]).
 
 -include("../include/isa.hrl").
 
 -spec source(#isa{}) -> {ModuleName::string(), binary()}.
+source(I=#isa{prefixes=[_|_]}) ->
+    isa_flex_generate:asm(I);
 source(I) ->
     Mod = isa:module(I, "_asm"),
     Clauses = [encode(X, I) || X <- I#isa.insns],
@@ -29,14 +31,14 @@ source(I) ->
 		"-export([encode/1,string/1,file/1,syntax/0,info/0]).\n",
 		"string(Text)->isa_asm:string(",Mod,",Text).\n"
 		"file(File)->isa_asm:file(",Mod,",File).\n",
-		io_lib:format("info()->~0p.\n", [info(I)]),
+		io_lib:format("info()->~0kp.\n", [info(I)]),
 		lists:join(";", Clauses ++
 			       ["encode(Insn)->error({no_such_instruction,Insn})"]),
 		".\n",
 		[["swap(<<W:",U,",R/binary>>)-><<W:",U,"/little,(swap(R))/binary>>;"
 		  "swap(R)->R.\n"] ||
 		    isa:swapped(I), U <- [integer_to_list(isa:unit(I))]],
-		io_lib:format("syntax()->~0p.\n", [syntax(I)])])])}.
+		io_lib:format("syntax()->~0kp.\n", [syntax(I)])])])}.
 
 %% What isa_asm must know
 info(I) ->
@@ -46,7 +48,10 @@ info(I) ->
        hex => maps:get("hex", I#isa.options, "$"),
        names => maps:from_list(
 		  [{T,isa:names(T, I)} || T <- lists:usort(tables(I))]),
-       pseudos => [{Name, [P || {var,P} <- Params],
+       pseudos => pseudos(I) }.
+
+pseudos(I) ->
+    [{Name, [P || {var,P} <- Params],
 		    case C of undefined -> []; _ -> C end,
 		    case B of
 			{expand_single,N,Es} -> [{N,Es}];
@@ -57,7 +62,7 @@ info(I) ->
 		      Params <- [case Params0 of
 				     undefined -> [];
 				     _ -> Params0
-				 end]] }.
+				 end]].
 
 tables(I) ->
     lists:append([[T || {_,{table,T}} <- Suffix] ++

@@ -15,19 +15,35 @@
 
 -module(isa).
 
--export([load/1, model/1]).
+-export([load/1, defs_in/1, model/1]).
 -export([write/2, write/3, compile/1]).
 -export([module/2, num/1, var/1, atom/1, bin_pattern/1, args/1, guards/1, chain/3,
-	 unit/1, swap/2, swapped/1, names/2, inline/2, free/1, layout/1]).
+	 unit/1, swap/2, swapped/1, names/2, inline/2, free/1, layout/1,
+	 defs/1, last/1, arg/1, split/1, name_expr/1, bin_field/1, opts/2, bound/1]).
 
 -include("../include/isa.hrl").
 
 -spec load(File::string()) -> {ok,#isa{}} | {error,term()}.
 load(File) ->
-    case isa_parse:file(File) of
+    case defs_in(File) of
 	{ok,Defs} -> {ok, model(Defs)};
 	Error -> Error
     end.
+
+%% with the files that are included, from the same directory
+defs_in(File) ->
+    case isa_parse:file(File) of
+	{ok,Defs} -> included(Defs, filename:dirname(File), []);
+	Error -> Error
+    end.
+
+included([#include{filename=Name}|Defs], Dir, Acc) ->
+    case defs_in(filename:join(Dir, Name)) of
+	{ok,New} -> included(Defs, Dir, lists:reverse(New, Acc));
+	{error,Reason} -> {error,{Name,Reason}}
+    end;
+included([D|Defs], Dir, Acc) -> included(Defs, Dir, [D|Acc]);
+included([], _, Acc) -> {ok,lists:reverse(Acc)}.
 
 -spec model([term()]) -> #isa{}.
 model(Defs) ->
@@ -35,7 +51,10 @@ model(Defs) ->
     {Insns,Skipped} =
 	lists:foldl(
 	  fun(Op=#opcode{line=Line}, {Is,Ss}) ->
-		  try insns(Op, I) of
+		  try case I#isa.prefixes of
+			  [] -> insns(Op, I);
+			  _ -> isa_flex_generate:insns(Op, I)
+		      end of
 		      New -> {lists:reverse(New, Is), Ss}
 		  catch
 		      throw:{skip,Reason} -> {Is, [{Line,Reason}|Ss]}
@@ -63,10 +82,29 @@ def(#alias{name=Name,value=V}, I) ->
     I#isa { aliases = I#isa.aliases ++ [{Name,V}] };
 def(P=#pseudo{}, I) -> I#isa { pseudos = I#isa.pseudos ++ [P] };
 def(#include{line=L}, I) -> skip(L, include, I);
-def(#extend_table{line=L}, I) -> skip(L, extend, I);
+def(#extend_table{name=Name,entries=Es}, I) ->
+    T = maps:from_list([{num(K),V} || #entry{key=K,value=V} <- Es]),
+    I#isa { tables = maps:merge_with(fun(_,Old,New) -> maps:merge(Old, New) end,
+				     I#isa.tables, #{ Name => T }) };
+%% the register gets a new name, the old is some of the bits in it
+def({extend_reg,Line,Old,Type,New,Overlays}, I) ->
+    {_,Bits} = lists:keyfind(Old, 1, I#isa.regs),
+    Ov = maps:map(fun(_, {R,Hi,Lo}) when R =:= Old -> {New,Hi,Lo};
+		     (_, O) -> O
+		  end, (I#isa.overlays)#{ Old => {Old,Bits-1,0} }),
+    I1 = cpu({reg,Line,New,Type,Overlays}, I#isa { regs = [], overlays = #{} }),
+    I1#isa { regs = lists:append([case R of
+				      {Old,_} -> I1#isa.regs;
+				      _ -> [R]
+				  end || R <- I#isa.regs]),
+	     overlays = maps:remove(New, maps:merge(Ov, I1#isa.overlays)) };
 def(#override_opcode{line=L}, I) -> skip(L, override, I);
 def(#override_macro{line=L}, I) -> skip(L, override, I);
-def(#prefix{line=L}, I) -> skip(L, prefix, I);
+%% the same bytes again replaces it
+def(P=#prefix{pattern=Pattern}, I) ->
+    Key = [element(1, F) || F <- Pattern],
+    I#isa { prefixes = [Q || Q=#prefix{pattern=Old} <- I#isa.prefixes,
+			     Key =/= [element(1, F) || F <- Old]] ++ [P] };
 def(_, I) -> I.
 
 skip(Line, Reason, I) ->
@@ -79,11 +117,13 @@ cpu({regs,_,Names,Type}, I) ->
 cpu({reg,Line,Name,Type,Overlays}, I) ->
     I1 = cpu({reg,Line,Name,Type}, I),
     Map = lists:foldl(
-	    fun({overlay,_,N,{Hi,Lo},[]}, M) ->
+	    fun({overlay,_,N,{Hi,Lo},Mod}, M) when Mod =:= []; Mod =:= ["zero_extend"] ->
 		    M#{ N => {Name,num(Hi),num(Lo)} };
 	       (_, M) -> M
 	    end, I1#isa.overlays, Overlays),
-    lists:foldl(fun({overlay,L,_,_,[_|_]}, J) -> skip(L, overlay_modifier, J);
+    lists:foldl(fun({overlay,_,N,_,["zero_extend"]}, J) ->
+			J#isa { zero_extend = [N|J#isa.zero_extend] };
+		   ({overlay,L,_,_,[_|_]}, J) -> skip(L, overlay_modifier, J);
 		   (_, J) -> J
 		end, I1#isa { overlays = maps:remove(Name, Map) }, Overlays);
 %% flags that are not part of a register
@@ -465,6 +505,7 @@ split([], _, Acc) -> [lists:reverse(Acc)].
 %% is the number of the register
 inline({num,_,_,_}=E, _) -> E;
 inline(E={id,"pc"}, _) -> E;
+inline(E={id,"next"}, _) -> E;
 inline({lookup,_,E}, Scope) -> inline(E, Scope);
 inline({index,{id,"mem"++_},_}, _) -> throw({skip,fmt});
 inline({index,{id,_},E}, Scope) -> inline(E, Scope);

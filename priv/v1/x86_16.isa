@@ -4,696 +4,1111 @@
 // Intel 8086/8088/80186/80286 Instruction Table
 // ============================================================================
 //
-// 16-bit x86 - the foundation of the x86 architecture.
+// 16-bit x86 - the foundation of the x86 architecture, in real mode. x86_32.isa
+// includes this file, and x86_64.isa includes x86_32.isa: what is there is
+// added, or replaces a const, mode, macro or prefix with the same name here.
 //
 // Key characteristics:
 // - 16-bit registers (AX, BX, CX, DX, SI, DI, BP, SP)
-// - Segment:Offset addressing (20-bit physical = segment*16 + dsp)
-// - Variable-length instructions (1-6 bytes typically)
+// - Segment:Offset addressing (20-bit physical = segment*16 + offset)
 // - ModR/M byte for memory/register operands
 // - Little-endian
 //
 // Instruction encoding:
 //   [prefix] opcode [ModR/M] [displacement] [immediate]
 //
+// The syntax is Intel, as .intel_syntax noprefix in the GNU assembler. x87 is
+// not here.
+//
 // ============================================================================
 version = 1;
+revision = "2026-12-27";
 machine = "x86_16";
 endian = little;
 wordsize = 16;
 addrsize = 20;
-// 20-bit physical address (segment:dsp)
+// 20-bit physical address (segment:offset)
+hex = "0x";
+
+// The size of an operand is a number: 0 byte, 1 word, 2 dword, 3 qword
+const BITS = 16;
+const v = 1;
+// operands
+const a = 1;
+// addresses
+const sv = v;
+// push and pop
+const stack = 1;
+// the stack pointer
+const NSREG = 4;
+
+// Prefixes that come later
+const rex = 0;
+const rex_r = 0;
+const rex_x = 0;
+const rex_b = 0;
 
 // ============================================================================
 // CPU STATE
 // ============================================================================
 cpu x86_16 {
-  // 16-bit general purpose registers
-  u16 reg ax;    // Accumulator
-  u16 reg bx;    // Base
-  u16 reg cx;    // Count
-  u16 reg dx;    // Data
+  // General purpose registers, with names for the parts
+  reg ax : u16 { ax : 15..0; ah : 15..8; al : 7..0; }    // Accumulator
+  reg cx : u16 { cx : 15..0; ch : 15..8; cl : 7..0; }    // Count
+  reg dx : u16 { dx : 15..0; dh : 15..8; dl : 7..0; }    // Data
+  reg bx : u16 { bx : 15..0; bh : 15..8; bl : 7..0; }    // Base
+  u16 reg sp;    // Stack Pointer
+  u16 reg bp;    // Base Pointer
   u16 reg si;    // Source Index
   u16 reg di;    // Destination Index
-  u16 reg bp;    // Base Pointer
-  u16 reg sp;    // Stack Pointer
-
-  // 8-bit register halves (aliases into 16-bit regs)
-  u8 reg al;
-  u8 reg ah;
-  u8 reg bl;
-  u8 reg bh;
-  u8 reg cl;
-  u8 reg ch;
-  u8 reg dl;
-  u8 reg dh;
 
   // Segment registers
-  u16 reg cs;    // Code Segment
-  u16 reg ds;    // Data Segment
   u16 reg es;    // Extra Segment
+  u16 reg cs;    // Code Segment
   u16 reg ss;    // Stack Segment
+  u16 reg ds;    // Data Segment
 
-  // Instruction pointer
-  u16 reg ip;
+  // Instruction pointer, IP
+  u16 reg pc;
 
   // Flags register
-  u16 reg flags;
-
-  // Individual flags
-  flag CF;       // Carry Flag
-  flag PF;       // Parity Flag
-  flag AF;       // Auxiliary Carry Flag
-  flag ZF;       // Zero Flag
-  flag SF;       // Sign Flag
-  flag TF;       // Trap Flag
-  flag IF;       // Interrupt Enable Flag
-  flag DF;       // Direction Flag
-  flag OF;       // Overflow Flag
+  reg flags : u16 {
+    CF : 0;       // Carry Flag
+    PF : 2;       // Parity Flag
+    AF : 4;       // Auxiliary Carry Flag
+    ZF : 6;       // Zero Flag
+    SF : 7;       // Sign Flag
+    TF : 8;       // Trap Flag
+    IF : 9;       // Interrupt Enable Flag
+    DF : 10;      // Direction Flag
+    OF : 11;      // Overflow Flag
+  }
 }
 
 // ============================================================================
 // REGISTERS
 // ============================================================================
-// 16-bit general purpose registers
-table reg16 {
-  0b000 ax,  // Accumulator
-  0b001 cx,  // Count
-  0b010 dx,  // Data
-  0b011 bx,  // Base
-  0b100 sp,  // Stack Pointer
-  0b101 bp,  // Base Pointer
-  0b110 si,  // Source Index
-  0b111 di,  // Destination Index
+// All sizes in one table: 32 * size + number. Bytes with a REX prefix have
+// 16 more, see x86_64.isa
+table gpr {
+  0 al,  // AX low
+  1 cl,
+  2 dl,
+  3 bl,
+  4 ah,  // AX high
+  5 ch,
+  6 dh,
+  7 bh,
+  32 ax,
+  33 cx,
+  34 dx,
+  35 bx,
+  36 sp,
+  37 bp,
+  38 si,
+  39 di,
 }
 
-// 8-bit registers (split high/low)
-table reg8 {
-  0b000 al,  // AX low
-  0b001 cl,  // CX low
-  0b010 dl,  // DX low
-  0b011 bl,  // BX low
-  0b100 ah,  // AX high
-  0b101 ch,  // CX high
-  0b110 dh,  // DX high
-  0b111 bh,  // BX high
-}
-
-// Segment registers
 table sreg {
-  0b00 es,  // Extra Segment
-  0b01 cs,  // Code Segment
-  0b10 ss,  // Stack Segment
-  0b11 ds,  // Data Segment
+  0 es,  // Extra Segment
+  1 cs,  // Code Segment
+  2 ss,  // Stack Segment
+  3 ds,  // Data Segment
+}
+
+// Register operands: from the reg field in ModR/M (always called m) and from r
+// in the opcode
+const gb = rex * 16 + rex_r * 8 + m:r;
+const gv = v * 32 + rex_r * 8 + m:r;
+const ob = rex * 16 + rex_b * 8 + r;
+const ov = v * 32 + rex_b * 8 + r;
+const osv = sv * 32 + rex_b * 8 + r;
+const acc = v * 32;
+// AX
+const pv = v;
+const pacc = pv * 32;
+// for in and out
+
+// ============================================================================
+// PREFIX BYTES
+// ============================================================================
+// They are written by the assembler in the order they have here
+//
+// Segment override, 0 when there is none
+prefix <<0x26:8>> {
+  name es;
+  seg = 1;
+}
+
+prefix <<0x2E:8>> {
+  name cs;
+  seg = 2;
+}
+
+prefix <<0x36:8>> {
+  name ss;
+  seg = 3;
+}
+
+prefix <<0x3E:8>> {
+  name ds;
+  seg = 4;
+}
+
+// REPNE/REPNZ
+prefix <<0xF2:8>> {
+  name repnz;
+  rep = 1;
+}
+
+// REP/REPE/REPZ
+prefix <<0xF3:8>> {
+  name rep;
+  rep = 2;
+}
+
+// Makes no difference here, any = 1 is for those
+prefix <<0xF0:8>> {
+  name lock;
+  lock = 1;
+  any = 1;
+}
+
+table seg_name {
+  0 '',
+  1 'es:',
+  2 'cs:',
+  3 'ss:',
+  4 'ds:',
+}
+
+// when there is only an address
+table seg_abs {
+  0 'ds:',
+  1 'es:',
+  2 'cs:',
+  3 'ss:',
+  4 'ds:',
 }
 
 // ============================================================================
 // ModR/M ADDRESSING MODES
 // ============================================================================
 //
-// ModR/M byte: [mod:2][reg:3][r/m:3]
+// ModR/M byte: [mod:2][r:3][rm:3]
 //
 // mod=00: Memory, no displacement (except special cases)
 // mod=01: Memory + disp8
 // mod=10: Memory + disp16
 // mod=11: Register direct
 //
-// r/m (when mod != 11):
-//   000 = [BX+SI]
-//   001 = [BX+DI]
-//   010 = [BP+SI]
-//   011 = [BP+DI]
-//   100 = [SI]
-//   101 = [DI]
-//   110 = [disp16] (mod=00) or [BP+disp] (mod=01/10)
-//   111 = [BX]
+// Every memory mode has
+//   ea   the offset
+//   sg   the number of the segment register
 //
-table modrm_mem {
-  0b000 bx_si,
-  0b001 bx_di,
-  0b010 bp_si,
-  0b011 bp_di,
-  0b100 si_ind,
-  0b101 di_ind,
-  0b110 bp_ind,  // special: mod=00 means [disp16]
-  0b111 bx_ind,
+table ea16 {
+  0b000 'bx+si',
+  0b001 'bx+di',
+  0b010 'bp+si',
+  0b011 'bp+di',
+  0b100 'si',
+  0b101 'di',
+  0b110 'bp',  // special: mod=00 means [disp16]
+  0b111 'bx',
 }
 
-// ============================================================================
-// ADDRESSING MODE DEFINITIONS
-// ============================================================================
+macro base16(rm) {
+  switch (rm) {
+    case 0b000: return bx + si;
+    case 0b001: return bx + di;
+    case 0b010: return bp + si;
+    case 0b011: return bp + di;
+    case 0b100: return si;
+    case 0b101: return di;
+    case 0b110: return bp;
+    case 0b111: return bx;
+  }
+}
+
+// SS is used with BP
+macro segment16(rm, seg) {
+  return seg != 0 ? seg - 1 : rm == 2 || rm == 3 || rm == 6 ? 2 : 3;
+}
+
+mode memory(mod, rm) {
+  when mod == 0 && rm == 6: <<d:16>>
+    fmt = "$seg_abs[seg][$d]";
+    u16 addr ea = d;
+    u8 sg = dseg;
+  when mod == 0:
+    fmt = "$seg_name[seg][$ea16[rm]]";
+    u16 addr ea = base16(rm);
+    u8 sg = segment16(rm, seg);
+  when mod == 1: <<d:8/signed>>
+    fmt = "$seg_name[seg][$ea16[rm]+$d]";
+    u16 addr ea = base16(rm) + d;
+    u8 sg = segment16(rm, seg);
+  when mod == 2: <<d:16/signed>>
+    fmt = "$seg_name[seg][$ea16[rm]+$d]";
+    u16 addr ea = base16(rm) + d;
+    u8 sg = segment16(rm, seg);
+}
+
+// --- Register or memory, of all sizes ---
+mode rmb <<mod:2, r:3, rm:3>> {
+  when mod == 3:
+    u8 n = rex * 16 + rex_b * 8 + rm;
+    fmt = "$gpr[n]";
+    u8 reg operand = gpr[n];
+  when mod != 3: <<memory a>>
+    fmt = "byte ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem8[linear(a:sg, a:ea)];
+}
+
+// operand size
+mode rmv <<mod:2, r:3, rm:3>> {
+  when mod == 3:
+    u8 n = v * 32 + rex_b * 8 + rm;
+    fmt = "$gpr[n]";
+    u64 reg operand = gpr[n];
+  when v == 1: <<memory a>>
+    fmt = "word ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem16[linear(a:sg, a:ea)];
+  when v == 2: <<memory a>>
+    fmt = "dword ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem32[linear(a:sg, a:ea)];
+  when v == 3: <<memory a>>
+    fmt = "qword ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem64[linear(a:sg, a:ea)];
+}
+
+// operand size of push and pop
+mode rmsv <<mod:2, r:3, rm:3>> {
+  when mod == 3:
+    u8 n = sv * 32 + rex_b * 8 + rm;
+    fmt = "$gpr[n]";
+    u64 reg operand = gpr[n];
+  when sv == 1: <<memory a>>
+    fmt = "word ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem16[linear(a:sg, a:ea)];
+  when sv == 2: <<memory a>>
+    fmt = "dword ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem32[linear(a:sg, a:ea)];
+  when sv == 3: <<memory a>>
+    fmt = "qword ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem64[linear(a:sg, a:ea)];
+}
+
+// for near call and jmp
+mode rmn <<mod:2, r:3, rm:3>> {
+  when mod == 3:
+    u8 n = stack * 32 + rex_b * 8 + rm;
+    fmt = "$gpr[n]";
+    u64 reg operand = gpr[n];
+  when stack == 1: <<memory a>>
+    fmt = "word ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem16[linear(a:sg, a:ea)];
+  when stack == 2: <<memory a>>
+    fmt = "dword ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem32[linear(a:sg, a:ea)];
+  when stack == 3: <<memory a>>
+    fmt = "qword ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem64[linear(a:sg, a:ea)];
+}
+
+// always 16 bits
+mode rmw <<mod:2, r:3, rm:3>> {
+  when mod == 3:
+    u8 n = 32 + rex_b * 8 + rm;
+    fmt = "$gpr[n]";
+    u16 reg operand = gpr[n];
+  when mod != 3: <<memory a>>
+    fmt = "word ptr $a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+    mem operand = mem16[linear(a:sg, a:ea)];
+}
+
+// a segment register is 16 bits in memory
+mode rms <<mod:2, r:3, rm:3>> {
+  when mod == 3:
+    u8 n = v * 32 + rex_b * 8 + rm;
+    fmt = "$gpr[n]";
+    u64 reg operand = gpr[n];
+  when mod != 3: <<memory a>>
+    fmt = "word ptr $a";
+    mem operand = mem16[linear(a:sg, a:ea)];
+}
+
+// only memory
+mode mm <<mod:2, r:3, rm:3>> {
+  when mod != 3: <<memory a>>
+    fmt = "$a";
+    u64 addr ea = a:ea;
+    u8 sg = a:sg;
+}
+
+// Immediate of the operand size, but never more than 32 bits
+mode immv {
+  when v == 1: <<d:16>>
+    fmt = "$d";
+    s64 value = d;
+  when v == 2: <<d:32>>
+    fmt = "$d";
+    s64 value = d;
+  when v == 3: <<d:32/signed>>
+    fmt = "$d";
+    s64 value = d;
+}
+
+// for push
+mode immsv {
+  when sv == 1: <<d:16>>
+    fmt = "$d";
+    s64 value = d;
+  when sv == 2: <<d:32>>
+    fmt = "$d";
+    s64 value = d;
+  when sv == 3: <<d:32/signed>>
+    fmt = "$d";
+    s64 value = d;
+}
+
+// An address of the address size
+mode moffs {
+  when a == 1: <<d:16>>
+    fmt = "$seg_abs[seg][$d]";
+    u64 addr ea = d;
+  when a == 2: <<d:32>>
+    fmt = "$seg_abs[seg][$d]";
+    u64 addr ea = d;
+  when a == 3: <<d:64>>
+    fmt = "$seg_abs[seg][$d]";
+    u64 addr ea = d;
+}
+
+// The segment when it is always DS if there is no prefix
+const dseg = seg != 0 ? seg - 1 : 3;
+
 // ============================================================================
 // SEMANTIC MACROS
 // ============================================================================
-macro set_flags_add(a, b, result, width) {
-  mask = (1 << width) - 1;
-  sign_bit = 1 << width - 1;
-  CF = result > mask ? 1 : 0;
-  result = result & mask;
-  ZF = result == 0 ? 1 : 0;
-  SF = result & sign_bit ? 1 : 0;
-  OF = (a ^ result) & (b ^ result) & sign_bit ? 1 : 0;
-  AF = (a ^ b ^ result) & 0x10 ? 1 : 0;
-  PF = parity(result & 0xFF);
+// Real mode
+macro linear(sg, offset) {
+  return (sreg[sg] << 4) + (offset & 0xFFFF);
 }
 
-macro set_flags_sub(a, b, result, width) {
-  mask = (1 << width) - 1;
-  sign_bit = 1 << width - 1;
-  CF = a < b ? 1 : 0;
-  result = result & mask;
-  ZF = result == 0 ? 1 : 0;
-  SF = result & sign_bit ? 1 : 0;
-  OF = (a ^ b) & (a ^ result) & sign_bit ? 1 : 0;
-  AF = (a ^ b ^ result) & 0x10 ? 1 : 0;
-  PF = parity(result & 0xFF);
+// Where the instructions are
+macro code_address(ip) {
+  return (cs << 4) + ip;
 }
 
-macro set_flags_logic(result, width) {
-  mask = (1 << width) - 1;
-  sign_bit = 1 << width - 1;
-  result = result & mask;
-  CF = 0;
-  OF = 0;
-  ZF = result == 0 ? 1 : 0;
-  SF = result & sign_bit ? 1 : 0;
-  PF = parity(result & 0xFF);
+macro width(s) {
+  return 8 << s;
 }
 
-macro parity(v) {
-  // Returns 1 if even number of 1-bits (even parity)
+macro mask(s) {
+  return (1 << (8 << s)) - 1;
+}
 
-  p = v ^ v >> 4;
+macro msb(s, x) {
+  return x >> (8 << s) - 1 & 1;
+}
+
+macro load(s, addr) {
+  switch (s) {
+    case 0: return mem8[addr];
+    case 1: return mem16[addr];
+    case 2: return mem32[addr];
+    case 3: return mem64[addr];
+  }
+}
+
+macro store(s, addr, value) {
+  switch (s) {
+    case 0: mem8[addr] = value;
+    case 1: mem16[addr] = value;
+    case 2: mem32[addr] = value;
+    case 3: mem64[addr] = value;
+  }
+}
+
+// Sign, zero and parity
+macro szp(s, r) {
+  SF = msb(s, r);
+  ZF = r == 0;
+  p = r & 0xFF;
+  p = p ^ p >> 4;
   p = p ^ p >> 2;
   p = p ^ p >> 1;
-  return (p & 1) == 0;
+  PF = (p & 1) == 0;
 }
 
-macro push16(v) {
-  sp = sp - 2 & 0xFFFF;
-  mem16[ss::sp] = v;
+macro add_flags(s, a, b, c) {
+  sum = a + b + c;
+  r = sum & mask(s);
+  CF = sum != r;
+  AF = (a ^ b ^ r) >> 4;
+  OF = msb(s, (a ^ r) & (b ^ r));
+  szp(s, r);
+  return r;
 }
 
-macro pop16() {
-  v = mem16[ss::sp];
-  sp = sp + 2 & 0xFFFF;
-  return v;
+macro sub_flags(s, a, b, c) {
+  diff = a - b - c;
+  r = diff & mask(s);
+  CF = diff < 0;
+  AF = (a ^ b ^ r) >> 4;
+  OF = msb(s, (a ^ b) & (a ^ r));
+  szp(s, r);
+  return r;
 }
 
-macro read_rm8(mod, rm, dsp) {
-  if (mod == 0b11) {
-    return reg8[rm];
+macro logic_flags(s, r) {
+  CF = 0;
+  OF = 0;
+  AF = 0;
+  szp(s, r);
+  return r;
+}
+
+// op as in the table alu
+macro alu_op(op, s, x, y0) {
+  y = y0 & mask(s);
+  switch (op) {
+    case 0: return add_flags(s, x, y, 0);
+    case 1: return logic_flags(s, x | y);
+    case 2: return add_flags(s, x, y, CF);
+    case 3: return sub_flags(s, x, y, CF);
+    case 4: return logic_flags(s, x & y);
+    case 5: return sub_flags(s, x, y, 0);
+    case 6: return logic_flags(s, x ^ y);
+    case 7: return sub_flags(s, x, y, 0);
+  }
+}
+
+// CF is not changed
+macro inc_op(s, x) {
+  c = CF;
+  r = add_flags(s, x, 1, 0);
+  CF = c;
+  return r;
+}
+
+macro dec_op(s, x) {
+  c = CF;
+  r = sub_flags(s, x, 1, 0);
+  CF = c;
+  return r;
+}
+
+// op as in the table shift. OF is only defined when the count is 1
+macro shift_op(op, s, x, count) {
+  n = count & (s == 3 ? 63 : 31);
+  if (n == 0) {
+    return x;
+  }
+  bits = width(s);
+  switch (op) {
+    case 0:
+      k = n % bits;
+      r = (x << k | x >> bits - k) & mask(s);
+      CF = r & 1;
+      OF = msb(s, r) ^ r & 1;
+      return r;
+    case 1:
+      k = n % bits;
+      r = (x >> k | x << bits - k) & mask(s);
+      CF = msb(s, r);
+      OF = msb(s, r ^ r << 1);
+      return r;
+    case 2:
+      k = n % (bits + 1);
+      y = CF << bits | x;
+      y = y << k | y >> bits + 1 - k;
+      r = y & mask(s);
+      CF = y >> bits;
+      OF = msb(s, r) ^ y >> bits & 1;
+      return r;
+    case 3:
+      k = n % (bits + 1);
+      y = CF << bits | x;
+      y = y >> k | y << bits + 1 - k;
+      r = y & mask(s);
+      CF = y >> bits;
+      OF = msb(s, r ^ r << 1);
+      return r;
+    case 4:
+      y = x << n;
+      r = y & mask(s);
+      CF = y >> bits;
+      OF = msb(s, r) ^ y >> bits & 1;
+      AF = 0;
+      szp(s, r);
+      return r;
+    case 5:
+      r = x >> n;
+      CF = x >> n - 1;
+      OF = msb(s, x);
+      AF = 0;
+      szp(s, r);
+      return r;
+    default:
+      y = sext(x, bits);
+      r = y >> n & mask(s);
+      CF = y >> n - 1;
+      OF = 0;
+      AF = 0;
+      szp(s, r);
+      return r;
+  }
+}
+
+// The double register DX:AX, for bytes AX
+macro set_double(s, value) {
+  if (s == 0) {
+    ax = value;
   } else {
-    return mem8[effective_address(mod, rm, dsp)];
+    gpr[s * 32] = value;
+    gpr[s * 32 + 2] = value >> width(s);
   }
 }
 
-macro write_rm8(mod, rm, dsp, val) {
-  if (mod == 0b11) {
-    reg8[rm] = val;
+macro get_double(s) {
+  return s == 0 ? ax : gpr[s * 32 + 2] << width(s) | gpr[s * 32];
+}
+
+macro mul_op(s, x) {
+  r = gpr[s * 32] * x;
+  set_double(s, r);
+  CF = r > mask(s);
+  OF = r > mask(s);
+}
+
+macro imul_flags(s, r) {
+  CF = r != sext(r, width(s));
+  OF = r != sext(r, width(s));
+  return r & mask(s);
+}
+
+macro imul_op(s, x) {
+  r = sext(gpr[s * 32], width(s)) * sext(x, width(s));
+  set_double(s, r);
+  t = imul_flags(s, r);
+}
+
+macro set_quotient(s, q, r) {
+  if (s == 0) {
+    al = q;
+    ah = r;
   } else {
-    mem8[effective_address(mod, rm, dsp)] = val;
+    gpr[s * 32] = q;
+    gpr[s * 32 + 2] = r;
   }
 }
 
-macro read_rm16(mod, rm, dsp) {
-  if (mod == 0b11) {
-    return reg16[rm];
-  } else {
-    return mem16[effective_address(mod, rm, dsp)];
+macro div_op(s, x) {
+  if (x == 0) {
+    trap(0);
+  }
+  n = get_double(s);
+  if (n / x > mask(s)) {
+    trap(0);
+  }
+  set_quotient(s, n / x, n % x);
+}
+
+macro idiv_op(s, x0) {
+  if (x0 == 0) {
+    trap(0);
+  }
+  x = sext(x0, width(s));
+  n = sext(get_double(s), 2 * width(s));
+  q = n / x;
+  if (q != sext(q, width(s))) {
+    trap(0);
+  }
+  set_quotient(s, q, n % x);
+}
+
+// --- Stack ---
+macro push(s, value) {
+  sp1 = gpr[stack * 32 + 4] - (1 << s) & mask(stack);
+  store(s, linear(2, sp1), value);
+  gpr[stack * 32 + 4] = sp1;
+}
+
+macro pop(s) {
+  sp1 = gpr[stack * 32 + 4];
+  value = load(s, linear(2, sp1));
+  gpr[stack * 32 + 4] = sp1 + (1 << s);
+  return value;
+}
+
+// --- Strings ---
+// One step with REP, until the count is 0 the same instruction is next
+macro string_step(s, n) {
+  d = DF ? -(1 << s) : 1 << s;
+  gpr[a * 32 + n] = gpr[a * 32 + n] + d;
+}
+
+macro more() {
+  if (rep != 0) {
+    count = gpr[a * 32 + 1] - 1 & mask(a);
+    gpr[a * 32 + 1] = count;
+    if (count != 0) {
+      pc = pc;
+    }
   }
 }
 
-macro write_rm16(mod, rm, dsp, val) {
-  if (mod == 0b11) {
-    reg16[rm] = val;
-  } else {
-    mem16[effective_address(mod, rm, dsp)] = val;
+// REPE and REPNE
+macro more_equal() {
+  if (rep != 0) {
+    count = gpr[a * 32 + 1] - 1 & mask(a);
+    gpr[a * 32 + 1] = count;
+    if (count != 0 && ZF == rep - 1) {
+      pc = pc;
+    }
   }
 }
 
-macro effective_address(mod, rm, dsp) {
-  // Calculate effective address based on mod/rm
+macro done() {
+  return rep != 0 && gpr[a * 32 + 1] == 0;
+}
 
-  switch (rm) {
-    case 0b000:
-      bse = bx + si;
-    case 0b001:
-      bse = bx + di;
-    case 0b010:
-      bse = bp + si;
-    case 0b011:
-      bse = bp + di;
-    case 0b100:
-      bse = si;
-    case 0b101:
-      bse = di;
-    case 0b110:
-      if (mod == 0b00) {
-        return dsp;
-      }
-    // Direct address
+macro source(s) {
+  return load(s, linear(dseg, gpr[a * 32 + 6]));
+}
 
-    bse = bp;
-    case 0b111:
-      bse = bx;
+macro movs_op(s) {
+  if (!done()) {
+    store(s, linear(0, gpr[a * 32 + 7]), source(s));
+    string_step(s, 6);
+    string_step(s, 7);
+    more();
   }
-  return bse + dsp & 0xFFFF;
 }
 
-macro sign_extend8to16(v) {
-  if (v & 0x80) {
-    return v | 0xFF00;
+macro stos_op(s) {
+  if (!done()) {
+    store(s, linear(0, gpr[a * 32 + 7]), gpr[s * 32]);
+    string_step(s, 7);
+    more();
   }
-  return v;
 }
 
-// ============================================================================
-// PREFIX BYTES
-// ============================================================================
-prefix <<0x26:8>> {
-  // ES segment override
-  segment = es;
+macro lods_op(s) {
+  if (!done()) {
+    gpr[s * 32] = source(s);
+    string_step(s, 6);
+    more();
+  }
 }
 
-prefix <<0x2E:8>> {
-  // CS segment override
-  segment = cs;
+macro cmps_op(s) {
+  if (!done()) {
+    t = sub_flags(s, source(s), load(s, linear(0, gpr[a * 32 + 7])), 0);
+    string_step(s, 6);
+    string_step(s, 7);
+    more_equal();
+  }
 }
 
-prefix <<0x36:8>> {
-  // SS segment override
-  segment = ss;
+macro scas_op(s) {
+  if (!done()) {
+    t = sub_flags(s, gpr[s * 32], load(s, linear(0, gpr[a * 32 + 7])), 0);
+    string_step(s, 7);
+    more_equal();
+  }
 }
 
-prefix <<0x3E:8>> {
-  // DS segment override
-  segment = ds;
+// --- Flags and interrupts ---
+macro get_flags() {
+  return flags & 0x0FD5 | 0x0002;
 }
 
-prefix <<0xF0:8>> {
-  // LOCK prefix
-  lock = true;
+macro set_flags(value) {
+  flags = value & 0x0FD5;
 }
 
-prefix <<0xF2:8>> {
-  // REPNE/REPNZ prefix
-  rep = repne;
+macro interrupt(n) {
+  push(1, get_flags());
+  push(1, cs);
+  push(1, next);
+  IF = 0;
+  TF = 0;
+  pc = mem16[n * 4];
+  cs = mem16[n * 4 + 2];
 }
 
-prefix <<0xF3:8>> {
-  // REP/REPE/REPZ prefix
-  rep = repe;
-}
-
-// ModR/M byte parsing - v1 with when clauses
-// Exports: r (3-bit reg field), operand (resolved reg or mem), ea (for mem modes)
-mode modrm16 <<mod:2, r:3, rm:3>> {
-  when mod == 0b11:
-    reg operand = rm;
-
-  when mod == 0b00 && rm == 0b110: <<d:16>>
-    u16 addr ea = d;
-    mem operand = mem16[ea];
-
-  when mod == 0b00:
-    addr ea = modrm_mem[rm];
-    mem operand = mem16[ea];
-
-  when mod == 0b01: <<d:8/signed>>
-    s8 dsp = d;
-    addr ea = modrm_mem[rm] + dsp;
-    mem operand = mem16[ea];
-
-  when mod == 0b10: <<d:16>>
-    u16 dsp = d;
-    addr ea = modrm_mem[rm] + dsp;
-    mem operand = mem16[ea];
-}
-
-// 8-bit variant
-mode modrm8 <<mod:2, r:3, rm:3>> {
-  when mod == 0b11:
-    reg operand = rm;
-
-  when mod == 0b00 && rm == 0b110: <<d:16>>
-    u16 addr ea = d;
-    mem operand = mem8[ea];
-
-  when mod == 0b00:
-    addr ea = modrm_mem[rm];
-    mem operand = mem8[ea];
-
-  when mod == 0b01: <<d:8/signed>>
-    s8 dsp = d;
-    addr ea = modrm_mem[rm] + dsp;
-    mem operand = mem8[ea];
-
-  when mod == 0b10: <<d:16>>
-    u16 dsp = d;
-    addr ea = modrm_mem[rm] + dsp;
-    mem operand = mem8[ea];
-}
-
-// Relative displacement modes for jumps/calls
-mode rel8 <<d:8/signed>> {
-  s16 rel offs = d;
-}
-
-mode rel16 <<d:16/signed>> {
-  s16 rel offs = d;
+// The conditions in jcc, setcc and cmovcc
+macro condition(c) {
+  switch (c) {
+    case 0: return OF;
+    case 1: return !OF;
+    case 2: return CF;
+    case 3: return !CF;
+    case 4: return ZF;
+    case 5: return !ZF;
+    case 6: return CF || ZF;
+    case 7: return !CF && !ZF;
+    case 8: return SF;
+    case 9: return !SF;
+    case 10: return PF;
+    case 11: return !PF;
+    case 12: return SF != OF;
+    case 13: return SF == OF;
+    case 14: return ZF || SF != OF;
+    case 15: return !ZF && SF == OF;
+  }
 }
 
 // ============================================================================
 // DATA TRANSFER INSTRUCTIONS
 // ============================================================================
-// --- MOV ---
 // MOV r/m8, r8
-opcode <<0x88:8, modrm8 m>> {
+opcode <<0x88:8, rmb m>> {
   name mov;
-  dst m:operand;
-  src reg8[m:r];
+  fmt = "$m,$gpr[gb]";
   sem {
-    dst = src;
+    m:operand = gpr[gb];
   }
 }
 
-// MOV r/m16, r16
-opcode <<0x89:8, modrm16 m>> {
+// MOV r/m, r
+opcode <<0x89:8, rmv m>> {
   name mov;
-  dst m:operand;
-  src reg16[m:r];
+  fmt = "$m,$gpr[gv]";
   sem {
-    dst = src;
+    m:operand = gpr[gv];
   }
 }
 
 // MOV r8, r/m8
-opcode <<0x8A:8, modrm8 m>> {
+opcode <<0x8A:8, rmb m>> {
   name mov;
-  dst reg8[m:r];
-  src m:operand;
+  fmt = "$gpr[gb],$m";
   sem {
-    dst = src;
+    gpr[gb] = m:operand;
   }
 }
 
-// MOV r16, r/m16
-opcode <<0x8B:8, modrm16 m>> {
+// MOV r, r/m
+opcode <<0x8B:8, rmv m>> {
   name mov;
-  dst reg16[m:r];
-  src m:operand;
+  fmt = "$gpr[gv],$m";
   sem {
-    dst = src;
+    gpr[gv] = m:operand;
   }
 }
 
 // MOV r/m16, sreg
-opcode <<0x8C:8, modrm16 m>> {
+opcode <<0x8C:8, rms m>> {
+  where m:r < NSREG;
   name mov;
-  dst m:operand;
-  src sreg[m:r];
+  fmt = "$m,$sreg[m:r]";
   sem {
-    dst = src;
+    m:operand = sreg[m:r];
   }
 }
 
 // MOV sreg, r/m16
-opcode <<0x8E:8, modrm16 m>> {
+opcode <<0x8E:8, rmw m>> {
+  where m:r < NSREG && m:r != 1;
   name mov;
-  dst sreg[m:r];
-  src m:operand;
+  fmt = "$sreg[m:r],$m";
   sem {
-    dst = src;
+    sreg[m:r] = m:operand;
   }
 }
 
-// MOV AL, moffs8
-opcode <<0xA0:8, a:16>> {
+// MOV AL, moffs
+opcode <<0xA0:8, moffs m>> {
+  where BITS < 64;
   name mov;
-  dst al;
-  src mem8[ds::a];
+  fmt = "al,$m";
   sem {
-    dst = src;
+    al = mem8[linear(dseg, m:ea)];
   }
 }
 
-// MOV AX, moffs16
-opcode <<0xA1:8, a:16>> {
+// MOV AX, moffs
+opcode <<0xA1:8, moffs m>> {
+  where BITS < 64;
   name mov;
-  dst ax;
-  src mem16[ds::addr];
+  fmt = "$gpr[acc],$m";
   sem {
-    dst = src;
+    gpr[acc] = load(v, linear(dseg, m:ea));
   }
 }
 
-// MOV moffs8, AL
-opcode <<0xA2:8, a:16>> {
+// MOV moffs, AL
+opcode <<0xA2:8, moffs m>> {
+  where BITS < 64;
   name mov;
-  dst mem8[ds::a];
-  src al;
+  fmt = "$m,al";
   sem {
-    dst = src;
+    mem8[linear(dseg, m:ea)] = al;
   }
 }
 
-// MOV moffs16, AX
-opcode <<0xA3:8, a:16>> {
+// MOV moffs, AX
+opcode <<0xA3:8, moffs m>> {
+  where BITS < 64;
   name mov;
-  dst mem16[ds::addr];
-  src ax;
+  fmt = "$m,$gpr[acc]";
   sem {
-    dst = src;
+    store(v, linear(dseg, m:ea), gpr[acc]);
   }
 }
 
-// MOV r8, imm8 (short form)
-opcode <<0b10110:5, r:3, iv:8>> {
+// MOV r8, imm8
+opcode <<0b10110:5, r:3, i:8>> {
   name mov;
-  dst reg8[r];
-  src iv;
+  fmt = "$gpr[ob],$i";
   sem {
-    dst = src;
+    gpr[ob] = i;
   }
 }
 
-// MOV r16, imm16 (short form)
-opcode <<0b10111:5, r:3, iv:16>> {
+// MOV r, imm
+opcode <<0b10111:5, r:3, immv i>> {
+  where v < 3;
   name mov;
-  dst reg16[r];
-  src iv;
+  fmt = "$gpr[ov],$i";
   sem {
-    dst = src;
+    gpr[ov] = i:value;
   }
 }
 
 // MOV r/m8, imm8
-opcode <<0xC6:8, modrm8 m, iv:8>> {
-  where m:r == 0b000;
+opcode <<0xC6:8, rmb m, i:8>> {
+  where m:r == 0;
   name mov;
-  dst m:operand;
-  src iv;
+  fmt = "$m,$i";
   sem {
-    dst = src;
+    m:operand = i;
   }
 }
 
-// MOV r/m16, imm16
-opcode <<0xC7:8, modrm16 m, iv:16>> {
-  where m:r == 0b000;
+// MOV r/m, imm
+opcode <<0xC7:8, rmv m, immv i>> {
+  where m:r == 0;
   name mov;
-  dst m:operand;
-  src iv;
+  fmt = "$m,$i";
   sem {
-    dst = src;
+    m:operand = i:value;
   }
 }
 
-// --- XCHG ---
-// XCHG AX, r16 (short form)
-opcode <<0b10010:5, r:3>> {
-  name xchg;
-  src1 ax;
-  src2 reg16[r];
-  sem {
-    tmp = src1;
-    src1 = src2;
-    src2 = tmp;
-  }
-}
-
-// XCHG r/m8, r8
-opcode <<0x86:8, modrm8 m>> {
-  name xchg;
-  src1 m:operand;
-  src2 reg8[m:r];
-  sem {
-    tmp = src1;
-    src1 = src2;
-    src2 = tmp;
-  }
-}
-
-// XCHG r/m16, r16
-opcode <<0x87:8, modrm16 m>> {
-  name xchg;
-  src1 m:operand;
-  src2 reg16[m:r];
-  sem {
-    tmp = src1;
-    src1 = src2;
-    src2 = tmp;
-  }
-}
-
-// NOP (XCHG AX, AX)
+// NOP
 opcode <<0x90:8>> {
+  where rex_b == 0;
   name nop;
   sem { }
 }
 
-// --- LEA ---
-// LEA r16, m
-opcode <<0x8D:8, modrm16 m>> {
-  where m:mod != 0b11;
-  name lea;
-  dst reg16[m:r];
-  src m:ea;
+// XCHG AX, r
+opcode <<0b10010:5, r:3>> {
+  where r != 0 || rex_b == 1;
+  name xchg;
+  fmt = "$gpr[ov],$gpr[acc]";
   sem {
-    dst = src;
+    t = gpr[acc];
+    gpr[acc] = gpr[ov];
+    gpr[ov] = t;
   }
 }
 
-// --- LDS/LES ---
-// LDS r16, m16:16
-opcode <<0xC5:8, modrm16 m>> {
-  where m:mod != 0b11;
-  name lds;
-  dst reg16[m:r];
-  src m:ea;
+// XCHG r/m8, r8
+opcode <<0x86:8, rmb m>> {
+  name xchg;
+  fmt = "$m,$gpr[gb]";
   sem {
-    dst = mem16[src];
-    ds = mem16[src + 2];
+    t = m:operand;
+    m:operand = gpr[gb];
+    gpr[gb] = t;
+  }
+}
+
+// XCHG r/m, r
+opcode <<0x87:8, rmv m>> {
+  name xchg;
+  fmt = "$m,$gpr[gv]";
+  sem {
+    t = m:operand;
+    m:operand = gpr[gv];
+    gpr[gv] = t;
+  }
+}
+
+// LEA r, m
+opcode <<0x8D:8, mm m>> {
+  name lea;
+  fmt = "$gpr[gv],$m";
+  sem {
+    gpr[gv] = m:ea & mask(a);
   }
 }
 
 // LES r16, m16:16
-opcode <<0xC4:8, modrm16 m>> {
-  where m:mod != 0b11;
+opcode <<0xC4:8, mm m>> {
+  where BITS < 64 && v == 1;
   name les;
-  dst reg16[m:r];
-  src m:ea;
+  fmt = "$gpr[gv],dword ptr $m";
   sem {
-    dst = mem16[src];
-    es = mem16[src + 2];
+    t = load(v, linear(m:sg, m:ea));
+    es = load(1, linear(m:sg, m:ea + (1 << v)));
+    gpr[gv] = t;
   }
 }
 
-// --- PUSH/POP ---
-// PUSH r16 (short form)
+// LDS r16, m16:16
+opcode <<0xC5:8, mm m>> {
+  where BITS < 64 && v == 1;
+  name lds;
+  fmt = "$gpr[gv],dword ptr $m";
+  sem {
+    t = load(v, linear(m:sg, m:ea));
+    ds = load(1, linear(m:sg, m:ea + (1 << v)));
+    gpr[gv] = t;
+  }
+}
+
+// XLAT: AL = [BX + AL]
+opcode <<0xD7:8>> {
+  name xlatb;
+  sem {
+    al = mem8[linear(dseg, gpr[a * 32 + 3] + al & mask(a))];
+  }
+}
+
+// ============================================================================
+// STACK
+// ============================================================================
+// PUSH r
 opcode <<0b01010:5, r:3>> {
   name push;
-  reg16 reg16[r];
+  fmt = "$gpr[osv]";
   sem {
-    push16(reg16[r]);
+    push(sv, gpr[osv]);
+  }
+}
+
+// POP r
+opcode <<0b01011:5, r:3>> {
+  name pop;
+  fmt = "$gpr[osv]";
+  sem {
+    t = pop(sv);
+    gpr[osv] = t;
+  }
+}
+
+// PUSH r/m
+opcode <<0xFF:8, rmsv m>> {
+  where m:r == 6;
+  name push;
+  fmt = "$m";
+  sem {
+    push(sv, m:operand);
+  }
+}
+
+// POP r/m, the address is with the new stack pointer
+opcode <<0x8F:8, rmsv m>> {
+  where m:r == 0;
+  name pop;
+  fmt = "$m";
+  sem {
+    t = pop(sv);
+    m:operand = t;
   }
 }
 
 // PUSH sreg
-opcode <<0b000:3, sreg:2, 0b110:3>> {
+opcode <<0b000:3, s:2, 0b110:3>> {
+  where BITS < 64;
   name push;
-  sreg sreg[sreg];
+  fmt = "$sreg[s]";
   sem {
-    push16(sreg[sreg]);
+    push(sv, sreg[s]);
   }
 }
 
-// PUSH r/m16
-opcode <<0xFF:8, mod:2, 0b110:3, rm:3>> {
-  name push;
-  rm16 modrm16[mod, rm];
-  sem {
-    push16(read_rm16(mod, rm, dsp));
-  }
-}
-
-// PUSH imm16 (80186+)
-opcode <<0x68:8, iv:16>> {
-  name push;
-  imm16 iv;
-  sem {
-    push16(imm);
-  }
-}
-
-// PUSH imm8 (sign-extended, 80186+)
-opcode <<0x6A:8, iv:8/signed>> {
-  name push;
-  imm8 iv;
-  sem {
-    push16(sign_extend8to16(imm));
-  }
-}
-
-// POP r16 (short form)
-opcode <<0b01011:5, r:3>> {
+// POP sreg
+opcode <<0b000:3, s:2, 0b111:3>> {
+  where BITS < 64 && s != 1;
   name pop;
-  reg16 reg16[r];
+  fmt = "$sreg[s]";
   sem {
-    reg16[r] = pop16();
+    t = pop(sv);
+    sreg[s] = t;
   }
 }
 
-// POP sreg (not CS!)
-opcode <<0b000:3, sreg:2, 0b111:3>> {
-  where sreg != 0b01;
-  name pop;
-  sreg sreg[sreg];
+// PUSH imm, 80186+
+opcode <<0x68:8, immsv i>> {
+  name push;
+  fmt = "$i";
   sem {
-    sreg[sreg] = pop16();
+    push(sv, i:value);
   }
 }
 
-// POP r/m16
-opcode <<0x8F:8, mod:2, 0b000:3, rm:3>> {
-  name pop;
-  rm16 modrm16[mod, rm];
+// PUSH imm8, sign extended
+opcode <<0x6A:8, i:8/signed>> {
+  name push;
+  fmt = "$i";
   sem {
-    write_rm16(mod, rm, dsp, pop16());
+    push(sv, i);
   }
 }
 
-// PUSHA (80186+)
+// PUSHA, 80186+
 opcode <<0x60:8>> {
+  where BITS < 64;
   name pusha;
   sem {
-    tmp = sp;
-    push16(ax);
-    push16(cx);
-    push16(dx);
-    push16(bx);
-    push16(tmp);
-    push16(bp);
-    push16(si);
-    push16(di);
+    t = gpr[v * 32 + 4];
+    for (i = 0; i < 8; i++) {
+      push(v, i == 4 ? t : gpr[v * 32 + i]);
+    }
   }
 }
 
-// POPA (80186+)
+// POPA, 80186+
 opcode <<0x61:8>> {
+  where BITS < 64;
   name popa;
   sem {
-    di = pop16();
-    si = pop16();
-    bp = pop16();
-    pop16();
-    // skip SP;
-
-    bx = pop16();
-    dx = pop16();
-    cx = pop16();
-    ax = pop16();
+    for (i = 7; i >= 0; i--) {
+      t = pop(v);
+      if (i != 4) {
+        gpr[v * 32 + i] = t;
+      }
+    }
   }
 }
 
@@ -701,7 +1116,7 @@ opcode <<0x61:8>> {
 opcode <<0x9C:8>> {
   name pushf;
   sem {
-    push16(flags);
+    push(sv, get_flags());
   }
 }
 
@@ -709,1491 +1124,1109 @@ opcode <<0x9C:8>> {
 opcode <<0x9D:8>> {
   name popf;
   sem {
-    flags = pop16();
+    set_flags(pop(sv));
   }
 }
 
-// --- CBW/CWD ---
-// CBW - Convert Byte to Word (sign-extend AL to AX)
-opcode <<0x98:8>> {
-  name cbw;
+// ENTER, 80186+
+opcode <<0xC8:8, n:16, level:8>> {
+  name enter;
+  fmt = "$n,$level";
   sem {
-    ax = sign_extend8to16(al);
-  }
-}
-
-// CWD - Convert Word to Doubleword (sign-extend AX to DX:AX)
-opcode <<0x99:8>> {
-  name cwd;
-  sem {
-    if (ax & 0x8000) {
-      dx = 0xFFFF;
-    } else {
-      dx = 0;
+    push(sv, gpr[sv * 32 + 5]);
+    frame = gpr[stack * 32 + 4];
+    l = level & 31;
+    if (l > 0) {
+      for (i = 1; i < l; i++) {
+        bp1 = gpr[stack * 32 + 5] - (1 << sv) & mask(stack);
+        gpr[stack * 32 + 5] = bp1;
+        push(sv, load(sv, linear(2, bp1)));
+      }
+      push(sv, frame);
     }
+    gpr[sv * 32 + 5] = frame;
+    gpr[stack * 32 + 4] = gpr[stack * 32 + 4] - n;
   }
 }
 
-// --- XLAT ---
-// XLAT - Table lookup (AL = [BX + AL])
-opcode <<0xD7:8>> {
-  name xlat;
+// LEAVE, 80186+
+opcode <<0xC9:8>> {
+  name leave;
   sem {
-    al = mem8[ds::(bx + al)];
+    gpr[stack * 32 + 4] = gpr[stack * 32 + 5];
+    t = pop(sv);
+    gpr[sv * 32 + 5] = t;
   }
 }
 
 // ============================================================================
-// ARITHMETIC INSTRUCTIONS
+// ARITHMETIC AND LOGIC
 // ============================================================================
-// --- ADD ---
-// ADD r/m8, r8
-opcode <<0x00:8, mod:2, r:3, rm:3>> {
-  name add;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    b = reg8[r];
-    result = a + b;
-    set_flags_add(a, b, result, 8);
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
+table alu {
+  0 add,
+  1 or,
+  2 adc,
+  3 sbb,
+  4 and,
+  5 sub,
+  6 xor,
+  7 cmp,
 }
 
-// ADD r/m16, r16
-opcode <<0x01:8, mod:2, r:3, rm:3>> {
-  name add;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
+opcode <<0x83:8, rmv m, i:8/signed>> {
+  name alu[m:r];
+  fmt = "$m,$i";
   sem {
-    a = read_rm16(mod, rm, dsp);
-    b = reg16[r];
-    result = a + b;
-    set_flags_add(a, b, result, 16);
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// ADD r8, r/m8
-opcode <<0x02:8, mod:2, r:3, rm:3>> {
-  name add;
-  reg8 reg8[r];
-  rm8 modrm16[mod, rm];
-  sem {
-    a = reg8[r];
-    b = read_rm8(mod, rm, dsp);
-    result = a + b;
-    set_flags_add(a, b, result, 8);
-    reg8[r] = result & 0xFF;
-  }
-}
-
-// ADD r16, r/m16
-opcode <<0x03:8, mod:2, r:3, rm:3>> {
-  name add;
-  reg16 reg16[r];
-  rm16 modrm16[mod, rm];
-  sem {
-    a = reg16[r];
-    b = read_rm16(mod, rm, dsp);
-    result = a + b;
-    set_flags_add(a, b, result, 16);
-    reg16[r] = result & 0xFFFF;
-  }
-}
-
-// ADD AL, imm8
-opcode <<0x04:8, iv:8>> {
-  name add;
-  reg al;
-  imm8 iv;
-  sem {
-    a = al;
-    result = a + imm;
-    set_flags_add(a, imm, result, 8);
-    al = result & 0xFF;
-  }
-}
-
-// ADD AX, imm16
-opcode <<0x05:8, iv:16>> {
-  name add;
-  reg ax;
-  imm16 iv;
-  sem {
-    a = ax;
-    result = a + imm;
-    set_flags_add(a, imm, result, 16);
-    ax = result & 0xFFFF;
-  }
-}
-
-// ADD r/m8, imm8
-opcode <<0x80:8, mod:2, 0b000:3, rm:3, iv:8>> {
-  name add;
-  rm8 modrm16[mod, rm];
-  imm8 iv;
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    result = a + imm;
-    set_flags_add(a, imm, result, 8);
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// ADD r/m16, imm16
-opcode <<0x81:8, mod:2, 0b000:3, rm:3, iv:16>> {
-  name add;
-  rm16 modrm16[mod, rm];
-  imm16 iv;
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    result = a + imm;
-    set_flags_add(a, imm, result, 16);
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// ADD r/m16, imm8 (sign-extended)
-opcode <<0x83:8, mod:2, 0b000:3, rm:3, iv:8/signed>> {
-  name add;
-  rm16 modrm16[mod, rm];
-  imm8 iv;
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    b = sign_extend8to16(imm);
-    result = a + b;
-    set_flags_add(a, b, result, 16);
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// --- ADC (Add with Carry) ---
-// ADC r/m8, r8
-opcode <<0x10:8, mod:2, r:3, rm:3>> {
-  name adc;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    b = reg8[r] + CF;
-    result = a + b;
-    set_flags_add(a, b, result, 8);
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// ADC r/m16, r16
-opcode <<0x11:8, mod:2, r:3, rm:3>> {
-  name adc;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    b = reg16[r] + CF;
-    result = a + b;
-    set_flags_add(a, b, result, 16);
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// ADC r8, r/m8
-opcode <<0x12:8, mod:2, r:3, rm:3>> {
-  name adc;
-  reg8 reg8[r];
-  rm8 modrm16[mod, rm];
-  sem {
-    a = reg8[r];
-    b = read_rm8(mod, rm, dsp) + CF;
-    result = a + b;
-    set_flags_add(a, b, result, 8);
-    reg8[r] = result & 0xFF;
-  }
-}
-
-// ADC r16, r/m16
-opcode <<0x13:8, mod:2, r:3, rm:3>> {
-  name adc;
-  reg16 reg16[r];
-  rm16 modrm16[mod, rm];
-  sem {
-    a = reg16[r];
-    b = read_rm16(mod, rm, dsp) + CF;
-    result = a + b;
-    set_flags_add(a, b, result, 16);
-    reg16[r] = result & 0xFFFF;
-  }
-}
-
-// ADC AL, imm8
-opcode <<0x14:8, iv:8>> {
-  name adc;
-  reg al;
-  imm8 iv;
-  sem {
-    a = al;
-    b = imm + CF;
-    result = a + b;
-    set_flags_add(a, b, result, 8);
-    al = result & 0xFF;
-  }
-}
-
-// ADC AX, imm16
-opcode <<0x15:8, iv:16>> {
-  name adc;
-  reg ax;
-  imm16 iv;
-  sem {
-    a = ax;
-    b = imm + CF;
-    result = a + b;
-    set_flags_add(a, b, result, 16);
-    ax = result & 0xFFFF;
-  }
-}
-
-// --- SUB ---
-// SUB r/m8, r8
-opcode <<0x28:8, mod:2, r:3, rm:3>> {
-  name sub;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    b = reg8[r];
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// SUB r/m16, r16
-opcode <<0x29:8, mod:2, r:3, rm:3>> {
-  name sub;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    b = reg16[r];
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// SUB r8, r/m8
-opcode <<0x2A:8, mod:2, r:3, rm:3>> {
-  name sub;
-  reg8 reg8[r];
-  rm8 modrm16[mod, rm];
-  sem {
-    a = reg8[r];
-    b = read_rm8(mod, rm, dsp);
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-    reg8[r] = result & 0xFF;
-  }
-}
-
-// SUB r16, r/m16
-opcode <<0x2B:8, mod:2, r:3, rm:3>> {
-  name sub;
-  reg16 reg16[r];
-  rm16 modrm16[mod, rm];
-  sem {
-    a = reg16[r];
-    b = read_rm16(mod, rm, dsp);
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-    reg16[r] = result & 0xFFFF;
-  }
-}
-
-// SUB AL, imm8
-opcode <<0x2C:8, iv:8>> {
-  name sub;
-  reg al;
-  imm8 iv;
-  sem {
-    a = al;
-    result = a - imm;
-    set_flags_sub(a, imm, result, 8);
-    al = result & 0xFF;
-  }
-}
-
-// SUB AX, imm16
-opcode <<0x2D:8, iv:16>> {
-  name sub;
-  reg ax;
-  imm16 iv;
-  sem {
-    a = ax;
-    result = a - imm;
-    set_flags_sub(a, imm, result, 16);
-    ax = result & 0xFFFF;
-  }
-}
-
-// --- SBB (Subtract with Borrow) ---
-// SBB r/m8, r8
-opcode <<0x18:8, mod:2, r:3, rm:3>> {
-  name sbb;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    b = reg8[r] + CF;
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// SBB r/m16, r16
-opcode <<0x19:8, mod:2, r:3, rm:3>> {
-  name sbb;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    b = reg16[r] + CF;
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// --- CMP ---
-// CMP r/m8, r8
-opcode <<0x38:8, mod:2, r:3, rm:3>> {
-  name cmp;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    b = reg8[r];
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-  }
-}
-
-// CMP r/m16, r16
-opcode <<0x39:8, mod:2, r:3, rm:3>> {
-  name cmp;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    b = reg16[r];
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-  }
-}
-
-// CMP r8, r/m8
-opcode <<0x3A:8, mod:2, r:3, rm:3>> {
-  name cmp;
-  reg8 reg8[r];
-  rm8 modrm16[mod, rm];
-  sem {
-    a = reg8[r];
-    b = read_rm8(mod, rm, dsp);
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-  }
-}
-
-// CMP r16, r/m16
-opcode <<0x3B:8, mod:2, r:3, rm:3>> {
-  name cmp;
-  reg16 reg16[r];
-  rm16 modrm16[mod, rm];
-  sem {
-    a = reg16[r];
-    b = read_rm16(mod, rm, dsp);
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-  }
-}
-
-// CMP AL, imm8
-opcode <<0x3C:8, iv:8>> {
-  name cmp;
-  reg al;
-  imm8 iv;
-  sem {
-    a = al;
-    result = a - imm;
-    set_flags_sub(a, imm, result, 8);
-  }
-}
-
-// CMP AX, imm16
-opcode <<0x3D:8, iv:16>> {
-  name cmp;
-  reg ax;
-  imm16 iv;
-  sem {
-    a = ax;
-    result = a - imm;
-    set_flags_sub(a, imm, result, 16);
-  }
-}
-
-// --- INC/DEC ---
-// INC r16 (short form)
-opcode <<0b01000:5, r:3>> {
-  name inc;
-  reg16 reg16[r];
-  sem {
-    a = reg16[r];
-    result = a + 1;
-    // INC doesn't affect CF;
-
-    old_cf = CF;
-    set_flags_add(a, 1, result, 16);
-    CF = old_cf;
-    reg16[r] = result & 0xFFFF;
-  }
-}
-
-// DEC r16 (short form)
-opcode <<0b01001:5, r:3>> {
-  name dec;
-  reg16 reg16[r];
-  sem {
-    a = reg16[r];
-    result = a - 1;
-    old_cf = CF;
-    set_flags_sub(a, 1, result, 16);
-    CF = old_cf;
-    reg16[r] = result & 0xFFFF;
-  }
-}
-
-// INC r/m8
-opcode <<0xFE:8, mod:2, 0b000:3, rm:3>> {
-  name inc;
-  rm8 modrm16[mod, rm];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    result = a + 1;
-    old_cf = CF;
-    set_flags_add(a, 1, result, 8);
-    CF = old_cf;
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// DEC r/m8
-opcode <<0xFE:8, mod:2, 0b001:3, rm:3>> {
-  name dec;
-  rm8 modrm16[mod, rm];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    result = a - 1;
-    old_cf = CF;
-    set_flags_sub(a, 1, result, 8);
-    CF = old_cf;
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// INC r/m16
-opcode <<0xFF:8, mod:2, 0b000:3, rm:3>> {
-  name inc;
-  rm16 modrm16[mod, rm];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    result = a + 1;
-    old_cf = CF;
-    set_flags_add(a, 1, result, 16);
-    CF = old_cf;
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// DEC r/m16
-opcode <<0xFF:8, mod:2, 0b001:3, rm:3>> {
-  name dec;
-  rm16 modrm16[mod, rm];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    result = a - 1;
-    old_cf = CF;
-    set_flags_sub(a, 1, result, 16);
-    CF = old_cf;
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// --- NEG ---
-// NEG r/m8
-opcode <<0xF6:8, mod:2, 0b011:3, rm:3>> {
-  name neg;
-  rm8 modrm16[mod, rm];
-  sem {
-    a = read_rm8(mod, rm, dsp);
-    result = 0 - a;
-    set_flags_sub(0, a, result, 8);
-    CF = a != 0 ? 1 : 0;
-    write_rm8(mod, rm, dsp, result & 0xFF);
-  }
-}
-
-// NEG r/m16
-opcode <<0xF7:8, mod:2, 0b011:3, rm:3>> {
-  name neg;
-  rm16 modrm16[mod, rm];
-  sem {
-    a = read_rm16(mod, rm, dsp);
-    result = 0 - a;
-    set_flags_sub(0, a, result, 16);
-    CF = a != 0 ? 1 : 0;
-    write_rm16(mod, rm, dsp, result & 0xFFFF);
-  }
-}
-
-// --- MUL/IMUL ---
-// MUL r/m8 (AX = AL * r/m8)
-opcode <<0xF6:8, mod:2, 0b100:3, rm:3>> {
-  name mul;
-  rm8 modrm16[mod, rm];
-  sem {
-    result = al * read_rm8(mod, rm, dsp);
-    ax = result;
-    CF = ah != 0 ? 1 : 0;
-    OF = CF;
-  }
-}
-
-// MUL r/m16 (DX:AX = AX * r/m16)
-opcode <<0xF7:8, mod:2, 0b100:3, rm:3>> {
-  name mul;
-  rm16 modrm16[mod, rm];
-  sem {
-    result = ax * read_rm16(mod, rm, dsp);
-    ax = result & 0xFFFF;
-    dx = result >> 16 & 0xFFFF;
-    CF = dx != 0 ? 1 : 0;
-    OF = CF;
-  }
-}
-
-// IMUL r/m8 (AX = AL * r/m8, signed)
-opcode <<0xF6:8, mod:2, 0b101:3, rm:3>> {
-  name imul;
-  rm8 modrm16[mod, rm];
-  sem {
-    result = (int16_t)(int8_t)al * (int16_t)(int8_t)read_rm8(mod, rm, dsp);
-    ax = result & 0xFFFF;
-    CF = ah != (ax & 0x80 ? 0xFF : 0) ? 1 : 0;
-    OF = CF;
-  }
-}
-
-// IMUL r/m16 (DX:AX = AX * r/m16, signed)
-opcode <<0xF7:8, mod:2, 0b101:3, rm:3>> {
-  name imul;
-  rm16 modrm16[mod, rm];
-  sem {
-    result = (int32_t)(int16_t)ax * (int32_t)(int16_t)read_rm16(mod, rm, dsp);
-    ax = result & 0xFFFF;
-    dx = result >> 16 & 0xFFFF;
-    CF = dx != (ax & 0x8000 ? 0xFFFF : 0) ? 1 : 0;
-    OF = CF;
-  }
-}
-
-// --- DIV/IDIV ---
-// DIV r/m8 (AL = AX / r/m8, AH = AX % r/m8)
-opcode <<0xF6:8, mod:2, 0b110:3, rm:3>> {
-  name div;
-  rm8 modrm16[mod, rm];
-  sem {
-    divisor = read_rm8(mod, rm, dsp);
-    if (divisor == 0) {
-      raise_exception(DIV_BY_ZERO);
+    r = alu_op(m:r, v, m:operand, i);
+    if (m:r != 7) {
+      m:operand = r;
     }
-    quotient = ax / divisor;
-    remainder = ax % divisor;
-    if (quotient > 0xFF) {
-      raise_exception(DIV_OVERFLOW);
+  }
+}
+
+// m,gpr[gb]
+opcode <<0b00:2, op:3, 0:3, rmb m>> {
+  name alu[op];
+  fmt = "$m,$gpr[gb]";
+  sem {
+    r = alu_op(op, 0, m:operand, gpr[gb]);
+    if (op != 7) {
+      m:operand = r;
     }
-    al = quotient;
-    ah = remainder;
   }
 }
 
-// DIV r/m16 (AX = DX:AX / r/m16, DX = DX:AX % r/m16)
-opcode <<0xF7:8, mod:2, 0b110:3, rm:3>> {
-  name div;
-  rm16 modrm16[mod, rm];
+// m,gpr[gv]
+opcode <<0b00:2, op:3, 1:3, rmv m>> {
+  name alu[op];
+  fmt = "$m,$gpr[gv]";
   sem {
-    divisor = read_rm16(mod, rm, dsp);
-    if (divisor == 0) {
-      raise_exception(DIV_BY_ZERO);
+    r = alu_op(op, v, m:operand, gpr[gv]);
+    if (op != 7) {
+      m:operand = r;
     }
-    dividend = dx << 16 | ax;
-    quotient = dividend / divisor;
-    remainder = dividend % divisor;
-    if (quotient > 0xFFFF) {
-      raise_exception(DIV_OVERFLOW);
+  }
+}
+
+// gpr[gb],m
+opcode <<0b00:2, op:3, 2:3, rmb m>> {
+  name alu[op];
+  fmt = "$gpr[gb],$m";
+  sem {
+    r = alu_op(op, 0, gpr[gb], m:operand);
+    if (op != 7) {
+      gpr[gb] = r;
     }
-    ax = quotient;
-    dx = remainder;
   }
 }
 
-// ============================================================================
-// LOGICAL INSTRUCTIONS
-// ============================================================================
-// --- AND ---
-// AND r/m8, r8
-opcode <<0x20:8, mod:2, r:3, rm:3>> {
-  name and;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
+// gpr[gv],m
+opcode <<0b00:2, op:3, 3:3, rmv m>> {
+  name alu[op];
+  fmt = "$gpr[gv],$m";
   sem {
-    result = read_rm8(mod, rm, dsp) & reg8[r];
-    set_flags_logic(result, 8);
-    write_rm8(mod, rm, dsp, result);
+    r = alu_op(op, v, gpr[gv], m:operand);
+    if (op != 7) {
+      gpr[gv] = r;
+    }
   }
 }
 
-// AND r/m16, r16
-opcode <<0x21:8, mod:2, r:3, rm:3>> {
-  name and;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
+// al,i
+opcode <<0b00:2, op:3, 4:3, i:8>> {
+  name alu[op];
+  fmt = "al,$i";
   sem {
-    result = read_rm16(mod, rm, dsp) & reg16[r];
-    set_flags_logic(result, 16);
-    write_rm16(mod, rm, dsp, result);
+    r = alu_op(op, 0, al, i);
+    if (op != 7) {
+      al = r;
+    }
   }
 }
 
-// AND r8, r/m8
-opcode <<0x22:8, mod:2, r:3, rm:3>> {
-  name and;
-  reg8 reg8[r];
-  rm8 modrm16[mod, rm];
+// gpr[acc],i
+opcode <<0b00:2, op:3, 5:3, immv i>> {
+  name alu[op];
+  fmt = "$gpr[acc],$i";
   sem {
-    result = reg8[r] & read_rm8(mod, rm, dsp);
-    set_flags_logic(result, 8);
-    reg8[r] = result;
+    r = alu_op(op, v, gpr[acc], i:value);
+    if (op != 7) {
+      gpr[acc] = r;
+    }
   }
 }
 
-// AND r16, r/m16
-opcode <<0x23:8, mod:2, r:3, rm:3>> {
-  name and;
-  reg16 reg16[r];
-  rm16 modrm16[mod, rm];
+opcode <<0x80:8, rmb m, i:8>> {
+  name alu[m:r];
+  fmt = "$m,$i";
   sem {
-    result = reg16[r] & read_rm16(mod, rm, dsp);
-    set_flags_logic(result, 16);
-    reg16[r] = result;
+    r = alu_op(m:r, 0, m:operand, i);
+    if (m:r != 7) {
+      m:operand = r;
+    }
   }
 }
 
-// AND AL, imm8
-opcode <<0x24:8, iv:8>> {
-  name and;
-  reg al;
-  imm8 iv;
+opcode <<0x81:8, rmv m, immv i>> {
+  name alu[m:r];
+  fmt = "$m,$i";
   sem {
-    result = al & imm;
-    set_flags_logic(result, 8);
-    al = result;
+    r = alu_op(m:r, v, m:operand, i:value);
+    if (m:r != 7) {
+      m:operand = r;
+    }
   }
 }
 
-// AND AX, imm16
-opcode <<0x25:8, iv:16>> {
-  name and;
-  reg ax;
-  imm16 iv;
-  sem {
-    result = ax & imm;
-    set_flags_logic(result, 16);
-    ax = result;
-  }
-}
-
-// --- OR ---
-// OR r/m8, r8
-opcode <<0x08:8, mod:2, r:3, rm:3>> {
-  name or;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    result = read_rm8(mod, rm, dsp) | reg8[r];
-    set_flags_logic(result, 8);
-    write_rm8(mod, rm, dsp, result);
-  }
-}
-
-// OR r/m16, r16
-opcode <<0x09:8, mod:2, r:3, rm:3>> {
-  name or;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
-  sem {
-    result = read_rm16(mod, rm, dsp) | reg16[r];
-    set_flags_logic(result, 16);
-    write_rm16(mod, rm, dsp, result);
-  }
-}
-
-// OR AL, imm8
-opcode <<0x0C:8, iv:8>> {
-  name or;
-  reg al;
-  imm8 iv;
-  sem {
-    result = al | imm;
-    set_flags_logic(result, 8);
-    al = result;
-  }
-}
-
-// OR AX, imm16
-opcode <<0x0D:8, iv:16>> {
-  name or;
-  reg ax;
-  imm16 iv;
-  sem {
-    result = ax | imm;
-    set_flags_logic(result, 16);
-    ax = result;
-  }
-}
-
-// --- XOR ---
-// XOR r/m8, r8
-opcode <<0x30:8, mod:2, r:3, rm:3>> {
-  name xor;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
-  sem {
-    result = read_rm8(mod, rm, dsp) ^ reg8[r];
-    set_flags_logic(result, 8);
-    write_rm8(mod, rm, dsp, result);
-  }
-}
-
-// XOR r/m16, r16
-opcode <<0x31:8, mod:2, r:3, rm:3>> {
-  name xor;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
-  sem {
-    result = read_rm16(mod, rm, dsp) ^ reg16[r];
-    set_flags_logic(result, 16);
-    write_rm16(mod, rm, dsp, result);
-  }
-}
-
-// XOR AL, imm8
-opcode <<0x34:8, iv:8>> {
-  name xor;
-  reg al;
-  imm8 iv;
-  sem {
-    result = al ^ imm;
-    set_flags_logic(result, 8);
-    al = result;
-  }
-}
-
-// XOR AX, imm16
-opcode <<0x35:8, iv:16>> {
-  name xor;
-  reg ax;
-  imm16 iv;
-  sem {
-    result = ax ^ imm;
-    set_flags_logic(result, 16);
-    ax = result;
-  }
-}
-
-// --- NOT ---
-// NOT r/m8
-opcode <<0xF6:8, mod:2, 0b010:3, rm:3>> {
-  name not;
-  rm8 modrm16[mod, rm];
-  sem {
-    write_rm8(mod, rm, dsp, ~read_rm8(mod, rm, dsp) & 0xFF);
-  }
-}
-
-// NOT r/m16
-opcode <<0xF7:8, mod:2, 0b010:3, rm:3>> {
-  name not;
-  rm16 modrm16[mod, rm];
-  sem {
-    write_rm16(mod, rm, dsp, ~read_rm16(mod, rm, dsp) & 0xFFFF);
-  }
-}
-
-// --- TEST ---
 // TEST r/m8, r8
-opcode <<0x84:8, mod:2, r:3, rm:3>> {
+opcode <<0x84:8, rmb m>> {
   name test;
-  rm8 modrm16[mod, rm];
-  reg8 reg8[r];
+  fmt = "$m,$gpr[gb]";
   sem {
-    result = read_rm8(mod, rm, dsp) & reg8[r];
-    set_flags_logic(result, 8);
+    t = logic_flags(0, m:operand & gpr[gb]);
   }
 }
 
-// TEST r/m16, r16
-opcode <<0x85:8, mod:2, r:3, rm:3>> {
+// TEST r/m, r
+opcode <<0x85:8, rmv m>> {
   name test;
-  rm16 modrm16[mod, rm];
-  reg16 reg16[r];
+  fmt = "$m,$gpr[gv]";
   sem {
-    result = read_rm16(mod, rm, dsp) & reg16[r];
-    set_flags_logic(result, 16);
+    t = logic_flags(v, m:operand & gpr[gv]);
   }
 }
 
 // TEST AL, imm8
-opcode <<0xA8:8, iv:8>> {
+opcode <<0xA8:8, i:8>> {
   name test;
-  reg al;
-  imm8 iv;
+  fmt = "al,$i";
   sem {
-    result = al & imm;
-    set_flags_logic(result, 8);
+    t = logic_flags(0, al & i);
   }
 }
 
-// TEST AX, imm16
-opcode <<0xA9:8, iv:16>> {
+// TEST AX, imm
+opcode <<0xA9:8, immv i>> {
   name test;
-  reg ax;
-  imm16 iv;
+  fmt = "$gpr[acc],$i";
   sem {
-    result = ax & imm;
-    set_flags_logic(result, 16);
+    t = logic_flags(v, gpr[acc] & i:value & mask(v));
+  }
+}
+
+// INC r
+opcode <<0b01000:5, r:3>> {
+  where BITS < 64;
+  name inc;
+  fmt = "$gpr[ov]";
+  sem {
+    gpr[ov] = inc_op(v, gpr[ov]);
+  }
+}
+
+// DEC r
+opcode <<0b01001:5, r:3>> {
+  where BITS < 64;
+  name dec;
+  fmt = "$gpr[ov]";
+  sem {
+    gpr[ov] = dec_op(v, gpr[ov]);
+  }
+}
+
+opcode <<0xFE:8, rmb m>> {
+  where m:r == 0;
+  name inc;
+  fmt = "$m";
+  sem {
+    m:operand = inc_op(0, m:operand);
+  }
+}
+
+opcode <<0xFE:8, rmb m>> {
+  where m:r == 1;
+  name dec;
+  fmt = "$m";
+  sem {
+    m:operand = dec_op(0, m:operand);
+  }
+}
+
+opcode <<0xFF:8, rmv m>> {
+  where m:r == 0;
+  name inc;
+  fmt = "$m";
+  sem {
+    m:operand = inc_op(v, m:operand);
+  }
+}
+
+opcode <<0xFF:8, rmv m>> {
+  where m:r == 1;
+  name dec;
+  fmt = "$m";
+  sem {
+    m:operand = dec_op(v, m:operand);
+  }
+}
+
+// TEST r/m, imm
+opcode <<0xF6:8, rmb m, i:8>> {
+  where m:r == 0;
+  name test;
+  fmt = "$m,$i";
+  sem {
+    t = logic_flags(0, m:operand & i & mask(0));
+  }
+}
+
+opcode <<0xF6:8, rmb m>> {
+  where m:r == 2;
+  name not;
+  fmt = "$m";
+  sem {
+    m:operand = ~m:operand;
+  }
+}
+
+opcode <<0xF6:8, rmb m>> {
+  where m:r == 3;
+  name neg;
+  fmt = "$m";
+  sem {
+    m:operand = sub_flags(0, 0, m:operand, 0);
+  }
+}
+
+opcode <<0xF6:8, rmb m>> {
+  where m:r == 4;
+  name mul;
+  fmt = "$m";
+  sem {
+    mul_op(0, m:operand);
+  }
+}
+
+opcode <<0xF6:8, rmb m>> {
+  where m:r == 5;
+  name imul;
+  fmt = "$m";
+  sem {
+    imul_op(0, m:operand);
+  }
+}
+
+opcode <<0xF6:8, rmb m>> {
+  where m:r == 6;
+  name div;
+  fmt = "$m";
+  sem {
+    div_op(0, m:operand);
+  }
+}
+
+opcode <<0xF6:8, rmb m>> {
+  where m:r == 7;
+  name idiv;
+  fmt = "$m";
+  sem {
+    idiv_op(0, m:operand);
+  }
+}
+
+// TEST r/m, imm
+opcode <<0xF7:8, rmv m, immv i>> {
+  where m:r == 0;
+  name test;
+  fmt = "$m,$i";
+  sem {
+    t = logic_flags(v, m:operand & i:value & mask(v));
+  }
+}
+
+opcode <<0xF7:8, rmv m>> {
+  where m:r == 2;
+  name not;
+  fmt = "$m";
+  sem {
+    m:operand = ~m:operand;
+  }
+}
+
+opcode <<0xF7:8, rmv m>> {
+  where m:r == 3;
+  name neg;
+  fmt = "$m";
+  sem {
+    m:operand = sub_flags(v, 0, m:operand, 0);
+  }
+}
+
+opcode <<0xF7:8, rmv m>> {
+  where m:r == 4;
+  name mul;
+  fmt = "$m";
+  sem {
+    mul_op(v, m:operand);
+  }
+}
+
+opcode <<0xF7:8, rmv m>> {
+  where m:r == 5;
+  name imul;
+  fmt = "$m";
+  sem {
+    imul_op(v, m:operand);
+  }
+}
+
+opcode <<0xF7:8, rmv m>> {
+  where m:r == 6;
+  name div;
+  fmt = "$m";
+  sem {
+    div_op(v, m:operand);
+  }
+}
+
+opcode <<0xF7:8, rmv m>> {
+  where m:r == 7;
+  name idiv;
+  fmt = "$m";
+  sem {
+    idiv_op(v, m:operand);
+  }
+}
+
+// IMUL r, r/m, imm, 80186+
+opcode <<0x69:8, rmv m, immv i>> {
+  name imul;
+  fmt = "$gpr[gv],$m,$i";
+  sem {
+    gpr[gv] = imul_flags(v, sext(m:operand, width(v)) * sext(i:value, width(v)));
+  }
+}
+
+// IMUL r, r/m, imm, 80186+
+opcode <<0x6B:8, rmv m, i:8/signed>> {
+  name imul;
+  fmt = "$gpr[gv],$m,$i";
+  sem {
+    gpr[gv] = imul_flags(v, sext(m:operand, width(v)) * sext(i, width(v)));
+  }
+}
+
+table shift {
+  0 rol,
+  1 ror,
+  2 rcl,
+  3 rcr,
+  4 shl,
+  5 shr,
+  7 sar,
+}
+
+opcode <<0xD0:8, rmb m>> {
+  name shift[m:r];
+  fmt = "$m,1";
+  sem {
+    m:operand = shift_op(m:r, 0, m:operand, 1);
+  }
+}
+
+opcode <<0xD1:8, rmv m>> {
+  name shift[m:r];
+  fmt = "$m,1";
+  sem {
+    m:operand = shift_op(m:r, v, m:operand, 1);
+  }
+}
+
+opcode <<0xD2:8, rmb m>> {
+  name shift[m:r];
+  fmt = "$m,cl";
+  sem {
+    m:operand = shift_op(m:r, 0, m:operand, cl);
+  }
+}
+
+opcode <<0xD3:8, rmv m>> {
+  name shift[m:r];
+  fmt = "$m,cl";
+  sem {
+    m:operand = shift_op(m:r, v, m:operand, cl);
+  }
+}
+
+opcode <<0xC0:8, rmb m, i:8>> {
+  name shift[m:r];
+  fmt = "$m,$i";
+  sem {
+    m:operand = shift_op(m:r, 0, m:operand, i);
+  }
+}
+
+opcode <<0xC1:8, rmv m, i:8>> {
+  name shift[m:r];
+  fmt = "$m,$i";
+  sem {
+    m:operand = shift_op(m:r, v, m:operand, i);
+  }
+}
+
+// CBW: AX = AL
+opcode <<0x98:8>> {
+  where v == 1;
+  name cbw;
+  sem {
+    ax = sext(al, 8);
+  }
+}
+
+// CWD: DX:AX = AX
+opcode <<0x99:8>> {
+  where v == 1;
+  name cwd;
+  sem {
+    dx = ax >> 15 ? 0xFFFF : 0;
   }
 }
 
 // ============================================================================
-// SHIFT AND ROTATE INSTRUCTIONS
+// DECIMAL
 // ============================================================================
-// SHL/SAL r/m8, 1
-opcode <<0xD0:8, mod:2, 0b100:3, rm:3>> {
-  name shl;
-  rm8 modrm16[mod, rm];
-  lit 1;
+opcode <<0x27:8>> {
+  where BITS < 64;
+  name daa;
   sem {
-    val = read_rm8(mod, rm, dsp);
-    CF = val >> 7 & 1;
-    result = val << 1 & 0xFF;
-    OF = result >> 7 ^ CF;
-    set_flags_logic(result, 8);
-    write_rm8(mod, rm, dsp, result);
+    x = al;
+    c = CF;
+    CF = 0;
+    if ((x & 0x0F) > 9 || AF) {
+      al = al + 6;
+      CF = c | x + 6 > 0xFF;
+      AF = 1;
+    }
+    if (x > 0x99 || c) {
+      al = al + 0x60;
+      CF = 1;
+    } else {
+      CF = 0;
+    }
+    szp(0, al);
   }
 }
 
-// SHL/SAL r/m8, CL
-opcode <<0xD2:8, mod:2, 0b100:3, rm:3>> {
-  name shl;
-  rm8 modrm16[mod, rm];
-  reg cl;
+opcode <<0x2F:8>> {
+  where BITS < 64;
+  name das;
   sem {
-    count = cl & 0x1F;
-    if (count > 0) {
-      val = read_rm8(mod, rm, dsp);
-      CF = val >> 8 - count & 1;
-      result = val << count & 0xFF;
-      set_flags_logic(result, 8);
-      write_rm8(mod, rm, dsp, result);
+    x = al;
+    c = CF;
+    b = 0;
+    if ((x & 0x0F) > 9 || AF) {
+      al = al - 6;
+      b = c | x < 6;
+      AF = 1;
+    }
+    CF = b;
+    if (x > 0x99 || c) {
+      al = al - 0x60;
+      CF = 1;
+    }
+    szp(0, al);
+  }
+}
+
+opcode <<0x37:8>> {
+  where BITS < 64;
+  name aaa;
+  sem {
+    if ((al & 0x0F) > 9 || AF) {
+      ax = ax + 0x106;
+      AF = 1;
+      CF = 1;
+    } else {
+      AF = 0;
+      CF = 0;
+    }
+    al = al & 0x0F;
+  }
+}
+
+opcode <<0x3F:8>> {
+  where BITS < 64;
+  name aas;
+  sem {
+    if ((al & 0x0F) > 9 || AF) {
+      ax = ax - 0x106;
+      AF = 1;
+      CF = 1;
+    } else {
+      AF = 0;
+      CF = 0;
+    }
+    al = al & 0x0F;
+  }
+}
+
+// AAM, the base is 10
+opcode <<0xD4:8, i:8>> {
+  where BITS < 64;
+  name aam;
+  fmt = "$i";
+  sem {
+    if (i == 0) {
+      trap(0);
+    }
+    x = al;
+    ah = x / i;
+    al = x % i;
+    szp(0, al);
+  }
+}
+
+// AAD
+opcode <<0xD5:8, i:8>> {
+  where BITS < 64;
+  name aad;
+  fmt = "$i";
+  sem {
+    r = al + ah * i & 0xFF;
+    ax = r;
+    szp(0, r);
+  }
+}
+
+// ============================================================================
+// STRINGS
+// ============================================================================
+opcode <<0xA4:8>> {
+  name movsb;
+  sem {
+    movs_op(0);
+  }
+}
+
+opcode <<0xA5:8>> {
+  where v == 1;
+  name movsw;
+  sem {
+    movs_op(1);
+  }
+}
+
+opcode <<0xA6:8>> {
+  name cmpsb;
+  sem {
+    cmps_op(0);
+  }
+}
+
+opcode <<0xA7:8>> {
+  where v == 1;
+  name cmpsw;
+  sem {
+    cmps_op(1);
+  }
+}
+
+opcode <<0xAA:8>> {
+  name stosb;
+  sem {
+    stos_op(0);
+  }
+}
+
+opcode <<0xAB:8>> {
+  where v == 1;
+  name stosw;
+  sem {
+    stos_op(1);
+  }
+}
+
+opcode <<0xAC:8>> {
+  name lodsb;
+  sem {
+    lods_op(0);
+  }
+}
+
+opcode <<0xAD:8>> {
+  where v == 1;
+  name lodsw;
+  sem {
+    lods_op(1);
+  }
+}
+
+opcode <<0xAE:8>> {
+  name scasb;
+  sem {
+    scas_op(0);
+  }
+}
+
+opcode <<0xAF:8>> {
+  where v == 1;
+  name scasw;
+  sem {
+    scas_op(1);
+  }
+}
+
+// 80186+
+opcode <<0x6C:8>> {
+  name insb;
+  sem {
+    if (!done()) {
+      store(0, linear(0, gpr[a * 32 + 7]), port_in(0, dx));
+      string_step(0, 7);
+      more();
     }
   }
 }
 
-// SHR r/m8, 1
-opcode <<0xD0:8, mod:2, 0b101:3, rm:3>> {
-  name shr;
-  rm8 modrm16[mod, rm];
-  lit 1;
+opcode <<0x6D:8>> {
+  where v == 1;
+  name insw;
   sem {
-    val = read_rm8(mod, rm, dsp);
-    CF = val & 1;
-    result = val >> 1;
-    OF = val >> 7 & 1;
-    set_flags_logic(result, 8);
-    write_rm8(mod, rm, dsp, result);
-  }
-}
-
-// SHR r/m8, CL
-opcode <<0xD2:8, mod:2, 0b101:3, rm:3>> {
-  name shr;
-  rm8 modrm16[mod, rm];
-  reg cl;
-  sem {
-    count = cl & 0x1F;
-    if (count > 0) {
-      val = read_rm8(mod, rm, dsp);
-      CF = val >> count - 1 & 1;
-      result = val >> count;
-      set_flags_logic(result, 8);
-      write_rm8(mod, rm, dsp, result);
+    if (!done()) {
+      store(1, linear(0, gpr[a * 32 + 7]), port_in(1, dx));
+      string_step(1, 7);
+      more();
     }
   }
 }
 
-// SAR r/m8, 1
-opcode <<0xD0:8, mod:2, 0b111:3, rm:3>> {
-  name sar;
-  rm8 modrm16[mod, rm];
-  lit 1;
+opcode <<0x6E:8>> {
+  name outsb;
   sem {
-    val = read_rm8(mod, rm, dsp);
-    CF = val & 1;
-    result = (int8_t)val >> 1 & 0xFF;
-    OF = 0;
-    set_flags_logic(result, 8);
-    write_rm8(mod, rm, dsp, result);
+    if (!done()) {
+      port_out(0, dx, source(0));
+      string_step(0, 6);
+      more();
+    }
   }
 }
 
-// ROL r/m8, 1
-opcode <<0xD0:8, mod:2, 0b000:3, rm:3>> {
-  name rol;
-  rm8 modrm16[mod, rm];
-  lit 1;
+opcode <<0x6F:8>> {
+  where v == 1;
+  name outsw;
   sem {
-    val = read_rm8(mod, rm, dsp);
-    CF = val >> 7 & 1;
-    result = (val << 1 | CF) & 0xFF;
-    OF = result >> 7 ^ CF;
-    write_rm8(mod, rm, dsp, result);
-  }
-}
-
-// ROR r/m8, 1
-opcode <<0xD0:8, mod:2, 0b001:3, rm:3>> {
-  name ror;
-  rm8 modrm16[mod, rm];
-  lit 1;
-  sem {
-    val = read_rm8(mod, rm, dsp);
-    CF = val & 1;
-    result = (val >> 1 | CF << 7) & 0xFF;
-    OF = result >> 7 ^ result >> 6 & 1;
-    write_rm8(mod, rm, dsp, result);
-  }
-}
-
-// RCL r/m8, 1
-opcode <<0xD0:8, mod:2, 0b010:3, rm:3>> {
-  name rcl;
-  rm8 modrm16[mod, rm];
-  lit 1;
-  sem {
-    val = read_rm8(mod, rm, dsp);
-    old_cf = CF;
-    CF = val >> 7 & 1;
-    result = (val << 1 | old_cf) & 0xFF;
-    OF = result >> 7 ^ CF;
-    write_rm8(mod, rm, dsp, result);
-  }
-}
-
-// RCR r/m8, 1
-opcode <<0xD0:8, mod:2, 0b011:3, rm:3>> {
-  name rcr;
-  rm8 modrm16[mod, rm];
-  lit 1;
-  sem {
-    val = read_rm8(mod, rm, dsp);
-    old_cf = CF;
-    CF = val & 1;
-    result = (val >> 1 | old_cf << 7) & 0xFF;
-    OF = result >> 7 ^ result >> 6 & 1;
-    write_rm8(mod, rm, dsp, result);
+    if (!done()) {
+      port_out(1, dx, source(1));
+      string_step(1, 6);
+      more();
+    }
   }
 }
 
 // ============================================================================
-// CONTROL TRANSFER INSTRUCTIONS
+// CONTROL TRANSFER
 // ============================================================================
-// --- Unconditional jumps ---
-// JMP rel8 (short)
-opcode <<0xEB:8, rel8 m>> {
-  name jmp;
-  target m:offs;
-  sem {
-    ip = ip + target + 2;
-  }
-}
-
-// JMP rel16 (near)
-opcode <<0xE9:8, rel16 m>> {
-  name jmp;
-  target m:offs;
-  sem {
-    ip = ip + target + 3;
-  }
-}
-
-// JMP r/m16 (indirect near)
-opcode <<0xFF:8, modrm16 m>> {
-  where m:r == 0b100;
-  name jmp;
-  target m:operand;
-  sem {
-    ip = target;
-  }
-}
-
-// JMP ptr16:16 (far direct)
-opcode <<0xEA:8, dsp:16, segment:16>> {
-  name jmp;
-  // far segment:dsp;  // v0 display format - needs v1 update
-  sem {
-    cs = segment;
-    ip = dsp;
-  }
-}
-
-// JMP m16:16 (far indirect)
-opcode <<0xFF:8, mod:2, 0b101:3, rm:3>> {
-  where mod != 0b11;
-  name jmp;
-  far modrm16[mod, rm];
-  sem {
-    addr = effective_address(mod, rm, dsp);
-    ip = mem16[addr];
-    cs = mem16[addr + 2];
-  }
-}
-
-// --- Conditional jumps ---
 table jcc {
-  0b0000 jo,
-  0b0001 jno,
-  0b0010 jb,
-  0b0011 jnb,
-  0b0100 je,
-  0b0101 jne,
-  0b0110 jbe,
-  0b0111 jnbe,
-  0b1000 js,
-  0b1001 jns,
-  0b1010 jp,
-  0b1011 jnp,
-  0b1100 jl,
-  0b1101 jnl,
-  0b1110 jle,
-  0b1111 jnle,
+  0 jo,
+  1 jno,
+  2 jb,
+  3 jae,
+  4 je,
+  5 jne,
+  6 jbe,
+  7 ja,
+  8 js,
+  9 jns,
+  10 jp,
+  11 jnp,
+  12 jl,
+  13 jge,
+  14 jle,
+  15 jg,
 }
 
-// Aliases
+// Other names
 alias jc jb;
-alias jnc jnb;
+alias jnae jb;
+alias jnc jae;
+alias jnb jae;
 alias jz je;
 alias jnz jne;
 alias jna jbe;
-alias ja jnbe;
+alias jnbe ja;
 alias jpe jp;
 alias jpo jnp;
-alias jng jle;
-alias jg jnle;
 alias jnge jl;
-alias jge jnl;
+alias jnl jge;
+alias jng jle;
+alias jnle jg;
+
 // Jcc rel8
-opcode <<0b0111:4, cc:4, rel8 m>> {
-  name jcc[cc];
-  target m:offs;
+opcode <<0x7:4, c:4, d:8/signed>> {
+  name jcc[c];
+  u64 rel8 = next + d;
+  fmt = "$rel8";
   sem {
-    take = false;
-    switch (cc) {
-      case 0b0000:
-        take = OF == 1;
-      case 0b0001:
-        take = OF == 0;
-      case 0b0010:
-        take = CF == 1;
-      case 0b0011:
-        take = CF == 0;
-      case 0b0100:
-        take = ZF == 1;
-      case 0b0101:
-        take = ZF == 0;
-      case 0b0110:
-        take = CF == 1 || ZF == 1;
-      case 0b0111:
-        take = CF == 0 && ZF == 0;
-      case 0b1000:
-        take = SF == 1;
-      case 0b1001:
-        take = SF == 0;
-      case 0b1010:
-        take = PF == 1;
-      case 0b1011:
-        take = PF == 0;
-      case 0b1100:
-        take = SF != OF;
-      case 0b1101:
-        take = SF == OF;
-      case 0b1110:
-        take = ZF == 1 || SF != OF;
-      case 0b1111:
-        take = ZF == 0 && SF == OF;
-    }
-    if (take) {
-      ip = ip + target + 2;
+    if (condition(c)) {
+      pc = rel8;
     }
   }
 }
 
-// --- LOOP instructions ---
-// LOOP rel8
-opcode <<0xE2:8, rel8 m>> {
-  name loop;
-  target m:offs;
+// JMP rel8
+opcode <<0xEB:8, d:8/signed>> {
+  name jmp;
+  u64 rel8 = next + d;
+  fmt = "$rel8";
   sem {
-    cx = cx - 1 & 0xFFFF;
-    if (cx != 0) {
-      ip = ip + target + 2;
-    }
+    pc = rel8;
   }
 }
 
-// LOOPE/LOOPZ rel8
-opcode <<0xE1:8, rel8 m>> {
-  name loope;
-  target m:offs;
+// JMP rel16
+opcode <<0xE9:8, d:16/signed>> {
+  where BITS == 16;
+  name jmp;
+  u64 rel16 = next + d;
+  fmt = "$rel16";
   sem {
-    cx = cx - 1 & 0xFFFF;
-    if (cx != 0 && ZF == 1) {
-      ip = ip + target + 2;
-    }
+    pc = rel16;
   }
 }
 
-alias loopz loope;
-// LOOPNE/LOOPNZ rel8
-opcode <<0xE0:8, rel8 m>> {
-  name loopne;
-  target m:offs;
-  sem {
-    cx = cx - 1 & 0xFFFF;
-    if (cx != 0 && ZF == 0) {
-      ip = ip + target + 2;
-    }
-  }
-}
-
-alias loopnz loopne;
-// JCXZ rel8
-opcode <<0xE3:8, rel8 m>> {
-  name jcxz;
-  target m:offs;
-  sem {
-    if (cx == 0) {
-      ip = ip + target + 2;
-    }
-  }
-}
-
-// --- CALL ---
-// CALL rel16 (near)
-opcode <<0xE8:8, rel16 m>> {
+// CALL rel16
+opcode <<0xE8:8, d:16/signed>> {
+  where BITS == 16;
   name call;
-  target m:offs;
+  u64 rel16 = next + d;
+  fmt = "$rel16";
   sem {
-    push16(ip + 3);
-    ip = ip + target + 3;
+    push(stack, next);
+    pc = rel16;
   }
 }
 
-// CALL r/m16 (indirect near)
-opcode <<0xFF:8, modrm16 m>> {
-  where m:r == 0b010;
+// CALL r/m
+opcode <<0xFF:8, rmn m>> {
+  where m:r == 2;
   name call;
-  target m:operand;
+  fmt = "$m";
   sem {
-    push16(ip);
-    ip = target;
+    t = m:operand;
+    push(stack, next);
+    pc = t;
   }
 }
 
-// CALL ptr16:16 (far direct)
-opcode <<0x9A:8, dsp:16, segment:16>> {
+// JMP r/m
+opcode <<0xFF:8, rmn m>> {
+  where m:r == 4;
+  name jmp;
+  fmt = "$m";
+  sem {
+    pc = m:operand;
+  }
+}
+
+// CALL far
+opcode <<0x9A:8, o:16, s:16>> {
+  where BITS == 16;
   name call;
-  // far segment:dsp;  // v0 display format - needs v1 update
+  fmt = "$s :$o";
   sem {
-    push16(cs);
-    push16(ip + 5);
-    cs = segment;
-    ip = dsp;
+    push(1, cs);
+    push(1, next);
+    cs = s;
+    pc = o;
   }
 }
 
-// --- RET ---
-// RET (near)
+// JMP far
+opcode <<0xEA:8, o:16, s:16>> {
+  where BITS == 16;
+  name jmp;
+  fmt = "$s :$o";
+  sem {
+    cs = s;
+    pc = o;
+  }
+}
+
+// CALL far m16:16
+opcode <<0xFF:8, mm m>> {
+  where BITS == 16 && m:r == 3;
+  name call;
+  fmt = "dword ptr $m";
+  sem {
+    o = load(1, linear(m:sg, m:ea));
+    s = load(1, linear(m:sg, m:ea + 2));
+    push(1, cs);
+    push(1, next);
+    cs = s;
+    pc = o;
+  }
+}
+
+// JMP far m16:16
+opcode <<0xFF:8, mm m>> {
+  where BITS == 16 && m:r == 5;
+  name jmp;
+  fmt = "dword ptr $m";
+  sem {
+    o = load(1, linear(m:sg, m:ea));
+    cs = load(1, linear(m:sg, m:ea + 2));
+    pc = o;
+  }
+}
+
+// RET
 opcode <<0xC3:8>> {
   name ret;
   sem {
-    ip = pop16();
+    pc = pop(stack);
   }
 }
 
-// RET imm16 (near, pop extra bytes)
-opcode <<0xC2:8, iv:16>> {
+// RET n
+opcode <<0xC2:8, n:16>> {
   name ret;
-  imm16 iv;
+  fmt = "$n";
   sem {
-    ip = pop16();
-    sp = sp + imm & 0xFFFF;
+    pc = pop(stack);
+    gpr[stack * 32 + 4] = gpr[stack * 32 + 4] + n;
   }
 }
 
-// RETF (far)
+// RETF
 opcode <<0xCB:8>> {
+  where BITS == 16;
   name retf;
   sem {
-    ip = pop16();
-    cs = pop16();
+    pc = pop(1);
+    cs = pop(1);
   }
 }
 
-// RETF imm16 (far, pop extra bytes)
-opcode <<0xCA:8, iv:16>> {
+// RETF n
+opcode <<0xCA:8, n:16>> {
+  where BITS == 16;
   name retf;
-  imm16 iv;
+  fmt = "$n";
   sem {
-    ip = pop16();
-    cs = pop16();
-    sp = sp + imm & 0xFFFF;
+    pc = pop(1);
+    cs = pop(1);
+    sp = sp + n;
   }
 }
 
-// --- INT ---
-// INT 3 (breakpoint)
+opcode <<0xE0:8, d:8/signed>> {
+  name loopne;
+  u64 rel8 = next + d;
+  fmt = "$rel8";
+  sem {
+    count = gpr[a * 32 + 1] - 1 & mask(a);
+    gpr[a * 32 + 1] = count;
+    if (count != 0 && !ZF) {
+      pc = rel8;
+    }
+  }
+}
+
+opcode <<0xE1:8, d:8/signed>> {
+  name loope;
+  u64 rel8 = next + d;
+  fmt = "$rel8";
+  sem {
+    count = gpr[a * 32 + 1] - 1 & mask(a);
+    gpr[a * 32 + 1] = count;
+    if (count != 0 && ZF) {
+      pc = rel8;
+    }
+  }
+}
+
+opcode <<0xE2:8, d:8/signed>> {
+  name loop;
+  u64 rel8 = next + d;
+  fmt = "$rel8";
+  sem {
+    count = gpr[a * 32 + 1] - 1 & mask(a);
+    gpr[a * 32 + 1] = count;
+    if (count != 0) {
+      pc = rel8;
+    }
+  }
+}
+
+opcode <<0xE3:8, d:8/signed>> {
+  where a == 1;
+  name jcxz;
+  u64 rel8 = next + d;
+  fmt = "$rel8";
+  sem {
+    if (cx == 0) {
+      pc = rel8;
+    }
+  }
+}
+
+// INT 3
 opcode <<0xCC:8>> {
   name int3;
   sem {
-    push16(flags);
-    push16(cs);
-    push16(ip);
-    IF = 0;
-    TF = 0;
-    cs = mem16[0x0000C];
-    ip = mem16[0x0000E];
+    interrupt(3);
   }
 }
 
-// INT imm8
-opcode <<0xCD:8, vector:8>> {
+// INT n
+opcode <<0xCD:8, n:8>> {
   name int;
-  imm8 vector;
+  fmt = "$n";
   sem {
-    push16(flags);
-    push16(cs);
-    push16(ip);
-    IF = 0;
-    TF = 0;
-    cs = mem16[vector * 4 + 2];
-    ip = mem16[vector * 4];
+    interrupt(n);
   }
 }
 
-// INTO (INT 4 if OF=1)
+// INTO
 opcode <<0xCE:8>> {
+  where BITS < 64;
   name into;
   sem {
-    if (OF == 1) {
-      push16(flags);
-      push16(cs);
-      push16(ip);
-      IF = 0;
-      TF = 0;
-      cs = mem16[0x00012];
-      ip = mem16[0x00010];
+    if (OF) {
+      interrupt(4);
     }
   }
 }
 
 // IRET
 opcode <<0xCF:8>> {
+  where BITS == 16;
   name iret;
   sem {
-    ip = pop16();
-    cs = pop16();
-    flags = pop16();
+    pc = pop(1);
+    cs = pop(1);
+    set_flags(pop(1));
   }
 }
 
-// ============================================================================
-// STRING INSTRUCTIONS
-// ============================================================================
-// MOVSB
-opcode <<0xA4:8>> {
-  name movsb;
+// BOUND, 80186+
+opcode <<0x62:8, mm m>> {
+  where BITS < 64 && v == 1;
+  name bound;
+  fmt = "$gpr[gv],dword ptr $m";
   sem {
-    mem8[es::di] = mem8[ds::si];
-    if (DF == 0) {
-      si = si + 1 & 0xFFFF;
-      di = di + 1 & 0xFFFF;
-    } else {
-      si = si - 1 & 0xFFFF;
-      di = di - 1 & 0xFFFF;
-    }
-  }
-}
-
-// MOVSW
-opcode <<0xA5:8>> {
-  name movsw;
-  sem {
-    mem16[es::di] = mem16[ds::si];
-    if (DF == 0) {
-      si = si + 2 & 0xFFFF;
-      di = di + 2 & 0xFFFF;
-    } else {
-      si = si - 2 & 0xFFFF;
-      di = di - 2 & 0xFFFF;
-    }
-  }
-}
-
-// CMPSB
-opcode <<0xA6:8>> {
-  name cmpsb;
-  sem {
-    a = mem8[ds::si];
-    b = mem8[es::di];
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-    if (DF == 0) {
-      si = si + 1 & 0xFFFF;
-      di = di + 1 & 0xFFFF;
-    } else {
-      si = si - 1 & 0xFFFF;
-      di = di - 1 & 0xFFFF;
-    }
-  }
-}
-
-// CMPSW
-opcode <<0xA7:8>> {
-  name cmpsw;
-  sem {
-    a = mem16[ds::si];
-    b = mem16[es::di];
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-    if (DF == 0) {
-      si = si + 2 & 0xFFFF;
-      di = di + 2 & 0xFFFF;
-    } else {
-      si = si - 2 & 0xFFFF;
-      di = di - 2 & 0xFFFF;
-    }
-  }
-}
-
-// SCASB
-opcode <<0xAE:8>> {
-  name scasb;
-  sem {
-    a = al;
-    b = mem8[es::di];
-    result = a - b;
-    set_flags_sub(a, b, result, 8);
-    if (DF == 0) {
-      di = di + 1 & 0xFFFF;
-    } else {
-      di = di - 1 & 0xFFFF;
-    }
-  }
-}
-
-// SCASW
-opcode <<0xAF:8>> {
-  name scasw;
-  sem {
-    a = ax;
-    b = mem16[es::di];
-    result = a - b;
-    set_flags_sub(a, b, result, 16);
-    if (DF == 0) {
-      di = di + 2 & 0xFFFF;
-    } else {
-      di = di - 2 & 0xFFFF;
-    }
-  }
-}
-
-// LODSB
-opcode <<0xAC:8>> {
-  name lodsb;
-  sem {
-    al = mem8[ds::si];
-    if (DF == 0) {
-      si = si + 1 & 0xFFFF;
-    } else {
-      si = si - 1 & 0xFFFF;
-    }
-  }
-}
-
-// LODSW
-opcode <<0xAD:8>> {
-  name lodsw;
-  sem {
-    ax = mem16[ds::si];
-    if (DF == 0) {
-      si = si + 2 & 0xFFFF;
-    } else {
-      si = si - 2 & 0xFFFF;
-    }
-  }
-}
-
-// STOSB
-opcode <<0xAA:8>> {
-  name stosb;
-  sem {
-    mem8[es::di] = al;
-    if (DF == 0) {
-      di = di + 1 & 0xFFFF;
-    } else {
-      di = di - 1 & 0xFFFF;
-    }
-  }
-}
-
-// STOSW
-opcode <<0xAB:8>> {
-  name stosw;
-  sem {
-    mem16[es::di] = ax;
-    if (DF == 0) {
-      di = di + 2 & 0xFFFF;
-    } else {
-      di = di - 2 & 0xFFFF;
+    x = sext(gpr[gv], width(v));
+    if (x < sext(load(v, linear(m:sg, m:ea)), width(v)) || x > sext(load(v, linear(m:sg, m:ea + (1 << v))), width(v))) {
+      interrupt(5);
     }
   }
 }
 
 // ============================================================================
-// FLAG CONTROL INSTRUCTIONS
+// INPUT AND OUTPUT
 // ============================================================================
+macro port_in(s, port) {
+  value = in8(port);
+  for (i = 1; i < 1 << s; i++) {
+    value = value | in8(port + i) << 8 * i;
+  }
+  return value;
+}
+
+macro port_out(s, port, value) {
+  for (i = 0; i < 1 << s; i++) {
+    out8(port + i, value >> 8 * i);
+  }
+}
+
+opcode <<0xE4:8, n:8>> {
+  name in;
+  fmt = "al,$n";
+  sem {
+    al = port_in(0, n);
+  }
+}
+
+opcode <<0xE5:8, n:8>> {
+  name in;
+  fmt = "$gpr[pacc],$n";
+  sem {
+    gpr[pacc] = port_in(pv, n);
+  }
+}
+
+opcode <<0xE6:8, n:8>> {
+  name out;
+  fmt = "$n,al";
+  sem {
+    port_out(0, n, al);
+  }
+}
+
+opcode <<0xE7:8, n:8>> {
+  name out;
+  fmt = "$n,$gpr[pacc]";
+  sem {
+    port_out(pv, n, gpr[pacc]);
+  }
+}
+
+opcode <<0xEC:8>> {
+  name in;
+  fmt = "al,dx";
+  sem {
+    al = port_in(0, dx);
+  }
+}
+
+opcode <<0xED:8>> {
+  name in;
+  fmt = "$gpr[pacc],dx";
+  sem {
+    gpr[pacc] = port_in(pv, dx);
+  }
+}
+
+opcode <<0xEE:8>> {
+  name out;
+  fmt = "dx,al";
+  sem {
+    port_out(0, dx, al);
+  }
+}
+
+opcode <<0xEF:8>> {
+  name out;
+  fmt = "dx,$gpr[pacc]";
+  sem {
+    port_out(pv, dx, gpr[pacc]);
+  }
+}
+
+// ============================================================================
+// FLAGS AND CONTROL
+// ============================================================================
+opcode <<0x9E:8>> {
+  name sahf;
+  sem {
+    flags = flags & 0xFF00 | ah & 0xD5;
+  }
+}
+
+opcode <<0x9F:8>> {
+  name lahf;
+  sem {
+    ah = get_flags();
+  }
+}
+
+opcode <<0xF5:8>> {
+  name cmc;
+  sem {
+    CF = !CF;
+  }
+}
+
 opcode <<0xF8:8>> {
   name clc;
   sem {
@@ -2205,27 +2238,6 @@ opcode <<0xF9:8>> {
   name stc;
   sem {
     CF = 1;
-  }
-}
-
-opcode <<0xF5:8>> {
-  name cmc;
-  sem {
-    CF = CF ^ 1;
-  }
-}
-
-opcode <<0xFC:8>> {
-  name cld;
-  sem {
-    DF = 0;
-  }
-}
-
-opcode <<0xFD:8>> {
-  name std;
-  sem {
-    DF = 1;
   }
 }
 
@@ -2243,288 +2255,29 @@ opcode <<0xFB:8>> {
   }
 }
 
-opcode <<0x9E:8>> {
-  name sahf;
+opcode <<0xFC:8>> {
+  name cld;
   sem {
-    // Load AH into low byte of flags;
-
-    flags = flags & 0xFF00 | ah;
+    DF = 0;
   }
 }
 
-opcode <<0x9F:8>> {
-  name lahf;
+opcode <<0xFD:8>> {
+  name std;
   sem {
-    // Store low byte of flags into AH;
-
-    ah = flags & 0xFF;
+    DF = 1;
   }
 }
 
-// ============================================================================
-// I/O INSTRUCTIONS
-// ============================================================================
-// IN AL, imm8
-opcode <<0xE4:8, port:8>> {
-  name in;
-  reg al;
-  port8 port;
-  sem {
-    al = io_in8(port);
-  }
+opcode <<0x9B:8>> {
+  name fwait;
+  sem { }
 }
 
-// IN AX, imm8
-opcode <<0xE5:8, port:8>> {
-  name in;
-  reg ax;
-  port8 port;
-  sem {
-    ax = io_in16(port);
-  }
-}
-
-// IN AL, DX
-opcode <<0xEC:8>> {
-  name in;
-  reg al;
-  reg dx;
-  sem {
-    al = io_in8(dx);
-  }
-}
-
-// IN AX, DX
-opcode <<0xED:8>> {
-  name in;
-  reg ax;
-  reg dx;
-  sem {
-    ax = io_in16(dx);
-  }
-}
-
-// OUT imm8, AL
-opcode <<0xE6:8, port:8>> {
-  name out;
-  port8 port;
-  reg al;
-  sem {
-    io_out8(port, al);
-  }
-}
-
-// OUT imm8, AX
-opcode <<0xE7:8, port:8>> {
-  name out;
-  port8 port;
-  reg ax;
-  sem {
-    io_out16(port, ax);
-  }
-}
-
-// OUT DX, AL
-opcode <<0xEE:8>> {
-  name out;
-  reg dx;
-  reg al;
-  sem {
-    io_out8(dx, al);
-  }
-}
-
-// OUT DX, AX
-opcode <<0xEF:8>> {
-  name out;
-  reg dx;
-  reg ax;
-  sem {
-    io_out16(dx, ax);
-  }
-}
-
-// INSB (80186+)
-opcode <<0x6C:8>> {
-  name insb;
-  sem {
-    mem8[es::di] = io_in8(dx);
-    if (DF == 0) {
-      di = di + 1 & 0xFFFF;
-    } else {
-      di = di - 1 & 0xFFFF;
-    }
-  }
-}
-
-// INSW (80186+)
-opcode <<0x6D:8>> {
-  name insw;
-  sem {
-    mem16[es::di] = io_in16(dx);
-    if (DF == 0) {
-      di = di + 2 & 0xFFFF;
-    } else {
-      di = di - 2 & 0xFFFF;
-    }
-  }
-}
-
-// OUTSB (80186+)
-opcode <<0x6E:8>> {
-  name outsb;
-  sem {
-    io_out8(dx, mem8[ds::si]);
-    if (DF == 0) {
-      si = si + 1 & 0xFFFF;
-    } else {
-      si = si - 1 & 0xFFFF;
-    }
-  }
-}
-
-// OUTSW (80186+)
-opcode <<0x6F:8>> {
-  name outsw;
-  sem {
-    io_out16(dx, mem16[ds::si]);
-    if (DF == 0) {
-      si = si + 2 & 0xFFFF;
-    } else {
-      si = si - 2 & 0xFFFF;
-    }
-  }
-}
-
-// ============================================================================
-// MISCELLANEOUS INSTRUCTIONS
-// ============================================================================
-// HLT
+// HLT: stays here
 opcode <<0xF4:8>> {
   name hlt;
   sem {
-    halted = true;
+    pc = pc;
   }
 }
-
-// WAIT
-opcode <<0x9B:8>> {
-  name wait;
-  sem {
-    wait_for_fpu();
-  }
-}
-
-// ESC (FPU escape)
-opcode <<0b11011:5, op:3, mod:2, op2:3, rm:3>> {
-  name esc;
-  op op;
-  rm16 modrm16[mod, rm];
-  sem {
-    fpu_execute(op, op2, mod, rm);
-  }
-}
-
-// LOCK prefix is handled above
-// AAA - ASCII Adjust After Addition
-opcode <<0x37:8>> {
-  name aaa;
-  sem {
-    if ((al & 0x0F) > 9 || AF == 1) {
-      al = al + 6 & 0xFF;
-      ah = ah + 1 & 0xFF;
-      AF = 1;
-      CF = 1;
-    } else {
-      AF = 0;
-      CF = 0;
-    }
-    al = al & 0x0F;
-  }
-}
-
-// AAS - ASCII Adjust After Subtraction
-opcode <<0x3F:8>> {
-  name aas;
-  sem {
-    if ((al & 0x0F) > 9 || AF == 1) {
-      al = al - 6 & 0xFF;
-      ah = ah - 1 & 0xFF;
-      AF = 1;
-      CF = 1;
-    } else {
-      AF = 0;
-      CF = 0;
-    }
-    al = al & 0x0F;
-  }
-}
-
-// DAA - Decimal Adjust After Addition
-opcode <<0x27:8>> {
-  name daa;
-  sem {
-    old_al = al;
-    old_cf = CF;
-    CF = 0;
-    if ((al & 0x0F) > 9 || AF == 1) {
-      al = al + 6 & 0xFF;
-      CF = old_cf || al < old_al;
-      AF = 1;
-    } else {
-      AF = 0;
-    }
-    if (old_al > 0x99 || old_cf == 1) {
-      al = al + 0x60 & 0xFF;
-      CF = 1;
-    }
-    set_flags_logic(al, 8);
-    CF = CF;
-    // restore CF;
-
-  }
-}
-
-// DAS - Decimal Adjust After Subtraction
-opcode <<0x2F:8>> {
-  name das;
-  sem {
-    old_al = al;
-    old_cf = CF;
-    CF = 0;
-    if ((al & 0x0F) > 9 || AF == 1) {
-      al = al - 6 & 0xFF;
-      CF = old_cf || al > old_al;
-      AF = 1;
-    } else {
-      AF = 0;
-    }
-    if (old_al > 0x99 || old_cf == 1) {
-      al = al - 0x60 & 0xFF;
-      CF = 1;
-    }
-    set_flags_logic(al, 8);
-    CF = CF;
-  }
-}
-
-// AAM - ASCII Adjust After Multiply
-opcode <<0xD4:8, 0x0A:8>> {
-  name aam;
-  sem {
-    ah = al / 10;
-    al = al % 10;
-    set_flags_logic(al, 8);
-  }
-}
-
-// AAD - ASCII Adjust Before Division
-opcode <<0xD5:8, 0x0A:8>> {
-  name aad;
-  sem {
-    al = ah * 10 + al & 0xFF;
-    ah = 0;
-    set_flags_logic(al, 8);
-  }
-}
-

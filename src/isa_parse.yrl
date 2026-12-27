@@ -211,6 +211,13 @@ mode_def -> mode id '<<' bit_pattern '>>' '{' '}' :
     #mode{line=line('$1'), name=name('$2'), pattern='$4' }.
 mode_def -> mode id '<<' bit_pattern '>>' '{' mode_list '}' :
     #mode{line=line('$1'), name=name('$2'), pattern='$4', body='$7'}.
+%% mode mem(mod,rm): fields with these names where the mode is used
+mode_def -> mode id '(' params ')' '<<' bit_pattern '>>' '{' mode_list '}' :
+    #mode{line=line('$1'), name=name('$2'), pattern='$7', params='$4', body='$10'}.
+mode_def -> mode id '(' params ')' '{' mode_list '}' :
+    #mode{line=line('$1'), name=name('$2'), params='$4', body='$7'}.
+mode_def -> mode id '{' mode_list '}' :
+    #mode{line=line('$1'), name=name('$2'), body='$4'}.
 mode_def -> mode id '<<' bit_pattern '>>' '(' params ')' '{' mode_list '}' :
     #mode{line=line('$1'), name=name('$2'), pattern='$4', params='$7', body='$10'}.
 
@@ -295,6 +302,9 @@ opcode_stmt -> name dst ';' :
 opcode_stmt -> name int ';' :
     {name, line('$1'), "int"}.
 opcode_stmt -> fmt '=' string ';' : {fmt,value('$3')}.
+opcode_stmt -> name vid '[' mode_ref ']'  ';' :
+    {name, line('$1'), {lookup, name('$2'), {var, element(1,value('$4')) ++ "." ++
+						 element(2,value('$4'))}}}.
 opcode_stmt -> name vid '[' vid ']'  ';' :
     {name, line('$1'), {lookup, name('$2'), {var, name('$4')}}}.
 
@@ -445,6 +455,7 @@ prefix_body -> prefix_stmt : ['$1'].
 prefix_body -> prefix_body prefix_stmt : '$1' ++ ['$2'].
 
 prefix_stmt -> id '=' expr ';' : {name('$1'), '$3'}.
+prefix_stmt -> name id ';' : {name, name('$2')}.
 prefix_stmt ->  comment : '$1'.
     
 %% ============================================================================
@@ -495,9 +506,16 @@ const_def -> const id '=' expr :
 %% Include/extend/override
 %% ============================================================================
 
+include_def -> include string ';' :
+    #include{line=line('$1'), filename=value('$2')}.
 include_def -> include string :
     #include{line=line('$1'), filename=value('$2')}.
 
+%% extend reg ax : u32 as eax { eax : 31..0; }
+extend_def -> extend reg rid ':' type id rid '{' overlay_list '}' :
+    {extend_reg, line('$1'), name('$3'), '$5', name('$7'), '$9'}.
+extend_def -> extend cpu id '{' cpu_body '}' :
+    #cpu{line=line('$1'), name=name('$3'), body='$5'}.
 extend_def -> extend table vid '{' table_entries '}' :
     #extend_table{line=line('$1'), name=name('$3'), entries='$5'}.
 extend_def -> extend table vid '{' table_entries ',' '}' :

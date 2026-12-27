@@ -6,12 +6,18 @@
 %%%    6800 and z80 are compared with the transistors, when trasim is in the
 %%%    code path. riscv32 and arm32 are compared with what the GNU assembler
 %%%    makes, and run C programs, priv/test/prog.c, with the same output as
-%%%    on a PC.
+%%%    on a PC. So are the three for x86, and single instructions are compared
+%%%    with what a real processor did.
 %%% @end
 
 -module(isa_cpu_tests).
 
 -include_lib("eunit/include/eunit.hrl").
+
+%% for priv/test/x86.escript
+-export([run/2, same/3, changed/2, start/1]).
+%% the bus in run/2
+-export([read/3, write/3]).
 
 file(Name) ->
     Dir = filename:dirname(filename:dirname(code:which(?MODULE))),
@@ -42,6 +48,10 @@ program_test_() ->
     [{File, {timeout, 60, fun() -> program(Sim, File) end}} ||
 	{Sim,File} <- [{riscv32_sim,"riscv32-O0.bin"},
 		       {riscv32_sim,"riscv32-O2.bin"},
+		       {x86_32_sim,"x86_32-O0.bin"},
+		       {x86_32_sim,"x86_32-O2.bin"},
+		       {x86_64_sim,"x86_64-O0.bin"},
+		       {x86_64_sim,"x86_64-O2.bin"},
 		       {arm32_sim,"arm32-O0.bin"},
 		       {arm32_sim,"arm32-O2.bin"}]].
 
@@ -63,6 +73,91 @@ loop(Sim, S, N) when N > 0 ->
 	true -> S1;
 	false -> loop(Sim, S1, N-1)
     end.
+
+%% bytes <tab> text
+x86_text_test_() ->
+    [{Cpu, {timeout, 60, fun() -> x86_text(Dis, Asm, Cpu++".lst") end}} ||
+	{Cpu,Dis,Asm} <- [{"x86_16",x86_16_dis,x86_16_asm},
+			  {"x86_32",x86_32_dis,x86_32_asm},
+			  {"x86_64",x86_64_dis,x86_64_asm}]].
+
+x86_text(Dis, Asm, List) ->
+    [begin
+	 [Hex,Text] = binary:split(Line, <<"\t">>),
+	 Bin = binary:decode_hex(Hex),
+	 {Instr,<<>>} = Dis:decode(Bin),
+	 ?assertEqual({Hex,Bin}, {Hex,Asm:encode(Instr)}),
+	 ?assertEqual({Hex,binary_to_list(Text)}, {Hex,Dis:format(Instr, 0)}),
+	 {ok,#{code := Code}} = Asm:string([" ",Text,"\n"]),
+	 ?assertEqual({Text,[{0,Bin}]}, {Text,Code})
+     end || Line <- lines(List)].
+
+x86_processor_test_() ->
+    [{Cpu, {timeout, 60,
+	    fun() ->
+		    {ok,Tests} = file:consult(file(Cpu++".cpu")),
+		    ?assert(length(Tests) > 200),
+		    [begin
+			 Sim = run(Cpu, {binary:decode_hex(Hex),Regs,Flags}),
+			 ?assert(same(Regs, Sim, Want), {Hex,Regs,Flags,Sim,Want})
+		     end || {Hex,Regs,Flags,Want} <- Tests]
+	    end}} || Cpu <- ["x86_16","x86_32","x86_64"]].
+
+%% One instruction, with the memory as in priv/test/x86_step.c:
+%% {Regs,Flags,PC,[{Address,Value}],Wraps}, {trap,N}, or outside when it uses
+%% something else. Wraps is true when a word was at the end of a segment.
+run(Cpu, {Code,Regs,Flags}) ->
+    {Sim,Names,F,More} =
+	case Cpu of
+	    "x86_16" -> {x86_16_sim,[ax,cx,dx,bx,sp,bp,si,di],flags,segments()};
+	    "x86_32" -> {x86_32_sim,[eax,ecx,edx,ebx,esp,ebp,esi,edi],eflags,
+			 #{ pc => start(32) }};
+	    "x86_64" -> {x86_64_sim,[rax,rcx,rdx,rbx,rsp,rbp,rsi,rdi,r8,r9,r10,r11,
+				     r12,r13,r14,r15],rflags,#{ pc => start(64) }}
+	end,
+    S = Sim:new(#{ load => [{16#20000,Code}],
+		   bus => {?MODULE,#{ used => [], written => #{} }},
+		   regs => maps:merge(More, maps:from_list(
+					      [{F,Flags}|lists:zip(Names, Regs)])) }),
+    try Sim:step(S) of
+	{ok,S1} ->
+	    {_,#{used := Used,written := W}} = Sim:bus(S1),
+	    case Cpu =/= "x86_16" orelse
+		lists:all(fun(R) -> Sim:reg(R, S1) =:= maps:get(R, More) end,
+			  maps:keys(More)) of
+		true ->
+		    {[Sim:reg(R, S1) || R <- Names],Sim:reg(F, S1),Sim:reg(pc, S1),
+		     [{A,V} || {A,V} <- lists:sort(maps:to_list(W)), V =/= fill(A)],
+		     [] =/= [A || A <- Used, A band 16#FFFF =:= 0,
+				  lists:member(A-1, Used)]};
+		false -> outside
+	    end;
+	{error,{trap,N,_}} -> {trap,N}
+    catch throw:outside -> outside end.
+
+segments() -> #{ cs => 16#2000, ds => 16#3000, es => 16#4000, ss => 16#5000 }.
+
+start(16) -> 0;
+start(_) -> 16#20000.
+
+same(Regs0, {Regs,Flags,PC,Memory,_}, Want) ->
+    {Changed,Flags1,Mask,PC1,Memory1} = Want,
+    {changed(Regs0, Regs),Flags band Mask,PC,Memory} =:= {Changed,Flags1,PC1,Memory1};
+same(_, _, _) -> false.
+
+changed(Before, After) ->
+    [{N,B} || {N,{A,B}} <- lists:enumerate(0, lists:zip(Before, After)), A =/= B].
+
+fill(A) -> ((A*167 + (A bsr 8)*59) bxor (A bsr 3)) band 255.
+
+read(A, _, B=#{used := Used}) when is_integer(A), A >= 16#30000, A < 16#60000 ->
+    {maps:get(A, maps:get(written, B), fill(A)),B#{ used := [A|Used] }};
+read(_, _, _) -> throw(outside).
+
+write(A, V, B=#{used := Used,written := W})
+  when is_integer(A), A >= 16#30000, A < 16#60000 ->
+    B#{ used := [A|Used], written := W#{ A => V } };
+write(_, _, _) -> throw(outside).
 
 transistors_test_() ->
     [{Cpu, {timeout, 120,

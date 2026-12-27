@@ -121,7 +121,7 @@
 -record(prefix,
 	{
 	 line :: integer(),
-	 pattern :: [{integer(),integer()}],
+	 pattern :: [bit_pattern()],
 	 body   :: [prefix_stmt()]
 	}).
 
@@ -258,6 +258,9 @@
 	 aliases = [] :: [{Name::string(), Value::string()}],
 	 options = #{} :: #{ string() => integer() | string() },
 	 pseudos = [] :: [#pseudo{}],
+	 %% with prefixes isa_flex_generate is used, see there
+	 prefixes = [] :: [#prefix{}],
+	 zero_extend = [] :: [string()],          %% overlays
 	 insns = [] :: [term()],                  %% #insn{}
 	 skipped = [] :: [{Line::integer(), Reason::term()}]
 	}).
@@ -273,7 +276,8 @@
 
 %% One way to write an instruction. An opcode is many when a mode has when
 %% clauses, or when the name is from a table.
-%% bits: {fixed,Value,Size,Opts} | {var,Name,Size,Opts}
+%% bits: {fixed,Value,Size,Opts} | {var,Name,Size,Opts} |
+%%       {ext,Name,Mode,[Field | integer()]}    isa_flex_generate
 -record(insn,
 	{
 	 line :: integer(),
@@ -287,6 +291,8 @@
 	 scope = #scope{} :: #scope{},
 	 stmts = [] :: [stmt()],                  %% operands and variables
 	 guards = [] :: [iodata()],               %% Erlang code
+	 known = #{} :: #{ string() => integer() },
+	 template = [] :: [term()],               %% isa_flex_generate
 	 %% {text,S}: S when the bit is set
 	 suffix = [] :: [{string() | integer(), {table|text,string()}}],
 	 fmt :: undefined | string(),

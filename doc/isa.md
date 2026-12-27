@@ -781,6 +781,69 @@ text. `alias sl r10;` is one more name for the assembler.
 `pseudo` instructions are expanded by the assembler. With many of the same name
 the first with a `where` that is true is used.
 
+### Prefixes
+
+A prefix gives values to fields, that are 0 without it. The fields can be used
+everywhere: in constants, conditions, text and `sem`.
+
+```
+prefix <<0x66:8>> { name data16; opsize = 1; }
+prefix <<0b0100:4, rex_w:1, rex_r:1, rex_x:1, rex_b:1>> {
+    name rex;
+    rex = 1;
+    last = 1;       // no other prefix after it
+}
+prefix <<0xF0:8>> { name lock; lock = 1; any = 1; }
+
+const v = rex_w ? 3 : (opsize ? 1 : 2);   // operand size
+
+opcode <<0x98:8>> { where v == 3; name cdqe; sem { rax = sext(eax, 32); } }
+```
+
+- The assembler writes them in the order they are defined.
+- Those that are used are in the term: `{movsb,[{prefix,[{rep,2}]}]}`. In the text
+  they are only there when the operands do not show them: `rep movsb`, but
+  `add ax,bx`.
+- A prefix that the instruction does not use is an instruction of its own.
+  With `any = 1` it is a part of all instructions (`lock add ..`).
+- With prefixes the back ends are made by `isa_flex_generate`. There a mode
+  is a function, not one instruction for each variant.
+
+### Modes with parameters
+
+A mode can use fields from where it is used, and other modes:
+
+```
+mode memory(mod, rm) {
+    when mod == 1 && rm == 4: <<sib s, d:8/signed>>
+        fmt = "[$s+$d]";
+        u64 addr ea = s:ea + d;
+    ..
+}
+mode rmb <<mod:2, r:3, rm:3>> {
+    when mod == 3: ..
+    when mod != 3: <<memory a>>
+        fmt = "byte ptr $a";
+        mem operand = mem8[a:ea];
+}
+```
+
+The first variant with a condition that is true is used.
+
+### One description from another
+
+`include "x86_16.isa";` takes everything from the other file. What comes later
+with the same name replaces a `const`, `mode`, `macro` or the prefix with the
+same bytes, also for the opcodes that are included. `extend table`, `extend reg`
+and `extend cpu` add to what is there. An opcode with a `where` that can not
+be true, `where BITS < 64`, is dropped.
+
+### In sem, for machines like x86
+
+- `next` is the address of the next instruction.
+- `trap(n)` stops: `step/1` returns `{error,{trap,N,PC}}` and nothing is changed.
+- `macro code_address(pc)` is where the code is, when that is not `pc`.
+
 ### Options in the header
 
 - `insnsize = 32;` instructions are read as 32-bit units, in the byte order of
@@ -815,6 +878,22 @@ eunit:test(isa_cpu_tests).     %% 6800, z80, riscv32 and arm32
 
 `priv/test` has instructions with the bytes from the GNU assembler, and a C
 program for riscv32 and arm32 with the output it has on a PC.
+
+### Verification of x86 against a processor
+
+`priv/test/x86.escript` makes random instructions, runs each of them on the
+processor in the computer with the trap flag (`x86_step.c`, Linux, in 16, 32 and
+64-bit mode) and compares registers, defined flags, memory and the address of
+the next instruction with the simulator. Two of each kind are saved in
+`priv/test/*.cpu` for `isa_cpu_tests`, that needs no x86 processor.
+
+    make -C priv/test processor N=100 SEED=7
+    make -C priv/test lists                   # text and bytes, with GNU as
+
+Not in the simulators, or not compared: x87, MMX and SSE; system instructions
+(only assembler and disassembler); segment limits, protection, alignment and
+canonical addresses; interrupts, except in real mode; the prefix 66 on near
+jumps and calls. 32 and 64 bits have flat memory.
 
 ### Verification against transistors
 

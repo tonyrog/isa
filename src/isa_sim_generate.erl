@@ -10,21 +10,28 @@
 
 -module(isa_sim_generate).
 
--export([source/1]).
+-export([source/1, pc_bits/1, mask/1]).
 
 -include("../include/isa.hrl").
 
 -spec source(#isa{}) -> {ModuleName::string(), binary()}.
+source(I=#isa{prefixes=[_|_]}) ->
+    Mod = isa:module(I, "_sim"),
+    {Exec, Skipped} = isa_flex_generate:sim(I),
+    source(Mod, I, Skipped, [head(Mod, I, 15), Exec, memory(I)]);
 source(I) ->
     Mod = isa:module(I, "_sim"),
     {Clauses, Skipped} = clauses(I),
     Size = lists:max([8] ++ [Bits || #insn{size=Bits} <- I#isa.insns]) div 8,
+    source(Mod, I, Skipped, [head(Mod, I, Size), exec(Clauses), memory(I)]).
+
+source(Mod, I, Skipped, Code) ->
     {Mod, unicode:characters_to_binary(
 	    ["%%% Generated from the ", I#isa.machine,
 	     " description by isa_sim_generate. Do not edit\n",
-	     [io_lib:format("%% line ~w not here: ~0p~n", [L,R]) ||
+	     [io_lib:format("%% line ~w not here: ~0kp~n", [L,R]) ||
 		 {L,R} <- I#isa.skipped ++ Skipped],
-	     isa:layout([head(Mod, I, Size), exec(Clauses), memory(I)])])}.
+	     isa:layout(Code)])}.
 
 %% A function for each instruction, one with all of them takes minutes to
 %% compile
@@ -67,7 +74,7 @@ head(Mod, I, Size) ->
      "-export([new/0,new/1,step/1,run/2]).\n"
      "-export([regs/1,reg/2,set/3,cycles/1,writes/1]).\n"
      "-export([peek/2,poke/3,mem/1,bus/1,bus/2]).\n"
-     "-compile([nowarn_unused_vars,nowarn_unused_function]).\n",
+     "-compile([nowarn_unused_vars,nowarn_unused_function,nowarn_opportunistic]).\n",
      %% the types of the registers are followed through all instructions, for
      %% many minutes when there are many of them
      "-compile(no_ssa_opt).\n"
@@ -81,10 +88,10 @@ head(Mod, I, Size) ->
      "maps:get(mem,Opts,#{}),maps:get(load,Opts,[])),"
      "maps:fold(fun(R,V,S)->set(R,V,S)end,"
      "#s{mem=Mem,bus=maps:get(bus,Opts,none)},maps:get(regs,Opts,#{})).\n",
-     "step(S=#s{pc=PC})->"
+     [["step(S=#s{pc=PC})->"
      "case exec(",isa:swap("code(PC,"++integer_to_list(Size)++",S)", I),",S#s{writes=[]})of "
      "{ok,S1}->{ok,S1#s{pc=S1#s.npc}};"
-     "illegal->{error,{illegal,PC,peek(PC,S)}}end.\n"
+     "illegal->{error,{illegal,PC,peek(PC,S)}}end.\n"] || I#isa.prefixes =:= []],
      "run(0,S)->{ok,S};"
      "run(N,S)->case step(S)of {ok,S1}->run(N-1,S1);"
      "{error,Reason}->{error,Reason,S}end.\n"
@@ -149,13 +156,19 @@ get_reg([$',Name,$'], I) ->
 set_reg([$',Name,$'], I) ->
     case I#isa.overlays of
 	#{ Name := {Reg,Hi,Lo} } ->
-	    ["S#s{'",Reg,"'=(S#s.'",Reg,"' band bnot(",mask(Hi-Lo+1)," bsl ",
-	     integer_to_list(Lo),"))bor((V band ",mask(Hi-Lo+1),")bsl ",
-	     integer_to_list(Lo),")}"];
+	    case lists:member(Name, I#isa.zero_extend) of
+		true -> ["S#s{'",Reg,"'=V band ",mask(Hi-Lo+1),"}"];
+		false -> set_bits(Reg, Hi, Lo)
+	    end;
 	_ ->
 	    {_,Bits} = lists:keyfind(Name, 1, I#isa.regs),
 	    ["S#s{'",Name,"'=V band ",mask(Bits),"}"]
     end.
+
+set_bits(Reg, Hi, Lo) ->
+	    ["S#s{'",Reg,"'=(S#s.'",Reg,"' band bnot(",mask(Hi-Lo+1)," bsl ",
+	     integer_to_list(Lo),"))bor((V band ",mask(Hi-Lo+1),")bsl ",
+	     integer_to_list(Lo),")}"].
 
 memory(I) ->
     Mask = mask(I#isa.addrsize),
@@ -168,7 +181,7 @@ memory(I) ->
      "none->poke(A,V,S1);"
      "{Mod,B}->case Mod:write(A,V,B)of "
      "memory->poke(A,V,S1);B1->S1#s{bus={Mod,B1}}end end.\n",
-     [wide(N, I#isa.endian) || N <- [16,32]]].
+     [wide(N, I#isa.endian) || N <- [16,32|[64 || I#isa.prefixes =/= []]]]].
 
 wide(N, Endian) ->
     [T,H] = [integer_to_list(X) || X <- [N,N div 2]],

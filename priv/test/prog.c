@@ -1,4 +1,4 @@
-/* Run by isa_cpu_tests in the simulators for riscv32 and arm32. The words
+/* Run by isa_cpu_tests in the simulators for riscv32, arm32 and x86. The words
  * written at 0x80000 are to be what it prints on a PC, prog.out.
  * The Makefile has how it is compiled.
  */
@@ -42,6 +42,10 @@ int main(void){
 #ifndef NATIVE
 #ifdef __riscv
 __asm__(".section .init\n.globl _start\n_start: li sp,0x70000\n call main\n1: j 1b\n");
+#elif defined(__x86_64__)
+__asm__(".section .init\n.globl _start\n_start: mov $0x70000,%esp\n call main\n1: jmp 1b\n");
+#elif defined(__i386__)
+__asm__(".section .init\n.globl _start\n_start: mov $0x70000,%esp\n call main\n1: jmp 1b\n");
 #else
 __asm__(".section .init\n.globl _start\n_start: mov sp,#0x70000\n bl main\n1: b 1b\n");
 #endif

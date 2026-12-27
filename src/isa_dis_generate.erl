@@ -29,12 +29,14 @@ to_file(IsaFile, OutputFile) ->
     end.
 
 -spec source(#isa{}) -> {ModuleName::string(), binary()}.
+source(I=#isa{prefixes=[_|_]}) ->
+    isa_flex_generate:dis(I);
 source(I) ->
     Mod = isa:module(I, "_dis"),
     {Mod, unicode:characters_to_binary(
 	    ["%%% Generated from the ", I#isa.machine,
 	     " description by isa_dis_generate. Do not edit\n",
-	     [io_lib:format("%% line ~w not here: ~0p~n", [L,R]) ||
+	     [io_lib:format("%% line ~w not here: ~0kp~n", [L,R]) ||
 		 {L,R} <- I#isa.skipped],
 	     isa:layout(
 	       ["-module(",Mod,").\n"
@@ -50,12 +52,12 @@ source(I) ->
 		%% PC is the address of the instruction
 		"format(Instr)->format(Instr,0).\n"
 		"format(Instr,PC)->isa_asm:format(Instr,PC,syntax(),",
-		io_lib:format("~0p", [isa_asm_generate:info(I)]),").\n"
+		io_lib:format("~0kp", [isa_asm_generate:info(I)]),").\n"
 		"list(_,<<>>)->ok;"
 		"list(PC,Bin)->"
 		"{Text,Rest}=case decode(Bin)of "
 		"{error,_}->isa_asm:data(Bin,",integer_to_list(isa:unit(I) div 8),
-		",",io_lib:format("~0p", [isa_asm_generate:info(I)]),");"
+		",",io_lib:format("~0kp", [isa_asm_generate:info(I)]),");"
 		"{Instr,Rest0}->{format(Instr,PC),Rest0}end,"
 		"N=byte_size(Bin)-byte_size(Rest),"
 		"Bytes=[io_lib:format(\"~2.16.0b \",[X])||"
@@ -65,7 +67,7 @@ source(I) ->
 		",PC,",integer_to_list(3*max_bytes(I)),
 		",lists:flatten(Bytes),Text]),"
 		"list(PC+N,Rest).\n",
-		io_lib:format("syntax()->~0p.\n",
+		io_lib:format("syntax()->~0kp.\n",
 			      [isa_asm_generate:syntax(I)])])])}.
 
 max_bytes(I) ->

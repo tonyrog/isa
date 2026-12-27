@@ -32,6 +32,8 @@
 
 -export([string/2, file/2]).
 -export([format/4, data/3, scan_template/1]).
+%% for isa_flex
+-export([spaces/1, text/4, calc_value/3, solve/3, after_name/2, expr/1, eval/3]).
 
 -include("../include/isa.hrl").
 
@@ -49,9 +51,13 @@ file(Mod, File) ->
 -spec string(module(), string()) -> result().
 string(Mod, Text) ->
     Info = info(Mod:info()),
-    Syntax = maps:groups_from_list(
-	       fun({Name,_}) -> Name end, fun({_,Form}) -> Form end,
-	       lists:append([names(Form, Info) || Form <- Mod:syntax()])),
+    Syntax = case Mod:syntax() of
+		 {_,_}=Flex -> {flex,Mod,isa_flex:prepare(Flex, Info)};
+		 Forms ->
+		     maps:groups_from_list(
+		       fun({Name,_}) -> Name end, fun({_,Form}) -> Form end,
+		       lists:append([names(Form, Info) || Form <- Forms]))
+	     end,
     try
 	Lines = [{L, scan(string:trim(Line, trailing, "\r"))} ||
 		    {L,Line} <- lists:enumerate(
@@ -63,7 +69,8 @@ string(Mod, Text) ->
 				       {New, Acc1} = sizes(S, Syntax, Info, Acc),
 				       {lists:reverse(New, Out), Acc1}
 			       end, {[],{0,#{}}}, Stmts),
-	Code = [emit(S, Mod, Info, Syms) || S <- lists:reverse(Sized)],
+	Code = [emit(S, case Syntax of {flex,_,_} -> Syntax; _ -> Mod end,
+		     Info, Syms) || S <- lists:reverse(Sized)],
 	{ok, #{ code => segments(Code), symbols => Syms }}
     catch
 	throw:{asm,L,Reason} -> {error,{L,Reason}}
@@ -196,6 +203,11 @@ size({L,{insn,Forms}}, _, _, {A,Syms}) ->
     {{A,L,{insn,Form,Es}}, {A+element(2,Form),Syms}}.
 
 %% A statement can be many instructions
+sizes({L,{insn,Name,Ts}}, {flex,Mod,Syntax}, Info, {A,Syms}) ->
+    case isa_flex:assemble(Mod, Name, Ts, A, Syntax, any, {Info,Syms}) of
+	{ok,Bin} -> {[{A,L,{flex,Name,Ts,byte_size(Bin)}}], {A+byte_size(Bin),Syms}};
+	error -> throw({asm,L,{operand,Name}})
+    end;
 sizes({L,{insn,Name,Ts}}, Syntax, Info, Acc={A,Syms}) ->
     Forms = maps:get(Name, Syntax, []),
     case [{F,Es} || F={_,_,_,Template,_} <- Forms,
@@ -381,6 +393,17 @@ field({calc,_,Cases,Signed}, X, PC) ->
     first([calc(C, X, PC, Signed) || C <- Cases] ++ [range]);
 field(_, _, _) -> range.
 
+%% All fields that give the value: [[{I,Value}]]
+solve({field,I,Size,any}, X, _) ->
+    [[{I,X band ((1 bsl Size)-1)}] || X >= -(1 bsl (Size-1)), X < 1 bsl Size];
+solve({field,I,Size,Sign}, X, _) -> [[{I,V}] || {ok,V} <- [range(X, Size, Sign)]];
+solve({calc,How,Cases,Signed}, X, PC) ->
+    lists:usort([Fs || Y <- case How of
+				{address,N} -> [X, X + (1 bsl N), X - (1 bsl N)];
+				_ -> [X]
+			    end,
+		       C <- Cases, {fields,Fs} <- [calc(C, Y, PC, Signed)]]).
+
 %% {fields,[{I,Value}]} for a value, isa_asm_generate has what a case is
 calc({Known,P,B,Sign,Runs}, X, PC, Signed) ->
     V0 = Sign*(X - P*PC - B),
@@ -417,6 +440,11 @@ range(_, _, _) -> range.
 %%
 
 emit({A,_,none}, _, _, _) -> {A,[]};
+emit({A,L,{flex,Name,Ts,Size}}, {flex,Mod,Syntax}, Info, Syms) ->
+    case isa_flex:assemble(Mod, Name, Ts, A, Syntax, Size, {Info,Syms}) of
+	{ok,Bin} -> {A,Bin};
+	error -> throw({asm,L,{range,Name}})
+    end;
 emit({A,_,{res,N}}, _, _, _) -> {A,binary:copy(<<0>>, N)};
 emit({A,L,{data,Bits,Es}}, _, #{endian := Endian}, Syms) ->
     {A, [begin
@@ -738,23 +766,29 @@ text({arg,{set,I,T}}, Vs, _, #{names := Names}) ->
     lists:join(",", [proplists:get_value(N, maps:get(T, Names), "?") ||
 			N <- lists:seq(0, bit_length(Set)-1),
 			Set band (1 bsl N) =/= 0]);
-text({arg,{calc,How,Cases,_}}, Vs, PC, Info) ->
-    case [C || C={Known,_,_,_,_} <- Cases,
-	       lists:all(fun({I,V}) -> maps:get(I, Vs) =:= V end, Known)] of
-	[{_,P,B,Sign,Runs}|_] ->
-	    V = P*PC + B +
-		Sign*lists:sum([((maps:get(I, Vs) bsr Lo) band ((1 bsl K)-1))*W ||
-				   {I,Lo,K,W} <- Runs]),
+text({arg,Calc={calc,How,_,_}}, Vs, PC, Info) ->
+    case calc_value(Calc, Vs, PC) of
+	false -> "?";
+	V ->
 	    case How of
 		{address,N} -> hex(V band ((1 bsl N)-1), N, Info);
 		signed -> integer_to_list(V);
 		Size -> hex(V, Size, Info)
-	    end;
-	[] -> "?"
+	    end
     end;
 text({id,Id}, _, _, _) -> Id;
 text({int,N}, _, _, _) -> integer_to_list(N);
 text(C, _, _, _) -> [C].
+
+calc_value({calc,_,Cases,_}, Vs, PC) ->
+    case [C || C={Known,_,_,_,_} <- Cases,
+	       lists:all(fun({I,V}) -> maps:get(I, Vs) =:= V end, Known)] of
+	[{_,P,B,Sign,Runs}|_] ->
+	    P*PC + B +
+		Sign*lists:sum([((maps:get(I, Vs) bsr Lo) band ((1 bsl K)-1))*W ||
+				   {I,Lo,K,W} <- Runs]);
+	[] -> false
+    end.
 
 bit_length(0) -> 0;
 bit_length(N) -> 1 + bit_length(N bsr 1).

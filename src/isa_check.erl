@@ -27,7 +27,7 @@
 -include("../include/isa.hrl").
 
 file(File) ->
-    case isa_parse:file(File) of
+    case isa:defs_in(File) of
 	{ok,Defs} -> defs(Defs);
 	{error,_} ->
 	    {ok,Bin} = file:read_file(File),
@@ -67,26 +67,44 @@ part(Part, N, Defs, Errs) ->
 defs(Defs) ->
     I = #isa{insns=Insns} = isa:model(Defs),
     Ops = [Op || Op=#opcode{} <- Defs],
-    Sim = [try isa_sem:insn(X, I) of _ -> ok
-	   catch throw:{sem,Line,Reason} -> {Line,Reason} end || X <- Insns],
+    Flex = I#isa.prefixes =/= [],
+    Sim = case Flex of
+	      true ->
+		  {_,Not} = isa_flex_generate:sim(I),
+		  Not ++ lists:duplicate(length(Insns)-length(Not), ok);
+	      false ->
+		  [try isa_sem:insn(X, I) of _ -> ok
+		   catch throw:{sem,Line,Reason} -> {Line,Reason} end || X <- Insns]
+	  end,
     #{ opcodes => length(Ops),
        decode => length(lists:usort([L || #insn{line=L} <- Insns])),
        insns => length(Insns),
-       asm => length([1 || [_] <- maps:values(
+       asm => asm(Flex, I),
+       sem => length([1 || #opcode{body=B} <- Ops,
+			   lists:keymember(sem, 1, B)]),
+       cycles => length([1 || #insn{cycles=C} <- Insns, C =/= undefined]),
+       sim => length([1 || ok <- Sim]),
+       overlap => overlap([X#insn{bits=prefix(X, I) ++ X#insn.bits} || X <- Insns]),
+       skipped => why(I#isa.skipped),
+       not_sim => why([E || E={_,_} <- Sim]) }.
+
+%% The fields from prefixes, as if they were bits
+prefix(#insn{known=Known}, I) ->
+    [case Known of
+	 #{ F := V } -> {fixed,V,8,{big,unsigned}};
+	 _ -> {var,F,8,{big,unsigned}}
+     end || F <- isa_flex_generate:fields(I)].
+
+asm(true, I) -> length(I#isa.insns);
+asm(false, I) ->
+    length([1 || [_] <- maps:values(
 				    maps:groups_from_list(
 				      fun({Name,_,_,Args,_}) ->
 					      {Name,[case A of
 							 {T,Fs} -> {T,[case F of {const,_} -> F; _ -> v end || F <- Fs]};
 							 _ -> A
 						     end || A <- Args]} end,
-				      isa_asm_generate:syntax(I)))]),
-       sem => length([1 || #opcode{body=B} <- Ops,
-			   lists:keymember(sem, 1, B)]),
-       cycles => length([1 || #insn{cycles=C} <- Insns, C =/= undefined]),
-       sim => length([1 || ok <- Sim]),
-       overlap => overlap(Insns),
-       skipped => why(I#isa.skipped),
-       not_sim => why([E || E={_,_} <- Sim]) }.
+				      isa_asm_generate:syntax(I)))]).
 
 %% [{Reason,HowMany,FirstLine}]
 why(Es) ->
@@ -98,7 +116,8 @@ why(Es) ->
 %% other placed before it. [{Line1,Line2}]
 overlap(Insns) ->
     Ms = [{L,mask(Bits, 0, 0, 0)} ||
-	     #insn{line=L,bits=Bits,guards=[]} <- Insns],
+	     #insn{line=L,bits=Bits,guards=[]} <- Insns,
+	     not lists:keymember(ext, 1, Bits)],
     lists:usort([{L1,L2} || {I,{L1,A}} <- lists:enumerate(Ms),
 			    {L2,B} <- lists:nthtail(I, Ms), clash(A, B)]).
 

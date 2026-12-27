@@ -26,14 +26,16 @@
 
 -module(isa_sem).
 
--export([insn/2, eval/2, table_regs/2]).
+-export([insn/2, insn/4, access/6, eval/2, table_regs/2]).
 
 -include("../include/isa.hrl").
 
 %% values are Erlang code
 -type code() :: iodata().
 -type ref() :: {val,code()} | {reg,string()} | {mem,integer(),code()} |
-	       {table,string(),code()}.
+	       {table,string(),code()} |
+	       %% functions made by isa_flex_generate, code for the arguments
+	       {shared,Mode::string(),Name::string(),code()}.
 
 -record(env,
 	{
@@ -58,7 +60,34 @@ insn(X=#insn{scope=Scope}, I) ->
 		    fun({Inst,M}, Env) ->
 			    mode(Inst, M, maps:get(Inst, Scope#scope.modes), Env)
 		    end, Env0, X#insn.modes),
-    {P0, Env2} = mode_body(X#insn.stmts, Env1#env { op = fields(Scope) }),
+    {Ps, S} = body(X, Env1#env { op = fields(Scope) }),
+    {[Ps1,Ps], S}.
+
+%% The same, with references for the fields and what is in the modes
+-spec insn(#insn{}, #{ string() => ref() },
+	   #{ {string(),string()} => ref() }, #isa{}) -> {code(), code()}.
+insn(#insn{sem=undefined,line=Line}, _, _, _) ->
+    throw({sem,Line,no_sem});
+insn(X, Op, Modes, I) ->
+    put(isa_sem_var, 0),
+    body(X, #env { s = "S", isa = I, line = X#insn.line, op = Op, modes = Modes }).
+
+%% Read or write Name, that is defined in Stmts
+access(How, Name, Stmts, Op, Modes, I) ->
+    put(isa_sem_var, 0),
+    {P, Env} = mode_body(Stmts, #env { s = "S", isa = I, op = Op, modes = Modes }),
+    Ref = maps:get(Name, Env#env.op),
+    case How of
+	read ->
+	    {P1, C, Env1} = read(Ref, Env),
+	    [P,P1,"{",C,",",Env1#env.s,"}"];
+	write ->
+	    {P1, Env1} = write(Ref, "V", Env),
+	    [P,P1,Env1#env.s]
+    end.
+
+body(X, Env1=#env{isa=I}) ->
+    {P0, Env2} = mode_body(X#insn.stmts, Env1),
     {Ps2, Env3} = lists:mapfoldl(
 		    fun({Pos,E}, Env) ->
 			    {P, Ref, EnvA} = ref(E, Env),
@@ -70,7 +99,7 @@ insn(X=#insn{scope=Scope}, I) ->
 		is_map_key("fetch", I#isa.macros), X#insn.sem =/= undefined],
     {PF, _, EnvF} = stmts(First, Env4),
     {P3, _, Env5} = stmts(X#insn.sem, EnvF),
-    {[Ps1,P0,Ps2,P2,PF,P3], Env5#env.s}.
+    {[P0,Ps2,P2,PF,P3], Env5#env.s}.
 
 fields(#scope{fields=Fs}) ->
     maps:map(fun(_, N) when is_integer(N) -> {val,num(N)};
@@ -356,8 +385,9 @@ write({reg,"cycles"}, C, Env) -> put_state(["cycles=",C], Env);
 write({reg,R}, C, Env=#env{isa=I}) ->
     case I#isa.overlays of
 	#{ R := {Reg,Hi,Lo} } ->
-	    Keep = ((1 bsl reg_bits(Reg,Env))-1) bxor
-		(((1 bsl (Hi-Lo+1))-1) bsl Lo),
+	    ZeroExtend = lists:member(R, I#isa.zero_extend),
+	    Keep = if ZeroExtend -> 0; true -> ((1 bsl reg_bits(Reg,Env))-1) bxor
+		(((1 bsl (Hi-Lo+1))-1) bsl Lo) end,
 	    put_state([field(Reg),"=(",state(Env),"#s.",field(Reg)," band ",
 		       hex(Keep),") bor (",mask(C, Hi-Lo+1)," bsl ",
 		       integer_to_list(Lo),")"], Env);
@@ -370,6 +400,10 @@ write({mem,Width,A}, C, Env) ->
 write({table,T,Ix}, C, Env) ->
     S = new("S"),
     {[S,"=",isa:atom("wt_"++T),"(",Ix,",",C,",",Env#env.s,"),"],
+     Env#env { s = S }};
+write({shared,Mode,Name,Args}, C, Env) ->
+    S = new("S"),
+    {[S,"=mw_",Mode,"_",Name,"(",Args,",",C,",",Env#env.s,"),"],
      Env#env { s = S }};
 write({val,_}, _, Env) -> unsupported({assign,value}, Env).
 
@@ -562,6 +596,10 @@ read({reg,R}, Env=#env{isa=I}) ->
     {[], C, Env};
 read({table,T,Ix}, Env) ->
     {[], [isa:atom("rt_"++T),"(",Ix,",",state(Env),")"], Env};
+read({shared,Mode,Name,Args}, Env) ->
+    [V,S] = [new("V"),new("S")],
+    {["{",V,",",S,"}=mr_",Mode,"_",Name,"(",Args,",",Env#env.s,"),"],
+     V, Env#env { s = S }};
 read({mem,Width,A}, Env) ->
     [V,S] = [new("V"),new("S")],
     {["{",V,",",S,"}=rd",integer_to_list(Width),"(",A,",",Env#env.s,"),"],
@@ -592,6 +630,9 @@ call(#call{line=Line,func={id,Name},args=Args}, Env=#env{isa=I}) ->
 	    [V,S] = [new("V"),new("S")],
 	    {[Ps,"{",V,",",S,"}=in8(",Cs,",",Env1#env.s,"),"], V,
 	     Env1#env { s = S }};
+	%% an exception: step/1 returns {error,{trap,N,PC}}
+	_ when Name =:= "trap", length(Cs) =:= 1 ->
+	    {[Ps,"trap(",Cs,"),"], "0", Env1};
 	_ when Name =:= "out8", length(Cs) =:= 2 ->
 	    S = new("S"),
 	    {[Ps,S,"=out8(",lists:join(",", Cs),",",Env1#env.s,"),"], "0",
@@ -641,6 +682,7 @@ width("mem", Env) -> (Env#env.isa)#isa.wordsize;
 width("mem8", _) -> 8;
 width("mem16", _) -> 16;
 width("mem32", _) -> 32;
+width("mem64", _) -> 64;
 width(Name, Env) -> unsupported({index,Name}, Env).
 
 kind(#op{op=Op}) -> Op;
