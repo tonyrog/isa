@@ -29,9 +29,16 @@ to_file(IsaFile, OutputFile) ->
     end.
 
 -spec source(#isa{}) -> {ModuleName::string(), binary()}.
-source(I=#isa{prefixes=[_|_]}) ->
-    isa_flex_generate:dis(I);
 source(I) ->
+    case isa:flex(I) of
+	true -> flex(I);
+	false -> plain(I)
+    end.
+
+flex(I) ->
+    isa_flex_generate:dis(I).
+
+plain(I) ->
     Mod = isa:module(I, "_dis"),
     {Mod, unicode:characters_to_binary(
 	    ["%%% Generated from the ", I#isa.machine,

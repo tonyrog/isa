@@ -67,7 +67,7 @@ part(Part, N, Defs, Errs) ->
 defs(Defs) ->
     I = #isa{insns=Insns} = isa:model(Defs),
     Ops = [Op || Op=#opcode{} <- Defs],
-    Flex = I#isa.prefixes =/= [],
+    Flex = isa:flex(I),
     Sim = case Flex of
 	      true ->
 		  {_,Not} = isa_flex_generate:sim(I),

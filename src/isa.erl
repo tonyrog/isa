@@ -15,10 +15,11 @@
 
 -module(isa).
 
+-export([expand/2]).
 -export([load/1, defs_in/1, model/1]).
 -export([write/2, write/3, compile/1]).
 -export([module/2, num/1, var/1, atom/1, bin_pattern/1, args/1, guards/1, chain/3,
-	 unit/1, swap/2, swapped/1, names/2, inline/2, free/1, layout/1,
+	 unit/1, flex/1, swap/2, swapped/1, names/2, inline/2, free/1, layout/1,
 	 defs/1, last/1, arg/1, split/1, name_expr/1, bin_field/1, opts/2, bound/1]).
 
 -include("../include/isa.hrl").
@@ -47,13 +48,14 @@ included([], _, Acc) -> {ok,lists:reverse(Acc)}.
 
 -spec model([term()]) -> #isa{}.
 model(Defs) ->
-    I = lists:foldl(fun def/2, #isa{}, Defs),
+    I0 = computed(lists:foldl(fun def/2, #isa{}, Defs)),
+    I = I0#isa { sizes = sizes(Defs) },
     {Insns,Skipped} =
 	lists:foldl(
 	  fun(Op=#opcode{line=Line}, {Is,Ss}) ->
-		  try case I#isa.prefixes of
-			  [] -> insns(Op, I);
-			  _ -> isa_flex_generate:insns(Op, I)
+		  try case flex(I) of
+			  false -> insns(Op, I);
+			  true -> isa_flex_generate:insns(Op, I)
 		      end of
 		      New -> {lists:reverse(New, Is), Ss}
 		  catch
@@ -76,6 +78,8 @@ def(M=#macro{name=Name}, I) ->
 def(#table{name=Name,entries=Es}, I) ->
     T = maps:from_list([{num(K),V} || #entry{key=K,value=V} <- Es]),
     I#isa { tables = (I#isa.tables)#{ Name => T }};
+def({table_of,_,Name,Var,Size,E}, I) ->
+    I#isa { tables = (I#isa.tables)#{ Name => {Var,num(Size),E} }};
 def(#const{name=Name,expr=E}, I) ->
     I#isa { consts = (I#isa.consts)#{ Name => E }};
 def(#alias{name=Name,value=V}, I) ->
@@ -106,6 +110,51 @@ def(P=#prefix{pattern=Pattern}, I) ->
     I#isa { prefixes = [Q || Q=#prefix{pattern=Old} <- I#isa.prefixes,
 			     Key =/= [element(1, F) || F <- Old]] ++ [P] };
 def(_, I) -> I.
+
+sizes(Defs) ->
+    Literals = [{F,length(integer_to_list(N, 2))} ||
+		   #opcode{body=Body} <- Defs, {local,_,F,{num,N,_,_}} <- Body],
+    lists:foldl(
+      fun({F,Size}, M) -> maps:update_with(F, fun(N) -> max(N, Size) end, Size, M) end,
+      #{}, Literals ++ [{F,N} || D <- Defs, P <- case D of
+					 #opcode{pattern=P0} -> [P0];
+					 #mode{pattern=P0} when is_list(P0) -> [P0];
+					 _ -> []
+				     end,
+		     {F,{num,N,_,_},_} <- P, is_list(F)]).
+
+%% table t[i : 13] = expr; has the value for each i as its name, in hexadecimal
+%% when that is how numbers are written
+computed(I) ->
+    Prefix = maps:get("hex", I#isa.options, "$"),
+    I#isa { tables =
+		maps:map(
+		  fun(_, {Var,Size,E0}) ->
+			  E = expand(E0, I),
+			  maps:from_list(
+			    [{N,Prefix ++ string:lowercase(integer_to_list(V, 16))} ||
+				N <- lists:seq(0, (1 bsl Size)-1),
+				V <- [isa_sem:eval(E, #{ Var => N })], V >= 0]);
+		     (_, T) -> T
+		  end, I#isa.tables) }.
+
+%% Macros that are only a return, and constants
+expand(E=#call{func={id,Name},args=As0}, I) ->
+    As = [expand(A, I) || A <- As0],
+    case I#isa.macros of
+	#{ Name := #macro{params=Ps,body=[{return,_,Body}]} } ->
+	    replace(expand(Body, I), maps:from_list(lists:zip(Ps, As)));
+	_ -> E#call{args=As}
+    end;
+expand({id,Name}, I) when is_map_key(Name, I#isa.consts) ->
+    expand(maps:get(Name, I#isa.consts), I);
+expand(E=#op{args=As}, I) -> E#op{args=[expand(A, I) || A <- As]};
+expand(E, _) -> E.
+
+replace({id,Name}, M) when is_map_key(Name, M) -> maps:get(Name, M);
+replace(E=#op{args=As}, M) -> E#op{args=[replace(A, M) || A <- As]};
+replace(E=#call{args=As}, M) -> E#call{args=[replace(A, M) || A <- As]};
+replace(E, _) -> E.
 
 skip(Line, Reason, I) ->
     I#isa { skipped = I#isa.skipped ++ [{Line,Reason}] }.
@@ -140,6 +189,11 @@ num(N) when is_integer(N) -> N.
 %% Instructions are read as units with this number of bits, and the pattern
 %% has the highest bit first. In bytes a unit has the endian of the machine.
 unit(I) -> maps:get("insnsize", I#isa.options, 8).
+
+%% The modes are functions in the generated code, see isa_flex_generate. For
+%% machines with prefixes, or with shared_modes = 1; in the header
+flex(I) -> I#isa.prefixes =/= [] orelse
+	       maps:get("shared_modes", I#isa.options, 0) =:= 1.
 
 %% Code to turn the bytes around when the units are little endian
 swapped(I) -> unit(I) > 8 andalso I#isa.endian =:= little.

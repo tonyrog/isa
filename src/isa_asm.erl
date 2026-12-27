@@ -50,14 +50,7 @@ file(Mod, File) ->
 
 -spec string(module(), string()) -> result().
 string(Mod, Text) ->
-    Info = info(Mod:info()),
-    Syntax = case Mod:syntax() of
-		 {_,_}=Flex -> {flex,Mod,isa_flex:prepare(Flex, Info)};
-		 Forms ->
-		     maps:groups_from_list(
-		       fun({Name,_}) -> Name end, fun({_,Form}) -> Form end,
-		       lists:append([names(Form, Info) || Form <- Forms]))
-	     end,
+    {Info,Syntax} = prepared(Mod),
     try
 	Lines = [{L, scan(string:trim(Line, trailing, "\r"))} ||
 		    {L,Line} <- lists:enumerate(
@@ -76,15 +69,41 @@ string(Mod, Text) ->
 	throw:{asm,L,Reason} -> {error,{L,Reason}}
     end.
 
+%% It takes longer to make the tables than to assemble a short text, so they
+%% are kept until there is a new version of the module
+prepared(Mod) ->
+    Version = Mod:module_info(md5),
+    case persistent_term:get({?MODULE,Mod}, none) of
+	{Version,Info,{flex,_,Prepared}=Syntax} ->
+	    isa_flex:use(Prepared),
+	    {Info,Syntax};
+	{Version,Info,Syntax} -> {Info,Syntax};
+	_ ->
+	    Info = info(Mod:info()),
+	    Syntax =
+		case Mod:syntax() of
+		    {_,_}=Flex -> {flex,Mod,isa_flex:prepare(Flex, Info)};
+		    Forms ->
+			maps:groups_from_list(
+			  fun({Name,_}) -> Name end, fun({_,Form}) -> Form end,
+			  lists:append([names(Form, Info) || Form <- Forms]))
+		end,
+	    persistent_term:put({?MODULE,Mod}, {Version,Info,Syntax}),
+	    prepared(Mod)
+    end.
+
 %% The names in a table as tokens, the longest first
 info(Info=#{names := Names}) ->
     Info#{ tokens =>
 	       maps:map(fun(_, Vs) ->
-				lists:reverse(
-				  lists:sort(
-				    [{length(Ts),Ts,V} ||
-					{V,Text} <- Vs,
-					Ts <- [lower(scan_template(Text))]]))
+				%% and the lowest value first
+				[{N,Ts,-V} ||
+				    {N,Ts,V} <-
+					lists:reverse(
+					  lists:sort(
+					    [{length(Ts),Ts,-V} ||
+						{V,Text} <- Vs,
+						Ts <- [lower(scan_template(Text))]]))]
 			end, Names) }.
 
 lower(Ts) -> [case T of
@@ -393,10 +412,17 @@ field({calc,_,Cases,Signed}, X, PC) ->
     first([calc(C, X, PC, Signed) || C <- Cases] ++ [range]);
 field(_, _, _) -> range.
 
+given(Given, Vs) -> lists:sum([maps:get(F, Vs)*W || {F,W} <- Given]).
+
+%% The page of 2^K bytes where the instruction is
+page(Next, K, Unit) -> ((Next - Unit) bsr K) bsl K.
+
 %% All fields that give the value: [[{I,Value}]]
 solve({field,I,Size,any}, X, _) ->
     [[{I,X band ((1 bsl Size)-1)}] || X >= -(1 bsl (Size-1)), X < 1 bsl Size];
 solve({field,I,Size,Sign}, X, _) -> [[{I,V}] || {ok,V} <- [range(X, Size, Sign)]];
+solve({calc,{page,N,K,Unit},Cases,Signed}, X, Next) ->
+    solve({calc,{address,N},Cases,Signed}, X, page(Next, K, Unit));
 solve({calc,How,Cases,Signed}, X, PC) ->
     lists:usort([Fs || Y <- case How of
 				{address,N} -> [X, X + (1 bsl N), X - (1 bsl N)];
@@ -649,6 +675,15 @@ identifier(Cs) ->
 		true ->
 		    {Id1,Rest1} = identifier([C|Rest]),
 		    {Id ++ [$.|Id1], Rest1};
+		false when C >= $0, C =< $9 ->
+		    %% v0.4s, but not when there are only digits
+		    case lists:splitwith(fun is_id/1, [C|Rest]) of
+			{Id1,Rest1} ->
+			    case lists:any(fun is_letter/1, Id1) of
+				true -> {Id ++ [$.|Id1], Rest1};
+				false -> {Id,[$.,C|Rest]}
+			    end
+		    end;
 		false -> {Id,[$.,C|Rest]}
 	    end;
 	IdRest -> IdRest
@@ -772,7 +807,9 @@ text({arg,Calc={calc,How,_,_}}, Vs, PC, Info) ->
 	V ->
 	    case How of
 		{address,N} -> hex(V band ((1 bsl N)-1), N, Info);
+		{page,N,_,_} -> hex(V band ((1 bsl N)-1), N, Info);
 		signed -> integer_to_list(V);
+		{given,_,_} -> integer_to_list(V);
 		Size -> hex(V, Size, Info)
 	    end
     end;
@@ -780,6 +817,13 @@ text({id,Id}, _, _, _) -> Id;
 text({int,N}, _, _, _) -> integer_to_list(N);
 text(C, _, _, _) -> [C].
 
+calc_value({calc,{given,How,Given},Cases,S}, Vs, PC) ->
+    case calc_value({calc,How,Cases,S}, Vs, PC) of
+	false -> false;
+	V -> V + given(Given, Vs)
+    end;
+calc_value({calc,{page,N,K,Unit},Cases,S}, Vs, Next) ->
+    calc_value({calc,{address,N},Cases,S}, Vs, page(Next, K, Unit));
 calc_value({calc,_,Cases,_}, Vs, PC) ->
     case [C || C={Known,_,_,_,_} <- Cases,
 	       lists:all(fun({I,V}) -> maps:get(I, Vs) =:= V end, Known)] of

@@ -89,7 +89,7 @@ enc(mov, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(mov, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
@@ -102,7 +102,7 @@ enc(mov, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(mov,
     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
     P = {F_seg, 0, F_lock})
@@ -117,7 +117,7 @@ enc(mov,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(mov,
     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
     P = {F_seg, 0, F_lock})
@@ -132,7 +132,7 @@ enc(mov,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(mov, [{rms, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
@@ -146,7 +146,7 @@ enc(mov, [{rms, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rms(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rms(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(mov,
     [{sreg, F_m_r}, {rmw, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
     P = {F_seg, 0, F_lock})
@@ -164,21 +164,21 @@ enc(mov,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmw(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmw(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(mov, [al, {moffs, F_m_ext}], P = {F_seg, 0, F_lock}) ->
-    <<160:8,(enc_moffs(P, F_m_ext))/binary>>;
+    <<160:8,(enc_moffs(P, F_m_ext))/bitstring>>;
 enc(mov, [ax, {moffs, F_m_ext}], P = {F_seg, 0, F_lock}) ->
-    <<161:8,(enc_moffs(P, F_m_ext))/binary>>;
+    <<161:8,(enc_moffs(P, F_m_ext))/bitstring>>;
 enc(mov, [{moffs, F_m_ext}, al], P = {F_seg, 0, F_lock}) ->
-    <<162:8,(enc_moffs(P, F_m_ext))/binary>>;
+    <<162:8,(enc_moffs(P, F_m_ext))/bitstring>>;
 enc(mov, [{moffs, F_m_ext}, ax], P = {F_seg, 0, F_lock}) ->
-    <<163:8,(enc_moffs(P, F_m_ext))/binary>>;
+    <<163:8,(enc_moffs(P, F_m_ext))/bitstring>>;
 enc(mov, [{gpr, F_r}, {i, F_i}], P = {0, 0, F_lock})
     when F_r >= 0, F_r =< 7, F_i >= 0, F_i =< 255 ->
     <<22:5,F_r:3,F_i:8>>;
 enc(mov, [{gpr, F_r}, {immv, F_i_ext}], P = {0, 0, F_lock})
     when F_r >= 0, F_r =< 7 ->
-    <<23:5,F_r:3,(enc_immv(P, F_i_ext))/binary>>;
+    <<23:5,F_r:3,(enc_immv(P, F_i_ext))/bitstring>>;
 enc(mov,
     [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
     P = {F_seg, 0, F_lock})
@@ -193,7 +193,7 @@ enc(mov,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
 enc(mov,
     [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
@@ -203,8 +203,8 @@ enc(mov,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
 enc(nop, [], P = {0, 0, F_lock}) ->
     <<144:8>>;
 enc(xchg, [{gpr, F_r}, ax], P = {0, 0, F_lock})
@@ -222,7 +222,7 @@ enc(xchg, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(xchg, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
@@ -235,7 +235,7 @@ enc(xchg, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(lea,
     [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
     P = {F_seg, 0, F_lock})
@@ -250,7 +250,7 @@ enc(lea,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(les,
     [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
     P = {F_seg, 0, F_lock})
@@ -265,7 +265,7 @@ enc(les,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(lds,
     [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
     P = {F_seg, 0, F_lock})
@@ -280,7 +280,7 @@ enc(lds,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(xlatb, [], P = {F_seg, 0, F_lock}) ->
     <<215:8>>;
 enc(push, [{gpr, F_r}], P = {0, 0, F_lock}) when F_r >= 0, F_r =< 7 ->
@@ -293,38 +293,40 @@ enc(push, [{rmsv, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       6:3,
       F_m_rm:3,
-      (enc_rmsv(F_m_mod, 6, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmsv(F_m_mod, 6, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(pop, [{rmsv, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<143:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmsv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
+      (enc_rmsv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
 enc(push, [{sreg, F_s}], P = {0, 0, F_lock}) when F_s >= 0, F_s =< 3 ->
     <<0:3,F_s:2,6:3>>;
 enc(pop, [{sreg, F_s}], P = {0, 0, F_lock}) when F_s >= 0, F_s =< 3, F_s =/= 1 ->
     <<0:3,F_s:2,7:3>>;
 enc(push, [{immsv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<104:8,(enc_immsv(P, F_i_ext))/binary>>;
+    <<104:8,(enc_immsv(P, F_i_ext))/bitstring>>;
 enc(push, [{i, F_i}], P = {0, 0, F_lock}) when F_i >= -128, F_i =< 127 ->
     <<106:8,F_i:8/signed>>;
-enc(pusha, [], P = {0, 0, F_lock}) ->
+enc(Name, As, P) ->
+    enc_2(Name, As, P).
+enc_2(pusha, [], P = {0, 0, F_lock}) ->
     <<96:8>>;
-enc(popa, [], P = {0, 0, F_lock}) ->
+enc_2(popa, [], P = {0, 0, F_lock}) ->
     <<97:8>>;
-enc(pushf, [], P = {0, 0, F_lock}) ->
+enc_2(pushf, [], P = {0, 0, F_lock}) ->
     <<156:8>>;
-enc(popf, [], P = {0, 0, F_lock}) ->
+enc_2(popf, [], P = {0, 0, F_lock}) ->
     <<157:8>>;
-enc(enter, [{n, F_n}, {level, F_level}], P = {0, 0, F_lock})
+enc_2(enter, [{n, F_n}, {level, F_level}], P = {0, 0, F_lock})
     when F_n >= 0, F_n =< 65535, F_level >= 0, F_level =< 255 ->
     <<200:8,F_n:16/little,F_level:8>>;
-enc(leave, [], P = {0, 0, F_lock}) ->
+enc_2(leave, [], P = {0, 0, F_lock}) ->
     <<201:8>>;
-enc(add,
-    [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2(add,
+      [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -336,11 +338,11 @@ enc(add,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc('or',
-    [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2('or',
+      [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -352,11 +354,11 @@ enc('or',
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc(adc,
-    [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2(adc,
+      [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -368,11 +370,11 @@ enc(adc,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc(sbb,
-    [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2(sbb,
+      [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -384,11 +386,11 @@ enc(sbb,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc('and',
-    [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2('and',
+      [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -400,11 +402,11 @@ enc('and',
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc(sub,
-    [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2(sub,
+      [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -416,11 +418,11 @@ enc(sub,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc('xor',
-    [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2('xor',
+      [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -432,11 +434,11 @@ enc('xor',
       F_m_mod:2,
       6:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 6, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 6, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc(cmp,
-    [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_2(cmp,
+      [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -448,9 +450,9 @@ enc(cmp,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc(add, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+enc_2(add, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -464,8 +466,10 @@ enc(add, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('or', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2('or',
+      [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -479,8 +483,8 @@ enc('or', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(adc, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(adc, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -494,8 +498,8 @@ enc(adc, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sbb, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(sbb, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -509,8 +513,10 @@ enc(sbb, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('and', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2('and',
+      [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -524,8 +530,8 @@ enc('and', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sub, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(sub, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -539,8 +545,10 @@ enc(sub, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('xor', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2('xor',
+      [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -554,8 +562,8 @@ enc('xor', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(cmp, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(cmp, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -569,8 +577,8 @@ enc(cmp, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(add, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(add, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -584,8 +592,10 @@ enc(add, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('or', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2('or',
+      [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -599,8 +609,8 @@ enc('or', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(adc, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(adc, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -614,8 +624,8 @@ enc(adc, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sbb, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(sbb, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -629,8 +639,10 @@ enc(sbb, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('and', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2('and',
+      [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -644,8 +656,8 @@ enc('and', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sub, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(sub, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -659,8 +671,10 @@ enc(sub, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('xor', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2('xor',
+      [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -674,8 +688,8 @@ enc('xor', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(cmp, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(cmp, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -689,10 +703,12 @@ enc(cmp, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(add,
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_2(Name, As, P) ->
+    enc_3(Name, As, P).
+enc_3(add,
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -706,10 +722,10 @@ enc(add,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('or',
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3('or',
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -723,10 +739,10 @@ enc('or',
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(adc,
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(adc,
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -740,10 +756,10 @@ enc(adc,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sbb,
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(sbb,
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -757,10 +773,10 @@ enc(sbb,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('and',
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3('and',
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -774,10 +790,10 @@ enc('and',
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sub,
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(sub,
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -791,10 +807,10 @@ enc(sub,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('xor',
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3('xor',
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -808,10 +824,10 @@ enc('xor',
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(cmp,
-    [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(cmp,
+      [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -825,10 +841,10 @@ enc(cmp,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(add,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(add,
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -842,10 +858,10 @@ enc(add,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('or',
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3('or',
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -859,10 +875,10 @@ enc('or',
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(adc,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(adc,
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -876,10 +892,10 @@ enc(adc,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sbb,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(sbb,
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -893,10 +909,10 @@ enc(sbb,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('and',
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3('and',
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -910,10 +926,10 @@ enc('and',
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(sub,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(sub,
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -927,10 +943,10 @@ enc(sub,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc('xor',
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3('xor',
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -944,10 +960,10 @@ enc('xor',
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(cmp,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(cmp,
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -961,42 +977,44 @@ enc(cmp,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(add, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_3(add, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,0:3,4:3,F_i:8>>;
-enc('or', [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3('or', [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,1:3,4:3,F_i:8>>;
-enc(adc, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3(adc, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,2:3,4:3,F_i:8>>;
-enc(sbb, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3(sbb, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,3:3,4:3,F_i:8>>;
-enc('and', [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3('and', [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,4:3,4:3,F_i:8>>;
-enc(sub, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3(sub, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,5:3,4:3,F_i:8>>;
-enc('xor', [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3('xor', [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,6:3,4:3,F_i:8>>;
-enc(cmp, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_3(cmp, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<0:2,7:3,4:3,F_i:8>>;
-enc(add, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,0:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc('or', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,1:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc(adc, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,2:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc(sbb, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,3:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc('and', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,4:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc(sub, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,5:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc('xor', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,6:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc(cmp, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<0:2,7:3,5:3,(enc_immv(P, F_i_ext))/binary>>;
-enc(add,
-    [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_3(add, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,0:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_3('or', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,1:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_3(adc, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,2:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_3(sbb, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,3:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_3('and', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,4:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_3(sub, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,5:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_3(Name, As, P) ->
+    enc_4(Name, As, P).
+enc_4('xor', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,6:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(cmp, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<0:2,7:3,5:3,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(add,
+      [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1008,11 +1026,11 @@ enc(add,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc('or',
-    [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4('or',
+      [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1024,11 +1042,11 @@ enc('or',
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(adc,
-    [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4(adc,
+      [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1040,11 +1058,11 @@ enc(adc,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(sbb,
-    [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4(sbb,
+      [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1056,11 +1074,11 @@ enc(sbb,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc('and',
-    [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4('and',
+      [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1072,11 +1090,11 @@ enc('and',
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(sub,
-    [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4(sub,
+      [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1088,11 +1106,11 @@ enc(sub,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc('xor',
-    [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4('xor',
+      [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1104,11 +1122,11 @@ enc('xor',
       F_m_mod:2,
       6:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 6, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 6, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(cmp,
-    [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_4(cmp,
+      [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1120,89 +1138,91 @@ enc(cmp,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(add,
-    [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+enc_4(add,
+      [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc('or',
-    [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4('or',
+      [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc(adc,
-    [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(adc,
+      [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc(sbb,
-    [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(sbb,
+      [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc('and',
-    [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4('and',
+      [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc(sub,
-    [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(sub,
+      [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc('xor',
-    [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4('xor',
+      [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       6:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 6, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc(cmp,
-    [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 6, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(cmp,
+      [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<129:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc(test, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(test,
+      [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1214,8 +1234,10 @@ enc(test, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(test, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(test,
+      [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1227,46 +1249,46 @@ enc(test, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(test, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(test, [al, {i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<168:8,F_i:8>>;
-enc(test, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
-    <<169:8,(enc_immv(P, F_i_ext))/binary>>;
-enc(inc, [{gpr, F_r}], P = {0, 0, F_lock}) when F_r >= 0, F_r =< 7 ->
+enc_4(test, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+    <<169:8,(enc_immv(P, F_i_ext))/bitstring>>;
+enc_4(inc, [{gpr, F_r}], P = {0, 0, F_lock}) when F_r >= 0, F_r =< 7 ->
     <<8:5,F_r:3>>;
-enc(dec, [{gpr, F_r}], P = {0, 0, F_lock}) when F_r >= 0, F_r =< 7 ->
+enc_4(dec, [{gpr, F_r}], P = {0, 0, F_lock}) when F_r >= 0, F_r =< 7 ->
     <<9:5,F_r:3>>;
-enc(inc, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+enc_4(inc, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<254:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
-enc(dec, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(dec, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<254:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary>>;
-enc(inc, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(inc, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<255:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
-enc(dec, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(dec, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<255:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary>>;
-enc(test,
-    [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(test,
+      [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1278,105 +1300,109 @@ enc(test,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc('not', [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+enc_4('not', [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<246:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(neg, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_4(Name, As, P) ->
+    enc_5(Name, As, P).
+enc_5(neg, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<246:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(mul, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(mul, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<246:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(imul, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(imul, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<246:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc('div', [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5('div', [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<246:8,
       F_m_mod:2,
       6:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 6, F_m_rm, P, F_m_ext))/binary>>;
-enc(idiv, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 6, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(idiv, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<246:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary>>;
-enc(test,
-    [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(test,
+      [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc('not', [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_5('not', [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(neg, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(neg, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(mul, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(mul, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(imul, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(imul, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc('div', [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5('div', [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       6:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 6, F_m_rm, P, F_m_ext))/binary>>;
-enc(idiv, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 6, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(idiv, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<247:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary>>;
-enc(imul,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(imul,
+      [{gpr, F_m_r},
+       {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}},
+       {immv, F_i_ext}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1388,11 +1414,11 @@ enc(imul,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary,
-      (enc_immv(P, F_i_ext))/binary>>;
-enc(imul,
-    [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring,
+      (enc_immv(P, F_i_ext))/bitstring>>;
+enc_5(imul,
+      [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1406,207 +1432,237 @@ enc(imul,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8/signed>>;
-enc(rol, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+enc_5(rol,
+      [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
-enc(ror, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(ror,
+      [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcl, [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(rcl,
+      [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcr, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(rcr,
+      [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(shl, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(shl,
+      [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(shr, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(shr,
+      [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc(sar, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(sar,
+      [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<208:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary>>;
-enc(rol, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(rol,
+      [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
-enc(ror, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(ror,
+      [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcl, [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(rcl,
+      [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcr, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(rcr,
+      [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(shl, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(shl,
+      [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(shr, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(shr,
+      [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc(sar, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(sar,
+      [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'],
+      P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<209:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary>>;
-enc(rol, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(rol, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
-enc(ror, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(ror, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcl, [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_5(Name, As, P) ->
+    enc_6(Name, As, P).
+enc_6(rcl, [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcr, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(rcr, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(shl, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(shl, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(shr, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(shr, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc(sar, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(sar, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<210:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary>>;
-enc(rol, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(rol, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary>>;
-enc(ror, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(ror, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcl, [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(rcl, [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(rcr, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(rcr, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(shl, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(shl, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(shr, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(shr, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc(sar, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(sar, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<211:8,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary>>;
-enc(rol,
-    [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_6(rol,
+      [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1618,11 +1674,11 @@ enc(rol,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(ror,
-    [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(ror,
+      [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1634,11 +1690,11 @@ enc(ror,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(rcl,
-    [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(rcl,
+      [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1650,11 +1706,11 @@ enc(rcl,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(rcr,
-    [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(rcr,
+      [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1666,11 +1722,11 @@ enc(rcr,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(shl,
-    [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(shl,
+      [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1682,11 +1738,11 @@ enc(shl,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(shr,
-    [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(shr,
+      [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1698,11 +1754,11 @@ enc(shr,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(sar,
-    [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(sar,
+      [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1714,11 +1770,11 @@ enc(sar,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmb(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(rol,
-    [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(rol,
+      [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1730,11 +1786,11 @@ enc(rol,
       F_m_mod:2,
       0:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 0, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(ror,
-    [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(ror,
+      [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1746,11 +1802,11 @@ enc(ror,
       F_m_mod:2,
       1:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 1, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(rcl,
-    [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(rcl,
+      [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1762,11 +1818,11 @@ enc(rcl,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(rcr,
-    [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(rcr,
+      [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1778,11 +1834,11 @@ enc(rcr,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(shl,
-    [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(shl,
+      [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1794,11 +1850,11 @@ enc(shl,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(shr,
-    [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(shr,
+      [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1810,11 +1866,11 @@ enc(shr,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(sar,
-    [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-    P = {F_seg, 0, F_lock})
+enc_6(sar,
+      [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1826,151 +1882,157 @@ enc(sar,
       F_m_mod:2,
       7:3,
       F_m_rm:3,
-      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/binary,
+      (enc_rmv(F_m_mod, 7, F_m_rm, P, F_m_ext))/bitstring,
       F_i:8>>;
-enc(cbw, [], P = {0, 0, F_lock}) ->
+enc_6(cbw, [], P = {0, 0, F_lock}) ->
     <<152:8>>;
-enc(cwd, [], P = {0, 0, F_lock}) ->
+enc_6(cwd, [], P = {0, 0, F_lock}) ->
     <<153:8>>;
-enc(daa, [], P = {0, 0, F_lock}) ->
+enc_6(daa, [], P = {0, 0, F_lock}) ->
     <<39:8>>;
-enc(das, [], P = {0, 0, F_lock}) ->
+enc_6(das, [], P = {0, 0, F_lock}) ->
     <<47:8>>;
-enc(aaa, [], P = {0, 0, F_lock}) ->
+enc_6(Name, As, P) ->
+    enc_7(Name, As, P).
+enc_7(aaa, [], P = {0, 0, F_lock}) ->
     <<55:8>>;
-enc(aas, [], P = {0, 0, F_lock}) ->
+enc_7(aas, [], P = {0, 0, F_lock}) ->
     <<63:8>>;
-enc(aam, [{i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_7(aam, [{i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<212:8,F_i:8>>;
-enc(aad, [{i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
+enc_7(aad, [{i, F_i}], P = {0, 0, F_lock}) when F_i >= 0, F_i =< 255 ->
     <<213:8,F_i:8>>;
-enc(movsb, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(movsb, [], P = {F_seg, F_rep, F_lock}) ->
     <<164:8>>;
-enc(movsw, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(movsw, [], P = {F_seg, F_rep, F_lock}) ->
     <<165:8>>;
-enc(cmpsb, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(cmpsb, [], P = {F_seg, F_rep, F_lock}) ->
     <<166:8>>;
-enc(cmpsw, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(cmpsw, [], P = {F_seg, F_rep, F_lock}) ->
     <<167:8>>;
-enc(stosb, [], P = {0, F_rep, F_lock}) ->
+enc_7(stosb, [], P = {0, F_rep, F_lock}) ->
     <<170:8>>;
-enc(stosw, [], P = {0, F_rep, F_lock}) ->
+enc_7(stosw, [], P = {0, F_rep, F_lock}) ->
     <<171:8>>;
-enc(lodsb, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(lodsb, [], P = {F_seg, F_rep, F_lock}) ->
     <<172:8>>;
-enc(lodsw, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(lodsw, [], P = {F_seg, F_rep, F_lock}) ->
     <<173:8>>;
-enc(scasb, [], P = {0, F_rep, F_lock}) ->
+enc_7(scasb, [], P = {0, F_rep, F_lock}) ->
     <<174:8>>;
-enc(scasw, [], P = {0, F_rep, F_lock}) ->
+enc_7(scasw, [], P = {0, F_rep, F_lock}) ->
     <<175:8>>;
-enc(insb, [], P = {0, F_rep, F_lock}) ->
+enc_7(insb, [], P = {0, F_rep, F_lock}) ->
     <<108:8>>;
-enc(insw, [], P = {0, F_rep, F_lock}) ->
+enc_7(insw, [], P = {0, F_rep, F_lock}) ->
     <<109:8>>;
-enc(outsb, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(outsb, [], P = {F_seg, F_rep, F_lock}) ->
     <<110:8>>;
-enc(outsw, [], P = {F_seg, F_rep, F_lock}) ->
+enc_7(outsw, [], P = {F_seg, F_rep, F_lock}) ->
     <<111:8>>;
-enc(jo, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jo, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,0:4,F_d:8/signed>>;
-enc(jno, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jno, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,1:4,F_d:8/signed>>;
-enc(jb, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jb, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,2:4,F_d:8/signed>>;
-enc(jae, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jae, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,3:4,F_d:8/signed>>;
-enc(je, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(je, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,4:4,F_d:8/signed>>;
-enc(jne, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jne, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,5:4,F_d:8/signed>>;
-enc(jbe, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jbe, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,6:4,F_d:8/signed>>;
-enc(ja, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(ja, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,7:4,F_d:8/signed>>;
-enc(js, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(js, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,8:4,F_d:8/signed>>;
-enc(jns, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jns, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,9:4,F_d:8/signed>>;
-enc(jp, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jp, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,10:4,F_d:8/signed>>;
-enc(jnp, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(jnp, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,11:4,F_d:8/signed>>;
-enc(jl, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_7(Name, As, P) ->
+    enc_8(Name, As, P).
+enc_8(jl, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,12:4,F_d:8/signed>>;
-enc(jge, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(jge, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,13:4,F_d:8/signed>>;
-enc(jle, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(jle, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,14:4,F_d:8/signed>>;
-enc(jg, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(jg, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<7:4,15:4,F_d:8/signed>>;
-enc(jmp, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(jmp, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<235:8,F_d:8/signed>>;
-enc(jmp, [{rel16, F_d}], P = {0, 0, F_lock}) when F_d >= -32768, F_d =< 32767 ->
+enc_8(jmp, [{rel16, F_d}], P = {0, 0, F_lock})
+    when F_d >= -32768, F_d =< 32767 ->
     <<233:8,F_d:16/signed-little>>;
-enc(call, [{rel16, F_d}], P = {0, 0, F_lock}) when F_d >= -32768, F_d =< 32767 ->
+enc_8(call, [{rel16, F_d}], P = {0, 0, F_lock})
+    when F_d >= -32768, F_d =< 32767 ->
     <<232:8,F_d:16/signed-little>>;
-enc(call, [{rmn, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+enc_8(call, [{rmn, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<255:8,
       F_m_mod:2,
       2:3,
       F_m_rm:3,
-      (enc_rmn(F_m_mod, 2, F_m_rm, P, F_m_ext))/binary>>;
-enc(jmp, [{rmn, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_rmn(F_m_mod, 2, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_8(jmp, [{rmn, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<255:8,
       F_m_mod:2,
       4:3,
       F_m_rm:3,
-      (enc_rmn(F_m_mod, 4, F_m_rm, P, F_m_ext))/binary>>;
-enc(call, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock})
+      (enc_rmn(F_m_mod, 4, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_8(call, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock})
     when F_o >= 0, F_o =< 65535, F_s >= 0, F_s =< 65535 ->
     <<154:8,F_o:16/little,F_s:16/little>>;
-enc(jmp, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock})
+enc_8(jmp, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock})
     when F_o >= 0, F_o =< 65535, F_s >= 0, F_s =< 65535 ->
     <<234:8,F_o:16/little,F_s:16/little>>;
-enc(call, [{mm, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+enc_8(call, [{mm, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<255:8,
       F_m_mod:2,
       3:3,
       F_m_rm:3,
-      (enc_mm(F_m_mod, 3, F_m_rm, P, F_m_ext))/binary>>;
-enc(jmp, [{mm, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
+      (enc_mm(F_m_mod, 3, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_8(jmp, [{mm, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock})
     when F_m_mod >= 0, F_m_mod =< 3, F_m_rm >= 0, F_m_rm =< 7 ->
     <<255:8,
       F_m_mod:2,
       5:3,
       F_m_rm:3,
-      (enc_mm(F_m_mod, 5, F_m_rm, P, F_m_ext))/binary>>;
-enc(ret, [], P = {0, 0, F_lock}) ->
+      (enc_mm(F_m_mod, 5, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_8(ret, [], P = {0, 0, F_lock}) ->
     <<195:8>>;
-enc(ret, [{n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 65535 ->
+enc_8(ret, [{n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 65535 ->
     <<194:8,F_n:16/little>>;
-enc(retf, [], P = {0, 0, F_lock}) ->
+enc_8(retf, [], P = {0, 0, F_lock}) ->
     <<203:8>>;
-enc(retf, [{n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 65535 ->
+enc_8(retf, [{n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 65535 ->
     <<202:8,F_n:16/little>>;
-enc(loopne, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(loopne, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<224:8,F_d:8/signed>>;
-enc(loope, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(loope, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<225:8,F_d:8/signed>>;
-enc(loop, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(loop, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<226:8,F_d:8/signed>>;
-enc(jcxz, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
+enc_8(jcxz, [{rel8, F_d}], P = {0, 0, F_lock}) when F_d >= -128, F_d =< 127 ->
     <<227:8,F_d:8/signed>>;
-enc(int3, [], P = {0, 0, F_lock}) ->
+enc_8(int3, [], P = {0, 0, F_lock}) ->
     <<204:8>>;
-enc(int, [{n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
+enc_8(int, [{n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
     <<205:8,F_n:8>>;
-enc(into, [], P = {0, 0, F_lock}) ->
+enc_8(into, [], P = {0, 0, F_lock}) ->
     <<206:8>>;
-enc(iret, [], P = {0, 0, F_lock}) ->
+enc_8(iret, [], P = {0, 0, F_lock}) ->
     <<207:8>>;
-enc(bound,
-    [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-    P = {F_seg, 0, F_lock})
+enc_8(bound,
+      [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+      P = {F_seg, 0, F_lock})
     when
         F_m_mod >= 0,
         F_m_mod =< 3,
@@ -1982,46 +2044,48 @@ enc(bound,
       F_m_mod:2,
       F_m_r:3,
       F_m_rm:3,
-      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/binary>>;
-enc(in, [al, {n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
+      (enc_mm(F_m_mod, F_m_r, F_m_rm, P, F_m_ext))/bitstring>>;
+enc_8(in, [al, {n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
     <<228:8,F_n:8>>;
-enc(in, [ax, {n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
+enc_8(in, [ax, {n, F_n}], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
     <<229:8,F_n:8>>;
-enc(out, [{n, F_n}, al], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
+enc_8(out, [{n, F_n}, al], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
     <<230:8,F_n:8>>;
-enc(out, [{n, F_n}, ax], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
+enc_8(out, [{n, F_n}, ax], P = {0, 0, F_lock}) when F_n >= 0, F_n =< 255 ->
     <<231:8,F_n:8>>;
-enc(in, [al, dx], P = {0, 0, F_lock}) ->
+enc_8(Name, As, P) ->
+    enc_9(Name, As, P).
+enc_9(in, [al, dx], P = {0, 0, F_lock}) ->
     <<236:8>>;
-enc(in, [ax, dx], P = {0, 0, F_lock}) ->
+enc_9(in, [ax, dx], P = {0, 0, F_lock}) ->
     <<237:8>>;
-enc(out, [dx, al], P = {0, 0, F_lock}) ->
+enc_9(out, [dx, al], P = {0, 0, F_lock}) ->
     <<238:8>>;
-enc(out, [dx, ax], P = {0, 0, F_lock}) ->
+enc_9(out, [dx, ax], P = {0, 0, F_lock}) ->
     <<239:8>>;
-enc(sahf, [], P = {0, 0, F_lock}) ->
+enc_9(sahf, [], P = {0, 0, F_lock}) ->
     <<158:8>>;
-enc(lahf, [], P = {0, 0, F_lock}) ->
+enc_9(lahf, [], P = {0, 0, F_lock}) ->
     <<159:8>>;
-enc(cmc, [], P = {0, 0, F_lock}) ->
+enc_9(cmc, [], P = {0, 0, F_lock}) ->
     <<245:8>>;
-enc(clc, [], P = {0, 0, F_lock}) ->
+enc_9(clc, [], P = {0, 0, F_lock}) ->
     <<248:8>>;
-enc(stc, [], P = {0, 0, F_lock}) ->
+enc_9(stc, [], P = {0, 0, F_lock}) ->
     <<249:8>>;
-enc(cli, [], P = {0, 0, F_lock}) ->
+enc_9(cli, [], P = {0, 0, F_lock}) ->
     <<250:8>>;
-enc(sti, [], P = {0, 0, F_lock}) ->
+enc_9(sti, [], P = {0, 0, F_lock}) ->
     <<251:8>>;
-enc(cld, [], P = {0, 0, F_lock}) ->
+enc_9(cld, [], P = {0, 0, F_lock}) ->
     <<252:8>>;
-enc(std, [], P = {0, 0, F_lock}) ->
+enc_9(std, [], P = {0, 0, F_lock}) ->
     <<253:8>>;
-enc(fwait, [], P = {0, 0, F_lock}) ->
+enc_9(fwait, [], P = {0, 0, F_lock}) ->
     <<155:8>>;
-enc(hlt, [], P = {0, 0, F_lock}) ->
+enc_9(hlt, [], P = {0, 0, F_lock}) ->
     <<244:8>>;
-enc(Name, As, P) ->
+enc_9(Name, As, P) ->
     error({no_such_instruction, {Name, As, P}}).
 form(mov, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {1, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
@@ -2104,583 +2168,685 @@ form(push, [{immsv, F_i_ext}], P = {0, 0, F_lock}) ->
     {29, [F_i_ext]};
 form(push, [{i, F_i}], P = {0, 0, F_lock}) ->
     {30, [F_i]};
-form(pusha, [], P = {0, 0, F_lock}) ->
+form(Name, As, P) ->
+    form_2(Name, As, P).
+form_2(pusha, [], P = {0, 0, F_lock}) ->
     {31, []};
-form(popa, [], P = {0, 0, F_lock}) ->
+form_2(popa, [], P = {0, 0, F_lock}) ->
     {32, []};
-form(pushf, [], P = {0, 0, F_lock}) ->
+form_2(pushf, [], P = {0, 0, F_lock}) ->
     {33, []};
-form(popf, [], P = {0, 0, F_lock}) ->
+form_2(popf, [], P = {0, 0, F_lock}) ->
     {34, []};
-form(enter, [{n, F_n}, {level, F_level}], P = {0, 0, F_lock}) ->
+form_2(enter, [{n, F_n}, {level, F_level}], P = {0, 0, F_lock}) ->
     {35, [F_n, F_level]};
-form(leave, [], P = {0, 0, F_lock}) ->
+form_2(leave, [], P = {0, 0, F_lock}) ->
     {36, []};
-form(add,
-     [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2(add,
+       [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {37, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('or',
-     [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('or',
+       [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {38, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(adc,
-     [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2(adc,
+       [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {39, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(sbb,
-     [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2(sbb,
+       [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {40, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('and',
-     [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('and',
+       [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {41, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(sub,
-     [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2(sub,
+       [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {42, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('xor',
-     [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('xor',
+       [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {43, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(cmp,
-     [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_2(cmp,
+       [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {44, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(add, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(add,
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {45, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('or', [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2('or',
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {46, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(adc, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(adc,
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {47, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sbb, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(sbb,
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {48, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('and',
-     [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('and',
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {49, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sub, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(sub,
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {50, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('xor',
-     [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('xor',
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {51, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(cmp, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(cmp,
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {52, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(add, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(add,
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {53, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('or', [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2('or',
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {54, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(adc, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(adc,
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {55, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sbb, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(sbb,
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {56, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('and',
-     [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('and',
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {57, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sub, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(sub,
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {58, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('xor',
-     [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_2('xor',
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {59, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(cmp, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_2(cmp,
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {60, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(add,
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_2(Name, As, P) ->
+    form_3(Name, As, P).
+form_3(add,
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {61, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('or',
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3('or',
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {62, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(adc,
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(adc,
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {63, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sbb,
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(sbb,
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {64, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('and',
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3('and',
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {65, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sub,
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(sub,
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {66, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('xor',
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3('xor',
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {67, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(cmp,
-     [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(cmp,
+       [{gpr, F_m_r}, {rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {68, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(add,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(add,
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {69, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('or',
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3('or',
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {70, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(adc,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(adc,
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {71, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sbb,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(sbb,
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {72, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('and',
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3('and',
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {73, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(sub,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(sub,
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {74, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form('xor',
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3('xor',
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {75, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(cmp,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_3(cmp,
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {76, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(add, [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3(add, [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {77, [F_i]};
-form('or', [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3('or', [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {78, [F_i]};
-form(adc, [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3(adc, [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {79, [F_i]};
-form(sbb, [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3(sbb, [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {80, [F_i]};
-form('and', [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3('and', [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {81, [F_i]};
-form(sub, [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3(sub, [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {82, [F_i]};
-form('xor', [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3('xor', [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {83, [F_i]};
-form(cmp, [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_3(cmp, [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {84, [F_i]};
-form(add, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3(add, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {85, [F_i_ext]};
-form('or', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3('or', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {86, [F_i_ext]};
-form(adc, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3(adc, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {87, [F_i_ext]};
-form(sbb, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3(sbb, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {88, [F_i_ext]};
-form('and', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3('and', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {89, [F_i_ext]};
-form(sub, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3(sub, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {90, [F_i_ext]};
-form('xor', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_3(Name, As, P) ->
+    form_4(Name, As, P).
+form_4('xor', [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {91, [F_i_ext]};
-form(cmp, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_4(cmp, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {92, [F_i_ext]};
-form(add,
-     [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(add,
+       [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {93, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('or',
-     [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4('or',
+       [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {94, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(adc,
-     [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(adc,
+       [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {95, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(sbb,
-     [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(sbb,
+       [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {96, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('and',
-     [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4('and',
+       [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {97, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(sub,
-     [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(sub,
+       [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {98, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('xor',
-     [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4('xor',
+       [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {99, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(cmp,
-     [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(cmp,
+       [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {100, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(add,
-     [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(add,
+       [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {101, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form('or',
-     [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4('or',
+       [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {102, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form(adc,
-     [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(adc,
+       [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {103, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form(sbb,
-     [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(sbb,
+       [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {104, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form('and',
-     [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4('and',
+       [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {105, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form(sub,
-     [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(sub,
+       [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {106, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form('xor',
-     [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4('xor',
+       [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {107, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form(cmp,
-     [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(cmp,
+       [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {108, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form(test, [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(test,
+       [{rmb, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {109, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(test, [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(test,
+       [{rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {110, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(test, [al, {i, F_i}], P = {0, 0, F_lock}) ->
+form_4(test, [al, {i, F_i}], P = {0, 0, F_lock}) ->
     {111, [F_i]};
-form(test, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
+form_4(test, [ax, {immv, F_i_ext}], P = {0, 0, F_lock}) ->
     {112, [F_i_ext]};
-form(inc, [{gpr, F_r}], P = {0, 0, F_lock}) ->
+form_4(inc, [{gpr, F_r}], P = {0, 0, F_lock}) ->
     {113, [F_r]};
-form(dec, [{gpr, F_r}], P = {0, 0, F_lock}) ->
+form_4(dec, [{gpr, F_r}], P = {0, 0, F_lock}) ->
     {114, [F_r]};
-form(inc, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(inc, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {115, [F_m_mod, F_m_rm, F_m_ext]};
-form(dec, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(dec, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {116, [F_m_mod, F_m_rm, F_m_ext]};
-form(inc, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(inc, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {117, [F_m_mod, F_m_rm, F_m_ext]};
-form(dec, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(dec, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {118, [F_m_mod, F_m_rm, F_m_ext]};
-form(test,
-     [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_4(test,
+       [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {119, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form('not', [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4('not', [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {120, [F_m_mod, F_m_rm, F_m_ext]};
-form(neg, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_4(Name, As, P) ->
+    form_5(Name, As, P).
+form_5(neg, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {121, [F_m_mod, F_m_rm, F_m_ext]};
-form(mul, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(mul, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {122, [F_m_mod, F_m_rm, F_m_ext]};
-form(imul, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(imul, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {123, [F_m_mod, F_m_rm, F_m_ext]};
-form('div', [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5('div', [{rmb, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {124, [F_m_mod, F_m_rm, F_m_ext]};
-form(idiv, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(idiv, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {125, [F_m_mod, F_m_rm, F_m_ext]};
-form(test,
-     [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_5(test,
+       [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {126, [F_m_mod, F_m_rm, F_m_ext, F_i_ext]};
-form('not', [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5('not', [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {127, [F_m_mod, F_m_rm, F_m_ext]};
-form(neg, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(neg, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {128, [F_m_mod, F_m_rm, F_m_ext]};
-form(mul, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(mul, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {129, [F_m_mod, F_m_rm, F_m_ext]};
-form(imul, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(imul, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {130, [F_m_mod, F_m_rm, F_m_ext]};
-form('div', [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5('div', [{rmv, {F_m_mod, 6, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {131, [F_m_mod, F_m_rm, F_m_ext]};
-form(idiv, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_5(idiv, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {132, [F_m_mod, F_m_rm, F_m_ext]};
-form(imul,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}, {immv, F_i_ext}],
-     P = {F_seg, 0, F_lock}) ->
+form_5(imul,
+       [{gpr, F_m_r},
+        {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}},
+        {immv, F_i_ext}],
+       P = {F_seg, 0, F_lock}) ->
     {133, [F_m_mod, F_m_r, F_m_rm, F_m_ext, F_i_ext]};
-form(imul,
-     [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_5(imul,
+       [{gpr, F_m_r}, {rmv, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {134, [F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext]};
-form(rol, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(rol,
+       [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {135, [F_m_mod, F_m_rm, F_m_ext]};
-form(ror, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(ror,
+       [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {136, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcl, [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(rcl,
+       [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {137, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcr, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(rcr,
+       [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {138, [F_m_mod, F_m_rm, F_m_ext]};
-form(shl, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(shl,
+       [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {139, [F_m_mod, F_m_rm, F_m_ext]};
-form(shr, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(shr,
+       [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {140, [F_m_mod, F_m_rm, F_m_ext]};
-form(sar, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(sar,
+       [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {141, [F_m_mod, F_m_rm, F_m_ext]};
-form(rol, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(rol,
+       [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {142, [F_m_mod, F_m_rm, F_m_ext]};
-form(ror, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(ror,
+       [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {143, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcl, [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(rcl,
+       [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {144, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcr, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(rcr,
+       [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {145, [F_m_mod, F_m_rm, F_m_ext]};
-form(shl, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(shl,
+       [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {146, [F_m_mod, F_m_rm, F_m_ext]};
-form(shr, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(shr,
+       [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {147, [F_m_mod, F_m_rm, F_m_ext]};
-form(sar, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'], P = {F_seg, 0, F_lock}) ->
+form_5(sar,
+       [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, '1'],
+       P = {F_seg, 0, F_lock}) ->
     {148, [F_m_mod, F_m_rm, F_m_ext]};
-form(rol, [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_5(rol,
+       [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {149, [F_m_mod, F_m_rm, F_m_ext]};
-form(ror, [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_5(ror,
+       [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {150, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcl, [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_5(Name, As, P) ->
+    form_6(Name, As, P).
+form_6(rcl,
+       [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {151, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcr, [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(rcr,
+       [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {152, [F_m_mod, F_m_rm, F_m_ext]};
-form(shl, [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(shl,
+       [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {153, [F_m_mod, F_m_rm, F_m_ext]};
-form(shr, [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(shr,
+       [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {154, [F_m_mod, F_m_rm, F_m_ext]};
-form(sar, [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(sar,
+       [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {155, [F_m_mod, F_m_rm, F_m_ext]};
-form(rol, [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(rol,
+       [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {156, [F_m_mod, F_m_rm, F_m_ext]};
-form(ror, [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(ror,
+       [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {157, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcl, [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(rcl,
+       [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {158, [F_m_mod, F_m_rm, F_m_ext]};
-form(rcr, [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(rcr,
+       [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {159, [F_m_mod, F_m_rm, F_m_ext]};
-form(shl, [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(shl,
+       [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {160, [F_m_mod, F_m_rm, F_m_ext]};
-form(shr, [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(shr,
+       [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {161, [F_m_mod, F_m_rm, F_m_ext]};
-form(sar, [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl], P = {F_seg, 0, F_lock}) ->
+form_6(sar,
+       [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, cl],
+       P = {F_seg, 0, F_lock}) ->
     {162, [F_m_mod, F_m_rm, F_m_ext]};
-form(rol,
-     [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(rol,
+       [{rmb, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {163, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(ror,
-     [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(ror,
+       [{rmb, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {164, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(rcl,
-     [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(rcl,
+       [{rmb, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {165, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(rcr,
-     [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(rcr,
+       [{rmb, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {166, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(shl,
-     [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(shl,
+       [{rmb, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {167, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(shr,
-     [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(shr,
+       [{rmb, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {168, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(sar,
-     [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(sar,
+       [{rmb, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {169, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(rol,
-     [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(rol,
+       [{rmv, {F_m_mod, 0, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {170, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(ror,
-     [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(ror,
+       [{rmv, {F_m_mod, 1, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {171, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(rcl,
-     [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(rcl,
+       [{rmv, {F_m_mod, 2, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {172, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(rcr,
-     [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(rcr,
+       [{rmv, {F_m_mod, 3, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {173, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(shl,
-     [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(shl,
+       [{rmv, {F_m_mod, 4, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {174, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(shr,
-     [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(shr,
+       [{rmv, {F_m_mod, 5, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {175, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(sar,
-     [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
-     P = {F_seg, 0, F_lock}) ->
+form_6(sar,
+       [{rmv, {F_m_mod, 7, F_m_rm, F_m_ext}}, {i, F_i}],
+       P = {F_seg, 0, F_lock}) ->
     {176, [F_m_mod, F_m_rm, F_i, F_m_ext]};
-form(cbw, [], P = {0, 0, F_lock}) ->
+form_6(cbw, [], P = {0, 0, F_lock}) ->
     {177, []};
-form(cwd, [], P = {0, 0, F_lock}) ->
+form_6(cwd, [], P = {0, 0, F_lock}) ->
     {178, []};
-form(daa, [], P = {0, 0, F_lock}) ->
+form_6(daa, [], P = {0, 0, F_lock}) ->
     {179, []};
-form(das, [], P = {0, 0, F_lock}) ->
+form_6(das, [], P = {0, 0, F_lock}) ->
     {180, []};
-form(aaa, [], P = {0, 0, F_lock}) ->
+form_6(Name, As, P) ->
+    form_7(Name, As, P).
+form_7(aaa, [], P = {0, 0, F_lock}) ->
     {181, []};
-form(aas, [], P = {0, 0, F_lock}) ->
+form_7(aas, [], P = {0, 0, F_lock}) ->
     {182, []};
-form(aam, [{i, F_i}], P = {0, 0, F_lock}) ->
+form_7(aam, [{i, F_i}], P = {0, 0, F_lock}) ->
     {183, [F_i]};
-form(aad, [{i, F_i}], P = {0, 0, F_lock}) ->
+form_7(aad, [{i, F_i}], P = {0, 0, F_lock}) ->
     {184, [F_i]};
-form(movsb, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(movsb, [], P = {F_seg, F_rep, F_lock}) ->
     {185, []};
-form(movsw, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(movsw, [], P = {F_seg, F_rep, F_lock}) ->
     {186, []};
-form(cmpsb, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(cmpsb, [], P = {F_seg, F_rep, F_lock}) ->
     {187, []};
-form(cmpsw, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(cmpsw, [], P = {F_seg, F_rep, F_lock}) ->
     {188, []};
-form(stosb, [], P = {0, F_rep, F_lock}) ->
+form_7(stosb, [], P = {0, F_rep, F_lock}) ->
     {189, []};
-form(stosw, [], P = {0, F_rep, F_lock}) ->
+form_7(stosw, [], P = {0, F_rep, F_lock}) ->
     {190, []};
-form(lodsb, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(lodsb, [], P = {F_seg, F_rep, F_lock}) ->
     {191, []};
-form(lodsw, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(lodsw, [], P = {F_seg, F_rep, F_lock}) ->
     {192, []};
-form(scasb, [], P = {0, F_rep, F_lock}) ->
+form_7(scasb, [], P = {0, F_rep, F_lock}) ->
     {193, []};
-form(scasw, [], P = {0, F_rep, F_lock}) ->
+form_7(scasw, [], P = {0, F_rep, F_lock}) ->
     {194, []};
-form(insb, [], P = {0, F_rep, F_lock}) ->
+form_7(insb, [], P = {0, F_rep, F_lock}) ->
     {195, []};
-form(insw, [], P = {0, F_rep, F_lock}) ->
+form_7(insw, [], P = {0, F_rep, F_lock}) ->
     {196, []};
-form(outsb, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(outsb, [], P = {F_seg, F_rep, F_lock}) ->
     {197, []};
-form(outsw, [], P = {F_seg, F_rep, F_lock}) ->
+form_7(outsw, [], P = {F_seg, F_rep, F_lock}) ->
     {198, []};
-form(jo, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jo, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {199, [F_d]};
-form(jno, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jno, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {200, [F_d]};
-form(jb, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jb, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {201, [F_d]};
-form(jae, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jae, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {202, [F_d]};
-form(je, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(je, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {203, [F_d]};
-form(jne, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jne, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {204, [F_d]};
-form(jbe, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jbe, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {205, [F_d]};
-form(ja, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(ja, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {206, [F_d]};
-form(js, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(js, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {207, [F_d]};
-form(jns, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jns, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {208, [F_d]};
-form(jp, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jp, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {209, [F_d]};
-form(jnp, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(jnp, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {210, [F_d]};
-form(jl, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_7(Name, As, P) ->
+    form_8(Name, As, P).
+form_8(jl, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {211, [F_d]};
-form(jge, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(jge, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {212, [F_d]};
-form(jle, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(jle, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {213, [F_d]};
-form(jg, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(jg, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {214, [F_d]};
-form(jmp, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(jmp, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {215, [F_d]};
-form(jmp, [{rel16, F_d}], P = {0, 0, F_lock}) ->
+form_8(jmp, [{rel16, F_d}], P = {0, 0, F_lock}) ->
     {216, [F_d]};
-form(call, [{rel16, F_d}], P = {0, 0, F_lock}) ->
+form_8(call, [{rel16, F_d}], P = {0, 0, F_lock}) ->
     {217, [F_d]};
-form(call, [{rmn, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_8(call, [{rmn, {F_m_mod, 2, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {218, [F_m_mod, F_m_rm, F_m_ext]};
-form(jmp, [{rmn, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_8(jmp, [{rmn, {F_m_mod, 4, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {219, [F_m_mod, F_m_rm, F_m_ext]};
-form(call, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock}) ->
+form_8(call, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock}) ->
     {220, [F_o, F_s]};
-form(jmp, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock}) ->
+form_8(jmp, [{s, F_s}, {o, F_o}], P = {0, 0, F_lock}) ->
     {221, [F_o, F_s]};
-form(call, [{mm, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_8(call, [{mm, {F_m_mod, 3, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {222, [F_m_mod, F_m_rm, F_m_ext]};
-form(jmp, [{mm, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
+form_8(jmp, [{mm, {F_m_mod, 5, F_m_rm, F_m_ext}}], P = {F_seg, 0, F_lock}) ->
     {223, [F_m_mod, F_m_rm, F_m_ext]};
-form(ret, [], P = {0, 0, F_lock}) ->
+form_8(ret, [], P = {0, 0, F_lock}) ->
     {224, []};
-form(ret, [{n, F_n}], P = {0, 0, F_lock}) ->
+form_8(ret, [{n, F_n}], P = {0, 0, F_lock}) ->
     {225, [F_n]};
-form(retf, [], P = {0, 0, F_lock}) ->
+form_8(retf, [], P = {0, 0, F_lock}) ->
     {226, []};
-form(retf, [{n, F_n}], P = {0, 0, F_lock}) ->
+form_8(retf, [{n, F_n}], P = {0, 0, F_lock}) ->
     {227, [F_n]};
-form(loopne, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(loopne, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {228, [F_d]};
-form(loope, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(loope, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {229, [F_d]};
-form(loop, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(loop, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {230, [F_d]};
-form(jcxz, [{rel8, F_d}], P = {0, 0, F_lock}) ->
+form_8(jcxz, [{rel8, F_d}], P = {0, 0, F_lock}) ->
     {231, [F_d]};
-form(int3, [], P = {0, 0, F_lock}) ->
+form_8(int3, [], P = {0, 0, F_lock}) ->
     {232, []};
-form(int, [{n, F_n}], P = {0, 0, F_lock}) ->
+form_8(int, [{n, F_n}], P = {0, 0, F_lock}) ->
     {233, [F_n]};
-form(into, [], P = {0, 0, F_lock}) ->
+form_8(into, [], P = {0, 0, F_lock}) ->
     {234, []};
-form(iret, [], P = {0, 0, F_lock}) ->
+form_8(iret, [], P = {0, 0, F_lock}) ->
     {235, []};
-form(bound,
-     [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
-     P = {F_seg, 0, F_lock}) ->
+form_8(bound,
+       [{gpr, F_m_r}, {mm, {F_m_mod, F_m_r, F_m_rm, F_m_ext}}],
+       P = {F_seg, 0, F_lock}) ->
     {236, [F_m_mod, F_m_r, F_m_rm, F_m_ext]};
-form(in, [al, {n, F_n}], P = {0, 0, F_lock}) ->
+form_8(in, [al, {n, F_n}], P = {0, 0, F_lock}) ->
     {237, [F_n]};
-form(in, [ax, {n, F_n}], P = {0, 0, F_lock}) ->
+form_8(in, [ax, {n, F_n}], P = {0, 0, F_lock}) ->
     {238, [F_n]};
-form(out, [{n, F_n}, al], P = {0, 0, F_lock}) ->
+form_8(out, [{n, F_n}, al], P = {0, 0, F_lock}) ->
     {239, [F_n]};
-form(out, [{n, F_n}, ax], P = {0, 0, F_lock}) ->
+form_8(out, [{n, F_n}, ax], P = {0, 0, F_lock}) ->
     {240, [F_n]};
-form(in, [al, dx], P = {0, 0, F_lock}) ->
+form_8(Name, As, P) ->
+    form_9(Name, As, P).
+form_9(in, [al, dx], P = {0, 0, F_lock}) ->
     {241, []};
-form(in, [ax, dx], P = {0, 0, F_lock}) ->
+form_9(in, [ax, dx], P = {0, 0, F_lock}) ->
     {242, []};
-form(out, [dx, al], P = {0, 0, F_lock}) ->
+form_9(out, [dx, al], P = {0, 0, F_lock}) ->
     {243, []};
-form(out, [dx, ax], P = {0, 0, F_lock}) ->
+form_9(out, [dx, ax], P = {0, 0, F_lock}) ->
     {244, []};
-form(sahf, [], P = {0, 0, F_lock}) ->
+form_9(sahf, [], P = {0, 0, F_lock}) ->
     {245, []};
-form(lahf, [], P = {0, 0, F_lock}) ->
+form_9(lahf, [], P = {0, 0, F_lock}) ->
     {246, []};
-form(cmc, [], P = {0, 0, F_lock}) ->
+form_9(cmc, [], P = {0, 0, F_lock}) ->
     {247, []};
-form(clc, [], P = {0, 0, F_lock}) ->
+form_9(clc, [], P = {0, 0, F_lock}) ->
     {248, []};
-form(stc, [], P = {0, 0, F_lock}) ->
+form_9(stc, [], P = {0, 0, F_lock}) ->
     {249, []};
-form(cli, [], P = {0, 0, F_lock}) ->
+form_9(cli, [], P = {0, 0, F_lock}) ->
     {250, []};
-form(sti, [], P = {0, 0, F_lock}) ->
+form_9(sti, [], P = {0, 0, F_lock}) ->
     {251, []};
-form(cld, [], P = {0, 0, F_lock}) ->
+form_9(cld, [], P = {0, 0, F_lock}) ->
     {252, []};
-form(std, [], P = {0, 0, F_lock}) ->
+form_9(std, [], P = {0, 0, F_lock}) ->
     {253, []};
-form(fwait, [], P = {0, 0, F_lock}) ->
+form_9(fwait, [], P = {0, 0, F_lock}) ->
     {254, []};
-form(hlt, [], P = {0, 0, F_lock}) ->
+form_9(hlt, [], P = {0, 0, F_lock}) ->
     {255, []};
-form(_, _, _) ->
+form_9(Name, As, P) ->
     false.
 enc_immsv(P = {0, 0, F_lock}, {F_d}) when F_d >= 0, F_d =< 65535 ->
     <<F_d:16/little>>;
@@ -2705,7 +2871,7 @@ enc_memory(_, _, _, Ext) ->
     error({no_such_instruction, {memory, Ext}}).
 enc_mm(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
     when F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_mm(_, _, _, _, Ext) ->
     error({no_such_instruction, {mm, Ext}}).
 enc_moffs(P = {F_seg, 0, F_lock}, {F_d}) when F_d >= 0, F_d =< 65535 ->
@@ -2719,14 +2885,14 @@ enc_rmb(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
         F_mod =/= 3
         andalso
         F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_rmb(_, _, _, _, Ext) ->
     error({no_such_instruction, {rmb, Ext}}).
 enc_rmn(3, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {}) ->
     <<>>;
 enc_rmn(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
     when F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_rmn(_, _, _, _, Ext) ->
     error({no_such_instruction, {rmn, Ext}}).
 enc_rms(3, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {}) ->
@@ -2736,21 +2902,21 @@ enc_rms(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
         F_mod =/= 3
         andalso
         F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_rms(_, _, _, _, Ext) ->
     error({no_such_instruction, {rms, Ext}}).
 enc_rmsv(3, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {}) ->
     <<>>;
 enc_rmsv(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
     when F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_rmsv(_, _, _, _, Ext) ->
     error({no_such_instruction, {rmsv, Ext}}).
 enc_rmv(3, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {}) ->
     <<>>;
 enc_rmv(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
     when F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_rmv(_, _, _, _, Ext) ->
     error({no_such_instruction, {rmv, Ext}}).
 enc_rmw(3, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {}) ->
@@ -2760,7 +2926,7 @@ enc_rmw(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext})
         F_mod =/= 3
         andalso
         F_mod =/= 3 ->
-    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/binary>>;
+    <<(enc_memory(F_mod, F_rm, P, F_a_ext))/bitstring>>;
 enc_rmw(_, _, _, _, Ext) ->
     error({no_such_instruction, {rmw, Ext}}).
 mode_form(immsv, {}, P = {0, 0, F_lock}, {F_d}) ->
@@ -2868,6 +3034,7 @@ info() ->
            {"repnz", "rep", 1},
            {"rep", "rep", 2},
            {"lock", "lock", 1}],
+      unit => 1,
       word => 16}.
 syntax() ->
     {[{"mov",

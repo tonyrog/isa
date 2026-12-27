@@ -28725,7 +28725,7 @@ i173_ldm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
             _ ->
                 {S, 0}
         end,
-    {V44, V45} =
+    {V36, V37} =
         case not (V2 =/= 0) of
             true ->
                 {V1, 0};
@@ -28737,91 +28737,81 @@ i173_ldm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
                         false ->
                             {V1, rt_gpr(F_rn, V1)}
                     end,
-                {S11, V12, V13} =
-                    fun W5(S6, V7, V8) ->
-                            case V8 =/= 0 of
-                                true ->
-                                    V9 = V7 + V8 band 1,
-                                    V10 = V8 bsr 1,
-                                    W5(S6, V9, V10);
-                                false ->
-                                    {S6, V7, V8}
-                            end
-                    end(V3, 0, F_reglist),
-                V14 = V12 * 4,
-                {V15, V16} =
+                V5 = f_popcount_0(F_reglist),
+                V6 = V5 * 4,
+                {V7, V8} =
                     case F_pu of
                         0 ->
-                            {S11, V4 - V14 + 4};
+                            {V3, V4 - V6 + 4};
                         1 ->
-                            {S11, V4};
+                            {V3, V4};
                         2 ->
-                            {S11, V4 - V14};
+                            {V3, V4 - V6};
                         3 ->
-                            {S11, V4 + 4};
+                            {V3, V4 + 4};
                         _ ->
-                            {S11, 0}
+                            {V3, 0}
                     end,
-                {V17, V18} =
+                {V9, V10} =
                     case F_pu band 1 =/= 0 of
                         true ->
-                            {V15, V4 + V14};
+                            {V7, V4 + V6};
                         false ->
-                            {V15, V4 - V14}
+                            {V7, V4 - V6}
                     end,
-                {V20} =
+                {V12} =
                     case F_w =/= 0 of
                         true ->
-                            S19 = wt_gpr(F_rn, V18, V17),
-                            {S19};
+                            S11 = wt_gpr(F_rn, V10, V9),
+                            {S11};
                         false ->
-                            {V17}
+                            {V9}
                     end,
-                {S38, V39, V40, V41, V42, V43} =
-                    fun W21(S22, V23, V24, V25, V26, V27) ->
-                            case V26 < 16 of
+                {S30, V31, V32, V33, V34, V35} =
+                    fun W13(S14, V15, V16, V17, V18, V19) ->
+                            case V18 < 16 of
                                 true ->
-                                    {V35, V36} =
+                                    {V27, V28} =
                                         case
-                                            (F_reglist bsr V26) band 1 =/= 0
+                                            (F_reglist bsr V18) band 1 =/= 0
                                         of
                                             true ->
-                                                V28 = V23 band 4294967292,
-                                                {V29, S30} = rd32(V28, S22),
-                                                {V33} =
-                                                    case V26 =:= 15 of
+                                                V20 = V15 band 4294967292,
+                                                {V21, S22} = rd32(V20, S14),
+                                                {V25} =
+                                                    case V18 =:= 15 of
                                                         true ->
-                                                            S31 =
-                                                                S30#s{npc =
-                                                                          V29
+                                                            S23 =
+                                                                S22#s{npc =
+                                                                          V21
                                                                           band
                                                                           4294967292
                                                                           band
                                                                           4294967295},
-                                                            {S31};
+                                                            {S23};
                                                         false ->
-                                                            S32 =
-                                                                wt_gpr(V26,
-                                                                       V29
+                                                            S24 =
+                                                                wt_gpr(V18,
+                                                                       V21
                                                                        band
                                                                        4294967295,
-                                                                       S30),
-                                                            {S32}
+                                                                       S22),
+                                                            {S24}
                                                     end,
-                                                V34 = V23 + 4,
-                                                {V33, V34};
+                                                V26 = V15 + 4,
+                                                {V25, V26};
                                             false ->
-                                                {S22, V23}
+                                                {S14, V15}
                                         end,
-                                    V37 = V26 + 1,
-                                    W21(V35, V36, V24, V25, V37, V27);
+                                    V29 = V18 + 1,
+                                    W13(V27, V28, V16, V17, V29, V19);
                                 false ->
-                                    {S22, V23, V24, V25, V26, V27}
+                                    {S14, V15, V16, V17, V18, V19}
                             end
-                    end(V20, V16, V18, V4, 0, V14),
-                {S38, 0}
+                    end(V12, V8, V10, V4, 0, V6),
+                {S30, 0}
         end,
-    {ok, V44}.
+    {ok, V36}.
 i174_stm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
     S = S0#s{npc = (S0#s.pc + 4) band 4294967295},
     {V1, V2} =
@@ -28875,7 +28865,7 @@ i174_stm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
             _ ->
                 {S, 0}
         end,
-    {V42, V43} =
+    {V34, V35} =
         case not (V2 =/= 0) of
             true ->
                 {V1, 0};
@@ -28887,83 +28877,73 @@ i174_stm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
                         false ->
                             {V1, rt_gpr(F_rn, V1)}
                     end,
-                {S11, V12, V13} =
-                    fun W5(S6, V7, V8) ->
-                            case V8 =/= 0 of
-                                true ->
-                                    V9 = V7 + V8 band 1,
-                                    V10 = V8 bsr 1,
-                                    W5(S6, V9, V10);
-                                false ->
-                                    {S6, V7, V8}
-                            end
-                    end(V3, 0, F_reglist),
-                V14 = V12 * 4,
-                {V15, V16} =
+                V5 = f_popcount_0(F_reglist),
+                V6 = V5 * 4,
+                {V7, V8} =
                     case F_pu of
                         0 ->
-                            {S11, V4 - V14 + 4};
+                            {V3, V4 - V6 + 4};
                         1 ->
-                            {S11, V4};
+                            {V3, V4};
                         2 ->
-                            {S11, V4 - V14};
+                            {V3, V4 - V6};
                         3 ->
-                            {S11, V4 + 4};
+                            {V3, V4 + 4};
                         _ ->
-                            {S11, 0}
+                            {V3, 0}
                     end,
-                {V17, V18} =
+                {V9, V10} =
                     case F_pu band 1 =/= 0 of
                         true ->
-                            {V15, V4 + V14};
+                            {V7, V4 + V6};
                         false ->
-                            {V15, V4 - V14}
+                            {V7, V4 - V6}
                     end,
-                {S36, V37, V38, V39, V40, V41} =
-                    fun W19(S20, V21, V22, V23, V24, V25) ->
-                            case V24 < 16 of
+                {S28, V29, V30, V31, V32, V33} =
+                    fun W11(S12, V13, V14, V15, V16, V17) ->
+                            case V16 < 16 of
                                 true ->
-                                    {V33, V34} =
+                                    {V25, V26} =
                                         case
-                                            (F_reglist bsr V24) band 1 =/= 0
+                                            (F_reglist bsr V16) band 1 =/= 0
                                         of
                                             true ->
-                                                {V26, V27} =
-                                                    case V24 =:= 15 of
+                                                {V18, V19} =
+                                                    case V16 =:= 15 of
                                                         true ->
-                                                            {S20,
-                                                             S20#s.pc + 8};
+                                                            {S12,
+                                                             S12#s.pc + 8};
                                                         false ->
-                                                            {S20,
-                                                             rt_gpr(V24, S20)}
+                                                            {S12,
+                                                             rt_gpr(V16, S12)}
                                                     end,
-                                                V28 = V21 band 4294967292,
-                                                S29 = wr32(V28, V27, V26),
-                                                V30 = V21 + 4,
-                                                {V32} =
+                                                V20 = V13 band 4294967292,
+                                                S21 = wr32(V20, V19, V18),
+                                                V22 = V13 + 4,
+                                                {V24} =
                                                     case F_w =/= 0 of
                                                         true ->
-                                                            S31 =
+                                                            S23 =
                                                                 wt_gpr(F_rn,
-                                                                       V22,
-                                                                       S29),
-                                                            {S31};
+                                                                       V14,
+                                                                       S21),
+                                                            {S23};
                                                         false ->
-                                                            {S29}
+                                                            {S21}
                                                     end,
-                                                {V32, V30};
+                                                {V24, V22};
                                             false ->
-                                                {S20, V21}
+                                                {S12, V13}
                                         end,
-                                    V35 = V24 + 1,
-                                    W19(V33, V34, V22, V23, V35, V25);
+                                    V27 = V16 + 1,
+                                    W11(V25, V26, V14, V15, V27, V17);
                                 false ->
-                                    {S20, V21, V22, V23, V24, V25}
+                                    {S12, V13, V14, V15, V16, V17}
                             end
-                    end(V17, V16, V18, V4, 0, V14),
-                {S36, 0}
+                    end(V9, V8, V10, V4, 0, V6),
+                {S28, 0}
         end,
-    {ok, V42}.
+    {ok, V34}.
 i175_swp(F_cond, F_rn, F_rd, F_rm, S0) ->
     S = S0#s{npc = (S0#s.pc + 4) band 4294967295},
     {V1, V2} =
@@ -29934,6 +29914,19 @@ i190_bkpt(F_imm12, F_imm4, S0) ->
     S18 = S17#s{lr = (S17#s.pc + 4) band 4294967295},
     S19 = S18#s{npc = 12 band 4294967295},
     {ok, S19}.
+f_popcount_0(A1) ->
+    {S7, V8, V9} =
+        fun W1(S2, V3, V4) ->
+                case V4 =/= 0 of
+                    true ->
+                        V5 = V3 + V4 band 1,
+                        V6 = V4 bsr 1,
+                        W1(S2, V5, V6);
+                    false ->
+                        {S2, V3, V4}
+                end
+        end(none, 0, A1),
+    V8.
 rd8(A0, S) ->
     A = A0 band 4294967295,
     case S#s.bus of

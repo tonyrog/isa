@@ -11,7 +11,12 @@
 
 ARM=arm-none-eabi-
 RISCV=riscv64-linux-gnu-
+AARCH64=aarch64-linux-gnu-
+# arm64 needs a processor: this, or nothing on a computer that is one. One
+# without SVE, that has the vector registers in another place
+QEMU=qemu-aarch64 -cpu cortex-a57
 CLANG=clang
+LLVM_OBJCOPY=llvm-objcopy-18
 TMP=/tmp/isa_test
 X86=x86_16 x86_32 x86_64
 # instructions of each kind to try, 2 of them are saved, and where to start
@@ -22,8 +27,13 @@ CFLAGS=-fwrapv -ffreestanding -fno-builtin
 X86FLAGS=-mgeneral-regs-only -fno-pic -no-pie -fno-stack-protector \
 	-fno-asynchronous-unwind-tables -nostdlib \
 	-Wl,--no-warn-rwx-segments,--build-id=none
+A64FLAGS=--target=aarch64-none-elf -ffreestanding -fno-builtin -fno-pic \
+	-nostdlib -fuse-ld=lld
 PROGRAMS=riscv32-O0.bin riscv32-O2.bin arm32-O0.bin arm32-O2.bin \
-	x86_32-O0.bin x86_32-O2.bin x86_64-O0.bin x86_64-O2.bin
+	x86_32-O0.bin x86_32-O2.bin x86_64-O0.bin x86_64-O2.bin \
+	arm64-O0.bin arm64-O2.bin
+FLOATS=float_x86_32-O2.bin float_x86_64-O0.bin float_x86_64-O3.bin \
+	float_arm64-O0.bin float_arm64-O3.bin
 
 .PHONY: all lists programs processor
 
@@ -32,11 +42,18 @@ all: lists programs processor
 lists: $(X86:%=as-%) | $(TMP)
 	escript binutils.escript riscv32 $(RISCV) $(TMP) riscv32.lst
 	escript binutils.escript arm32 $(ARM) $(TMP) arm32.lst
+	escript arm64.escript as $(TMP) $(AARCH64) arm64.lst $(SEED)
 
 as-%: | $(TMP)
 	escript x86.escript as $* $(TMP) $*.lst $(SEED)
 
-processor: $(X86:%=cpu-%)
+processor: $(X86:%=cpu-%) cpu-arm64
+
+cpu-arm64: $(TMP)/arm64_step
+	escript arm64.escript cpu $(TMP) "$(QEMU)" arm64.cpu $(N) $(SEED)
+
+$(TMP)/arm64_step: arm64_step.c | $(TMP)
+	$(CLANG) $(A64FLAGS) -O2 -Wl,--image-base=0x1000000 $< -o $@
 
 cpu-%: $(TMP)/x86_step
 	escript x86.escript cpu $* $(TMP) $*.cpu $(N) $(SEED)
@@ -44,7 +61,7 @@ cpu-%: $(TMP)/x86_step
 $(TMP)/x86_step: x86_step.c | $(TMP)
 	$(CC) -O1 -o $@ $<
 
-programs: $(PROGRAMS) prog.out
+programs: $(PROGRAMS) $(FLOATS) prog.out float.out
 
 riscv32-%.bin: prog.c prog.ld | $(TMP)
 	$(CLANG) --target=riscv32 -march=rv32ima -mabi=ilp32 -mno-relax -$* $(CFLAGS) -c prog.c -o $(TMP)/riscv32-$*.o
@@ -62,6 +79,30 @@ x86_32-%.bin: prog.c prog.ld | $(TMP)
 x86_64-%.bin: prog.c prog.ld | $(TMP)
 	gcc -m64 -$* $(CFLAGS) $(X86FLAGS),-T,prog.ld prog.c -o $(TMP)/x86_64-$*.elf
 	objcopy -O binary $(TMP)/x86_64-$*.elf $@
+
+arm64-%.bin: prog.c prog.ld | $(TMP)
+	$(CLANG) $(A64FLAGS) -march=armv8-a+nofp+nosimd -fwrapv -$* -Wl,-T,prog.ld prog.c -o $(TMP)/arm64-$*.elf
+	$(LLVM_OBJCOPY) -O binary $(TMP)/arm64-$*.elf $@
+
+# With the usual instructions for floating point. a*b+c must not be one
+# instruction, it is not on the PC. The 32-bit x86 returns numbers in the x87,
+# that is not in the description, if nothing else is said
+FLOATFLAGS=$(CFLAGS) -ffp-contract=off -fno-math-errno
+float_x86_32-%.bin: float.c prog.ld | $(TMP)
+	gcc -m32 -msse2 -mfpmath=sse -mno-fp-ret-in-387 -$* $(FLOATFLAGS) $(filter-out -mgeneral-regs-only,$(X86FLAGS)),-T,prog.ld float.c -o $(TMP)/float_x86_32-$*.elf `gcc -m32 -print-libgcc-file-name`
+	objcopy -O binary $(TMP)/float_x86_32-$*.elf $@
+
+float_x86_64-%.bin: float.c prog.ld | $(TMP)
+	gcc -m64 -$* $(FLOATFLAGS) $(filter-out -mgeneral-regs-only,$(X86FLAGS)),-T,prog.ld float.c -o $(TMP)/float_x86_64-$*.elf
+	objcopy -O binary $(TMP)/float_x86_64-$*.elf $@
+
+float_arm64-%.bin: float.c prog.ld | $(TMP)
+	$(CLANG) $(A64FLAGS) -$* $(FLOATFLAGS) -Wl,-T,prog.ld float.c -o $(TMP)/float_arm64-$*.elf
+	$(LLVM_OBJCOPY) -O binary $(TMP)/float_arm64-$*.elf $@
+
+float.out: float.c | $(TMP)
+	$(CC) -DNATIVE -O1 $(FLOATFLAGS) float.c -o $(TMP)/float
+	$(TMP)/float > $@
 
 # what it prints on a PC
 prog.out: prog.c | $(TMP)

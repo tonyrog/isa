@@ -15,15 +15,25 @@
 -include("../include/isa.hrl").
 
 -spec source(#isa{}) -> {ModuleName::string(), binary()}.
-source(I=#isa{prefixes=[_|_]}) ->
-    Mod = isa:module(I, "_sim"),
-    {Exec, Skipped} = isa_flex_generate:sim(I),
-    source(Mod, I, Skipped, [head(Mod, I, 15), Exec, memory(I)]);
 source(I) ->
+    case isa:flex(I) of
+	true -> flex(I);
+	false -> plain(I)
+    end.
+
+flex(I) ->
     Mod = isa:module(I, "_sim"),
+    isa_sem:start(),
+    {Exec, Skipped} = isa_flex_generate:sim(I),
+    source(Mod, I, Skipped, [head(Mod, I, 0), Exec, isa_sem:functions(), memory(I)]).
+
+plain(I) ->
+    Mod = isa:module(I, "_sim"),
+    isa_sem:start(),
     {Clauses, Skipped} = clauses(I),
     Size = lists:max([8] ++ [Bits || #insn{size=Bits} <- I#isa.insns]) div 8,
-    source(Mod, I, Skipped, [head(Mod, I, Size), exec(Clauses), memory(I)]).
+    source(Mod, I, Skipped, [head(Mod, I, Size), exec(Clauses),
+			     isa_sem:functions(), memory(I)]).
 
 source(Mod, I, Skipped, Code) ->
     {Mod, unicode:characters_to_binary(
@@ -91,7 +101,7 @@ head(Mod, I, Size) ->
      [["step(S=#s{pc=PC})->"
      "case exec(",isa:swap("code(PC,"++integer_to_list(Size)++",S)", I),",S#s{writes=[]})of "
      "{ok,S1}->{ok,S1#s{pc=S1#s.npc}};"
-     "illegal->{error,{illegal,PC,peek(PC,S)}}end.\n"] || I#isa.prefixes =:= []],
+     "illegal->{error,{illegal,PC,peek(PC,S)}}end.\n"] || not isa:flex(I)],
      "run(0,S)->{ok,S};"
      "run(N,S)->case step(S)of {ok,S1}->run(N-1,S1);"
      "{error,Reason}->{error,Reason,S}end.\n"
@@ -181,7 +191,7 @@ memory(I) ->
      "none->poke(A,V,S1);"
      "{Mod,B}->case Mod:write(A,V,B)of "
      "memory->poke(A,V,S1);B1->S1#s{bus={Mod,B1}}end end.\n",
-     [wide(N, I#isa.endian) || N <- [16,32|[64 || I#isa.prefixes =/= []]]]].
+     [wide(N, I#isa.endian) || N <- [16,32|[N || isa:flex(I), N <- [64,128]]]]].
 
 wide(N, Endian) ->
     [T,H] = [integer_to_list(X) || X <- [N,N div 2]],

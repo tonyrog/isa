@@ -168,7 +168,7 @@ target(Text, Bits) ->
 not_here() ->
     ["in","out","insb","insw","insd","outsb","outsw","outsd","hlt","cli","sti",
      "int","int3","into","iret","popf","pushf","les","lds","lss","lfs","lgs",
-     "retf","fwait","bound","syscall","ud2","cmpxchg16b"].
+     "retf","fwait","bound","syscall","ud2","cmpxchg16b","clflush"].
 
 processor(Cpu, Tmp, File, N) ->
     I = load(Cpu),
@@ -178,12 +178,14 @@ processor(Cpu, Tmp, File, N) ->
 		  not lists:member(X#insn.name, not_here())]),
     Name = filename:join(Tmp, Cpu),
     ok = file:write_file(Name++".t", [words(T, bits(Cpu)) || {_,T,_} <- Tests]),
-    [] = os:cmd([filename:join(Tmp, "x86_step")," < ",Name,".t > ",Name,".r"]),
+    %% it must not go on for ever when an instruction does something unexpected
+    [] = os:cmd(["timeout -k 5 100 ",filename:join(Tmp, "x86_step"),
+		 " < ",Name,".t > ",Name,".r || echo stopped or failed"]),
     {ok,Out} = file:read_file(Name++".r"),
     Results = results(Tests, Out, bits(Cpu)),
     Count = fun(What) -> length([1 || {W,_,_} <- Results, W =:= What]) end,
     Differ = [{T,R} || {differ,T,R} <- Results],
-    io:format("~s: ~p tests, ~p the same, ~p divide errors, ~p stopped at the end of a "
+    io:format("~s: ~p tests, ~p the same, ~p exceptions, ~p stopped at the end of a "
 	      "segment or at a jump out of the memory, ~p differ~n",
 	      [Cpu,length(Results),Count(same),Count(trap),Count(fault),length(Differ)]),
     [io:format("  ~s~n    from ~0p~n    sim ~0p~n    cpu ~0p~n",
@@ -197,8 +199,10 @@ processor(Cpu, Tmp, File, N) ->
 			       maps:groups_from_list(
 				 fun({{{Name1,Args},_,_},_}) -> {Name1,kinds(Args)} end,
 				 [{T,R} || {same,T,R} <- Results])))]),
+    Count1 = case bits(Cpu) of 64 -> 16; _ -> 8 end,
     ok = file:write_file(File, [io_lib:format("~0p.~n", [{hex(Code),Regs,Flags,R}]) ||
-				   {{_,{Code,Regs,Flags},_},R} <- Saved]).
+				   {{_,T,_},R} <- Saved,
+				   {Code,Regs,Flags} <- [isa_cpu_tests:less(Cpu, Count1, T, R)]]).
 
 kinds(As) when is_list(As) -> [kinds(A) || A <- As];
 kinds({prefix,L}) -> [F || {F,_} <- L, F =:= rep orelse F =:= rex_w orelse F =:= opsize];
@@ -211,12 +215,16 @@ test(X, Cpu, I) ->
 	false -> false;
 	{Instr={Name,Args},Code} ->
 	    Bits = bits(Cpu),
-	    Regs = [reg(N, Bits) || N <- lists:seq(0, case Bits of 64 -> 15; _ -> 7 end)],
+	    Regs = [reg(N, Bits) || N <- lists:seq(0, case Bits of 64 -> 15; _ -> 7 end)]
+		++ case vectors(Instr) of
+		       true -> vectors_for(case Bits of 64 -> 16; _ -> 8 end);
+		       false -> []
+		   end,
 	    T = {Code,Regs,(rand:uniform(16#1000) - 1) band 16#CD5},
 	    case segment(Name, Args, Bits) orelse isa_cpu_tests:run(Cpu, T) of
 		true -> false;
 		outside -> false;
-		{trap,0} -> rand:uniform(4) =:= 1 andalso {Instr,T,{trap,0}};
+		{trap,_}=Trap -> rand:uniform(4) =:= 1 andalso {Instr,T,Trap};
 		Sim -> {Instr,T,Sim}
 	    end
     end.
@@ -245,15 +253,83 @@ reg(_, Bits) ->
 	_ -> value(Bits)
     end.
 
-words({Code,Regs,Flags}, Bits) ->
-    [<<W:64/little>> || W <- [Bits] ++ Regs ++ lists:duplicate(16-length(Regs), 0) ++
-			    [Flags,byte_size(Code)|binary_to_list(Code)]].
+words({Code,Regs0,Flags}, Bits) ->
+    {Regs,Vs} = lists:split(case Bits of 64 -> 16; _ -> 8 end, Regs0),
+    [[<<W:64/little>> || W <- [Bits] ++ Regs ++ lists:duplicate(16-length(Regs), 0) ++
+			     [Flags]],
+     [<<V:128/little>> || V <- Vs ++ lists:duplicate(16-length(Vs), 0)],
+     [<<W:64/little>> || W <- [byte_size(Code)|binary_to_list(Code)]]].
+
+%% Is there an xmm register in it?
+vectors(T) when is_tuple(T) -> vectors(tuple_to_list(T));
+vectors([H|T]) -> vectors(H) orelse vectors(T);
+vectors(A) when is_atom(A) -> string:find(atom_to_list(A), "xm") =/= nomatch;
+vectors(_) -> false.
+
+%% A vector with lanes that are interesting as numbers
+vector() -> vector(lists:nth(rand:uniform(5), [8,16,32,32,64]), any).
+
+%% In half of the tests all have the same size, and the same kind of numbers
+vectors_for(Count) ->
+    case rand:uniform(6) of
+	K when K =< 3 -> [vector() || _ <- lists:seq(1, Count)];
+	K ->
+	    N = lists:nth(rand:uniform(3), [32,64,64]),
+	    Kind = lists:nth(K-3, [half,special,any]),
+	    [vector(N, Kind) || _ <- lists:seq(1, Count)]
+    end.
+
+vector(N, Kind) ->
+    <<V:128>> = << <<(case Kind of
+			  any -> lane(N);
+			  _ -> number(Kind, N)
+		      end):N>> || _ <- lists:seq(1, 128 div N) >>,
+    V.
+
+number(Kind, N) ->
+    {P,Bias} = case N of 16 -> {11,15}; 32 -> {24,127}; 64 -> {53,1023} end,
+    Inf = (2*Bias+1) bsl (P-1),
+    X = case Kind of
+	    half -> half(rand:uniform(8) - 1, P, Bias);
+	    special -> lists:nth(rand:uniform(6), [0,0,Inf,Inf+1,Inf+(3 bsl (P-3)),
+						   Bias bsl (P-1)])
+	end,
+    X bor ((rand:uniform(2) - 1) bsl (N-1)).
+
+%% K + 0.5
+half(K, P, Bias) ->
+    <<V:64>> = <<(K + 0.5)/float>>,
+    E = (V bsr 52) - 1023,
+    ((E + Bias) bsl (P-1)) + ((V band ((1 bsl 52)-1)) bsr (53-P)).
+
+lane(N) when N < 32 -> value(N);
+lane(N) ->
+    {P,Bias} = case N of 32 -> {24,127}; 64 -> {53,1023} end,
+    Inf = (2*Bias+1) bsl (P-1),
+    X = case rand:uniform(14) of
+	    1 -> 0;
+	    2 -> Inf;
+	    3 -> Inf + rand:uniform(1 bsl (P-1)) - 1;     %% NaN
+	    4 -> rand:uniform(1 bsl (P-1)) - 1;           %% denormal
+	    5 -> Inf - rand:uniform(1 bsl (P-3));         %% large
+	    6 -> rand:uniform(300) - 1;
+	    7 -> rand:uniform(1 bsl (N-1)) - 1;
+	    8 -> Bias bsl (P-1);                          %% 1.0
+	    %% 0.5, 1.5, 2.5 ..
+	    10 -> half(rand:uniform(8) - 1, P, Bias);
+	    %% near 1, and with few bits, for exact results
+	    9 -> ((Bias + rand:uniform(8) - 2) bsl (P-1)) + ((rand:uniform(16) - 1) bsl (P-5));
+	    _ -> ((Bias + rand:uniform(80) - 40) bsl (P-1)) + rand:uniform(1 bsl (P-1)) - 1
+	end,
+    X bor ((rand:uniform(2) - 1) bsl (N-1)).
 
 %% {same|trap|fault|undefined|differ,Test,{Regs,Flags,Mask,PC,Memory}}
 results([T={Instr,{_,Regs0,_},Sim}|Tests],
 	<<Signal:64/little,Rs:128/binary,Flags:64/little,PC:64/little,
-	  N:64/little,Ms:(N*16)/binary,Out/binary>>, Bits) ->
-    Regs = [R band ((1 bsl Bits)-1) || <<R:64/little>> <= Rs],
+	  Vs:256/binary,N:64/little,Ms:(N*16)/binary,Out/binary>>, Bits) ->
+    Count = case Bits of 64 -> 16; _ -> 8 end,
+    Regs = [R band ((1 bsl Bits)-1) || <<R:64/little>> <= binary:part(Rs, 0, 8*Count)]
+	++ [V || <<V:128/little>> <= Vs],
     Memory = [{A,V} || <<A:64/little,V:64/little>> <= Ms],
     Again = PC =:= isa_cpu_tests:start(Bits),
     Mask = defined(Instr, Regs0, Bits, Again),
@@ -264,7 +340,11 @@ results([T={Instr,{_,Regs0,_},Sim}|Tests],
 	       {_,_,_,_,true} when Signal =:= 11, Bits =:= 16 -> fault;
 	       {_,_,To,_,_} when Signal =:= 11, Bits =:= 64, To >= 1 bsl 47 -> fault;
 	       {trap,0} when Signal =:= 11, Bits =:= 16 -> fault;
-	       _ when Signal =/= 5; Sim =:= {trap,0} -> differ;
+	       %% also when nothing is written
+	       _ when Signal =:= 11, element(1, Instr) =:= maskmovdqu -> fault;
+	       %% not aligned
+	       {trap,13} when Signal =:= 11 -> trap;
+	       _ when Signal =/= 5; element(1, Sim) =:= trap -> differ;
 	       _ when Mask =:= undefined -> undefined;
 	       _ ->
 		   case isa_cpu_tests:same(Regs0, Sim, Got) of

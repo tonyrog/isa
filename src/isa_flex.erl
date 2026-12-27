@@ -11,7 +11,7 @@
 -module(isa_flex).
 
 -export([format/3, list/4]).
--export([prepare/2, assemble/7]).
+-export([prepare/2, use/1, assemble/7]).
 
 %%
 %% Instruction to text
@@ -34,7 +34,7 @@ format(Asm, Instr={Name,Args0}, PC, Insns, Modes, Info) ->
 	    {_,{N,Free,Known,Template},_} = lists:nth(N, Insns),
 	    Next = PC + byte_size(Asm:encode(Instr)),
 	    Vs = values(Free ++ Fields, Values ++ tuple_to_list(P), Known),
-	    put(isa_flex_seen, [F || {F,_} <- Known]),
+	    put(isa_flex_seen, [F || {F,V} <- Known, is_integer(V)]),
 	    Text = isa_asm:spaces(tokens(Template, Vs, {Asm,P,Next,Modes,Info})),
 	    Seen = erase(isa_flex_seen),
 	    %% a prefix that is not seen in the operands: rep movsb
@@ -54,7 +54,7 @@ split(As) when is_list(As) -> {[],As};
 split(A) -> {[],[A]}.
 
 values(Names, Values, Known) ->
-    maps:merge(maps:from_list(Known), maps:from_list(lists:zip(Names, Values))).
+    maps:merge(known(Known), maps:from_list(lists:zip(Names, Values))).
 
 value(N, _) when is_integer(N) -> N;
 value(F, Vs) -> maps:get(F, Vs).
@@ -67,7 +67,7 @@ token({arg,{mode,Mode,Refs,Ext}}, Vs, Env={Asm,P,_,Modes,#{fields := Fields}}) -
 			       maps:get(Ext, Vs)),
     #{ Mode := {Names,Forms} } = Modes,
     {N,Free,Known,Template} = lists:nth(N, Forms),
-    seen([F || {F,_} <- Known, lists:any(fun(T) -> shows(T, Fields) end, Template)]),
+    seen([F || {F,V} <- Known, is_integer(V), lists:any(fun(T) -> shows(T, Fields) end, Template)]),
     tokens(Template, values(Names ++ Free ++ Fields,
 			    Params ++ Values ++ tuple_to_list(P), Known), Env);
 token({arg,{name,Calc={calc,_,Cases,_},Table}}, Vs, {_,_,Next,_,#{names := Names}}) ->
@@ -90,7 +90,7 @@ seen(Fs) -> put(isa_flex_seen, Fs ++ get(isa_flex_seen)).
 list(_, _, _, <<>>) -> ok;
 list(Dis, Asm, PC, Bin) ->
     {Text,Rest} = case Dis:decode(Bin) of
-		      {error,_} -> isa_asm:data(Bin, 1, Asm:info());
+		      {error,_} -> isa_asm:data(Bin, maps:get(unit, Asm:info()), Asm:info());
 		      {Instr,Rest0} -> {Dis:format(Instr, PC),Rest0}
 		  end,
     N = byte_size(Bin) - byte_size(Rest),
@@ -104,12 +104,15 @@ list(Dis, Asm, PC, Bin) ->
 %%
 
 prepare({Insns,Modes}, #{tokens := Tokens}) ->
-    put(isa_flex_insns, Insns),
-    %% names that can not be labels
-    put(isa_flex_registers, #{ Id => true || _ := Names <- Tokens,
-					     {_,Ts,_} <- Names, {id,Id} <- Ts }),
     {maps:groups_from_list(fun({Name,_,_}) -> string:lowercase(Name) end, Insns),
-     maps:from_list([{M,{Ps,Fs}} || {M,Ps,Fs} <- Modes])}.
+     maps:from_list([{M,{Ps,Fs}} || {M,Ps,Fs} <- Modes]),
+     Insns,
+     %% names that can not be labels
+     #{ Id => true || _ := Names <- Tokens, {_,Ts,_} <- Names, {id,Id} <- Ts }}.
+
+use({_,_,Insns,Registers}) ->
+    put(isa_flex_insns, Insns),
+    put(isa_flex_registers, Registers).
 
 %% {ok,Binary} | error. Size is the size it must have, or any. A label that is
 %% not known yet is far away
@@ -117,11 +120,15 @@ assemble(Asm, Name, Ts, PC, Syntax, Size, Env) ->
     assemble(Asm, Name, Ts, PC, Syntax, Size, Env, #{}).
 
 %% Set has the prefixes that were written before the instruction
-assemble(Asm, Name, Ts, PC, {Insns,Modes}, Size, {Info,Syms}, Set) ->
+assemble(Asm, Name, Ts, PC, Syntax={Insns,Modes,_,_}, Size, {Info,Syms}, Set) ->
     Forms = maps:get(Name, Insns, []),
     Relative = lists:any(fun({_,{_,_,_,T},_}) -> relative(T) end, Forms),
     Try = fun(Tokens, Info1) ->
-		  [Found1 || Len <- if Relative -> lists:seq(1, 15); true -> [0] end,
+		  [Found1 || Len <- case Info of
+				  _ when not Relative -> [0];
+				  #{unit := 1} -> lists:seq(1, 15);
+				  #{unit := N} -> [N]
+			      end,
 			     Form <- Forms,
 			     {_,Bin}=Found1 <-
 				 instruction(Asm, Form, Tokens, Set,
@@ -138,7 +145,7 @@ assemble(Asm, Name, Ts, PC, {Insns,Modes}, Size, {Info,Syms}, Set) ->
 	    case lists:member(Name, maps:get(prefixes, Info)) of
 		true when Ts =:= [], Set =:= #{} -> {ok,Asm:encode({list_to_atom(Name),[]})};
 		true ->
-		    prefixed(Asm, Name, Ts, PC, {Insns,Modes}, Size, {Info,Syms}, Set);
+		    prefixed(Asm, Name, Ts, PC, Syntax, Size, {Info,Syms}, Set);
 		false -> error
 	    end;
 	[B|Bs] ->
@@ -188,7 +195,8 @@ zero([T|Ts]) -> [T|zero(Ts)];
 zero([]) -> [].
 
 relative(Template) ->
-    lists:any(fun({arg,{calc,{address,_},Cases,_}}) ->
+    lists:any(fun({arg,{calc,{page,_,_,_},_,_}}) -> true;
+		 ({arg,{calc,{address,_},Cases,_}}) ->
 		      lists:any(fun({_,P,_,_,_}) -> P =/= 0 end, Cases);
 		 (_) -> false
 	      end, Template).
@@ -197,8 +205,9 @@ instruction(Asm, {Name,{_,Free,Known,Template},Args}, Ts, Set, Env) ->
     Fields = maps:get(fields, element(5, Env)),
     #{names := _, set := Prefixes} = element(5, Env),
     [{maps:get(size, As, none),Bin} ||
-	    Start <- merge(Set, maps:from_list(Known)),
-	    {As,[]} <- match(Template, Ts, Start, Env),
+	    Start <- merge(Set, known(Known)),
+	    {As0,[]} <- match(Template, Ts, Start, Env),
+	    As <- [derived(Known, derived(Known, As0))],
 	    lists:all(fun(F) -> is_map_key(F, As) end, Free),
 	    P <- [[{list_to_atom(F),maps:get(F, As, 0)} || F <- Fields]],
 	    Instr <- [{list_to_atom(Name),[{prefix,P}|args(Args, As)]}],
@@ -211,6 +220,18 @@ instruction(Asm, {Name,{_,Free,Known,Template},Args}, Ts, Set, Env) ->
 		[] =:= [F || {N,F,_} <- Prefixes,
 			     lists:member(N, unseen(Asm, Instr, Env)),
 			     not is_map_key(F, Set)]].
+
+known(Known) -> #{ F => V || {F,V} <- Known, is_integer(V) }.
+
+%% Fields that are not in the text, but can be calculated from the others
+derived([{F,{sum,N,Ws}}|Known], As) ->
+    case is_map_key(F, As) orelse
+	not lists:all(fun({G,_}) -> is_map_key(G, As) end, Ws) of
+	true -> derived(Known, As);
+	false -> derived(Known, As#{ F => N + lists:sum([maps:get(G, As)*W || {G,W} <- Ws]) })
+    end;
+derived([_|Known], As) -> derived(Known, As);
+derived([], As) -> As.
 
 unseen(Asm, Instr, {_,_,_,Modes,Info,_}) ->
     {Unseen,_} = format(Asm, Instr, 0, get(isa_flex_insns), Modes, Info),
@@ -241,6 +262,13 @@ same(Asm, As, P) ->
 	      end, maps:to_list(As)).
 
 %% All ways: [{Fields,Rest}]
+match([{arg,{calc,{given,How,Given},Cases,Signed}}|Template], Ts, As, Env) ->
+    case lists:all(fun({F,_}) -> is_map_key(F, As) end, Given) of
+	true ->
+	    K = lists:sum([maps:get(F, As)*W || {F,W} <- Given]),
+	    match([{arg,{less,K,{calc,How,Cases,Signed}}}|Template], Ts, As, Env);
+	false -> []
+    end;
 match([{arg,A}|Template], Ts, As, Env) ->
     [Done || {New,Rest} <- arg(A, Ts, Env),
 	     All <- merge(New, As),
@@ -293,9 +321,20 @@ arg({mode,Mode,Refs,Ext}, Ts, Env={_,_,_,Modes,#{fields := Prefix},_}) ->
     [{All#{ Ext => list_to_tuple([maps:get(F, As) || F <- Free]),
 	    {mode,Ext} => {Mode,Refs,N,As} },Rest} ||
 	{N,Free,Known,Template} <- Forms,
-	{As,Rest} <- match(Template, Ts, maps:from_list(Known), Env),
+	{As0,Rest} <- match(Template, Ts, known(Known), Env),
+	As <- [derived(Known, As0)],
 	lists:all(fun(F) -> is_map_key(F, As) end, Free),
 	All <- outside(lists:zip(Params, Refs), As, maps:with([size|Prefix], As))];
+arg({less,K,A}, Ts, {_,PC,Next,_,_,Syms}) ->
+    case isa_asm:expr(Ts) of
+	{E,Rest} ->
+	    case isa_asm:eval(E, PC, Syms) of
+		V when is_integer(V) ->
+		    [{maps:from_list(Fs),Rest} || Fs <- isa_asm:solve(A, V-K, Next)];
+		_ -> []
+	    end;
+	error -> []
+    end;
 arg(A, Ts, {_,PC,Next,_,_,Syms}) ->
     case isa_asm:expr(Ts) of
 	{E,Rest} ->

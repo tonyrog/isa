@@ -1,0 +1,188 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+// ============================================================================
+// Vectors: the same operation in all lanes
+// ============================================================================
+//
+// Included by x86_32.isa and arm64.isa. A vector is an unsigned number, with
+// lane 0 in the lowest bits. n is the number of bits in a lane and bits is the
+// number of bits in the vector.
+//
+// The operation is a constant, so there is only the code for that one in the
+// simulator.
+//
+// ============================================================================
+
+// Integers: a and b are without sign
+const OP_ADD = 0;
+const OP_SUB = 1;
+const OP_MUL = 2;
+const OP_EQ = 3;       // all ones when it is true
+const OP_GT = 4;       // signed
+const OP_GE = 5;
+const OP_HI = 6;       // unsigned
+const OP_HS = 7;
+const OP_TST = 8;      // a & b is not zero
+const OP_MINS = 9;
+const OP_MINU = 10;
+const OP_MAXS = 11;
+const OP_MAXU = 12;
+const OP_ADDS = 13;    // the nearest that there is room for, signed
+const OP_ADDU = 14;    // and unsigned
+const OP_SUBS = 15;
+const OP_SUBU = 16;
+const OP_AVGU = 17;    // (a + b + 1) / 2
+const OP_AVGS = 18;
+const OP_HADDU = 19;   // (a + b) / 2
+const OP_HADDS = 20;
+const OP_HSUBU = 21;   // (a - b) / 2
+const OP_HSUBS = 22;
+const OP_ABDU = 23;    // |a - b|
+const OP_ABDS = 24;
+const OP_MULHS = 25;   // the high half of a * b
+const OP_MULHU = 26;
+const OP_SQDMULH = 27; // the high half of 2 * a * b
+const OP_SQRDMULH = 28;
+const OP_PMUL = 29;    // without carry
+
+// Floating point
+const F_ADD = 0;
+const F_SUB = 1;
+const F_MUL = 2;
+const F_DIV = 3;
+const F_MIN = 4;       // the second when one is NaN, or both are 0, as in x86
+const F_MAX = 5;
+const F_MINA = 6;      // as in arm
+const F_MAXA = 7;
+const F_MINNM = 8;
+const F_MAXNM = 9;
+const F_EQ = 10;       // all ones when it is true
+const F_GE = 11;
+const F_GT = 12;
+const F_ABD = 13;      // |a - b|
+const F_ACGE = 14;     // |a| >= |b|
+const F_ACGT = 15;
+const F_NMUL = 16;     // -(a * b)
+
+macro lane_mask(n) {
+  return (1 << n) - 1;
+}
+
+macro lane(x, i, n) {
+  return x >> i * n & lane_mask(n);
+}
+
+// x with v in the low n bits
+macro low_lane(x, v, n) {
+  return x >> n << n | v & lane_mask(n);
+}
+
+macro with_lane(x, i, n, value) {
+  return x & ~(lane_mask(n) << i * n) | (value & lane_mask(n)) << i * n;
+}
+
+// The nearest value there is room for in n bits
+macro sat_s(x, n) {
+  return x < -(1 << n - 1) ? -(1 << n - 1) : x >= 1 << n - 1 ? (1 << n - 1) - 1 : x;
+}
+
+macro sat_u(x, n) {
+  return x < 0 ? 0 : x > lane_mask(n) ? lane_mask(n) : x;
+}
+
+macro abs(x) {
+  return x < 0 ? -x : x;
+}
+
+macro all_ones(c) {
+  return c ? -1 : 0;
+}
+
+macro pmul(x, y, n) {
+  r = 0;
+  for (j = 0; j < n; j++) {
+    r = r ^ (y >> j & 1 ? x << j : 0);
+  }
+  return r;
+}
+
+macro int_op(op, n, x, y) {
+  switch (op) {
+    case OP_ADD: return x + y;
+    case OP_SUB: return x - y;
+    case OP_MUL: return x * y;
+    case OP_EQ: return all_ones(x == y);
+    case OP_GT: return all_ones(sext(x, n) > sext(y, n));
+    case OP_GE: return all_ones(sext(x, n) >= sext(y, n));
+    case OP_HI: return all_ones(x > y);
+    case OP_HS: return all_ones(x >= y);
+    case OP_TST: return all_ones((x & y) != 0);
+    case OP_MINS: return sext(x, n) < sext(y, n) ? x : y;
+    case OP_MINU: return x < y ? x : y;
+    case OP_MAXS: return sext(x, n) > sext(y, n) ? x : y;
+    case OP_MAXU: return x > y ? x : y;
+    case OP_ADDS: return sat_s(sext(x, n) + sext(y, n), n);
+    case OP_ADDU: return sat_u(x + y, n);
+    case OP_SUBS: return sat_s(sext(x, n) - sext(y, n), n);
+    case OP_SUBU: return sat_u(x - y, n);
+    case OP_AVGU: return x + y + 1 >> 1;
+    case OP_AVGS: return sext(x, n) + sext(y, n) + 1 >> 1;
+    case OP_HADDU: return x + y >> 1;
+    case OP_HADDS: return sext(x, n) + sext(y, n) >> 1;
+    case OP_HSUBU: return x - y >> 1;
+    case OP_HSUBS: return sext(x, n) - sext(y, n) >> 1;
+    case OP_ABDU: return abs(x - y);
+    case OP_ABDS: return abs(sext(x, n) - sext(y, n));
+    case OP_MULHS: return sext(x, n) * sext(y, n) >> n;
+    case OP_MULHU: return x * y >> n;
+    case OP_SQDMULH: return sat_s(2 * sext(x, n) * sext(y, n) >> n, n);
+    case OP_SQRDMULH: return sat_s(2 * sext(x, n) * sext(y, n) + (1 << n - 1) >> n, n);
+    case OP_PMUL: return pmul(x, y, n);
+  }
+}
+
+macro fabs(n, x) {
+  return x & lane_mask(n - 1);
+}
+
+macro fneg(n, x) {
+  return x ^ 1 << n - 1;
+}
+
+macro float_op(op, n, x, y) {
+  switch (op) {
+    case F_ADD: return fadd(n, x, y);
+    case F_SUB: return fsub(n, x, y);
+    case F_MUL: return fmul(n, x, y);
+    case F_DIV: return fdiv(n, x, y);
+    case F_MIN: return fcompare(n, x, y) == 1 ? x : y;
+    case F_MAX: return fcompare(n, x, y) == 2 ? x : y;
+    case F_MINA: return fmin(n, x, y);
+    case F_MAXA: return fmax(n, x, y);
+    case F_MINNM: return fminnm(n, x, y);
+    case F_MAXNM: return fmaxnm(n, x, y);
+    case F_EQ: return all_ones(fcompare(n, x, y) == 0);
+    case F_GE: return all_ones((fcompare(n, x, y) & 1) == 0);
+    case F_GT: return all_ones(fcompare(n, x, y) == 2);
+    case F_ABD: return fabs(n, fsub(n, x, y));
+    case F_ACGE: return all_ones((fcompare(n, fabs(n, x), fabs(n, y)) & 1) == 0);
+    case F_ACGT: return all_ones(fcompare(n, fabs(n, x), fabs(n, y)) == 2);
+    case F_NMUL: return fneg(n, fmul(n, x, y));
+  }
+}
+
+macro int_lanes(op, n, bits, x, y) {
+  r = 0;
+  for (i = 0; i < bits; i = i + n) {
+    r = r | (int_op(op, n, x >> i & lane_mask(n), y >> i & lane_mask(n)) & lane_mask(n)) << i;
+  }
+  return r;
+}
+
+macro float_lanes(op, n, bits, x, y) {
+  r = 0;
+  for (i = 0; i < bits; i = i + n) {
+    r = r | (float_op(op, n, x >> i & lane_mask(n), y >> i & lane_mask(n)) & lane_mask(n)) << i;
+  }
+  return r;
+}

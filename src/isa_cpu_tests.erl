@@ -7,7 +7,7 @@
 %%%    code path. riscv32 and arm32 are compared with what the GNU assembler
 %%%    makes, and run C programs, priv/test/prog.c, with the same output as
 %%%    on a PC. So are the three for x86, and single instructions are compared
-%%%    with what a real processor did.
+%%%    with what a real processor did. For arm64 that is qemu.
 %%% @end
 
 -module(isa_cpu_tests).
@@ -15,7 +15,7 @@
 -include_lib("eunit/include/eunit.hrl").
 
 %% for priv/test/x86.escript
--export([run/2, same/3, changed/2, start/1]).
+-export([run/2, same/3, changed/2, start/1, less/4]).
 %% the bus in run/2
 -export([read/3, write/3]).
 
@@ -45,20 +45,31 @@ binutils(Dis, Asm, List) ->
      end || Line <- lines(List)].
 
 program_test_() ->
-    [{File, {timeout, 60, fun() -> program(Sim, File) end}} ||
+    [{File, {timeout, 60, fun() -> program(Sim, File, "prog.out", 200000) end}} ||
 	{Sim,File} <- [{riscv32_sim,"riscv32-O0.bin"},
 		       {riscv32_sim,"riscv32-O2.bin"},
 		       {x86_32_sim,"x86_32-O0.bin"},
 		       {x86_32_sim,"x86_32-O2.bin"},
+		       {arm64_sim,"arm64-O0.bin"},
+		       {arm64_sim,"arm64-O2.bin"},
 		       {x86_64_sim,"x86_64-O0.bin"},
 		       {x86_64_sim,"x86_64-O2.bin"},
 		       {arm32_sim,"arm32-O0.bin"},
 		       {arm32_sim,"arm32-O2.bin"}]].
 
-program(Sim, File) ->
+%% floating point and vectors
+float_test_() ->
+    [{File, {timeout, 60, fun() -> program(Sim, File, "float.out", 1000000) end}} ||
+	{Sim,File} <- [{x86_32_sim,"float_x86_32-O2.bin"},
+		       {x86_64_sim,"float_x86_64-O0.bin"},
+		       {x86_64_sim,"float_x86_64-O3.bin"},
+		       {arm64_sim,"float_arm64-O0.bin"},
+		       {arm64_sim,"float_arm64-O3.bin"}]].
+
+program(Sim, File, Output, Steps) ->
     {ok,Bin} = file:read_file(file(File)),
-    S = loop(Sim, Sim:new(#{ load => [{0,Bin}] }), 200000),
-    Want = lines("prog.out"),
+    S = loop(Sim, Sim:new(#{ load => [{0,Bin}] }), Steps),
+    Want = lines(Output),
     Got = [begin
 	       <<W:32/little>> = << <<(Sim:peek(16#80000+I+J, S))>> ||
 				      J <- [0,1,2,3] >>,
@@ -79,7 +90,8 @@ x86_text_test_() ->
     [{Cpu, {timeout, 60, fun() -> x86_text(Dis, Asm, Cpu++".lst") end}} ||
 	{Cpu,Dis,Asm} <- [{"x86_16",x86_16_dis,x86_16_asm},
 			  {"x86_32",x86_32_dis,x86_32_asm},
-			  {"x86_64",x86_64_dis,x86_64_asm}]].
+			  {"x86_64",x86_64_dis,x86_64_asm},
+			  {"arm64",arm64_dis,arm64_asm}]].
 
 x86_text(Dis, Asm, List) ->
     [begin
@@ -101,21 +113,24 @@ x86_processor_test_() ->
 			 Sim = run(Cpu, {binary:decode_hex(Hex),Regs,Flags}),
 			 ?assert(same(Regs, Sim, Want), {Hex,Regs,Flags,Sim,Want})
 		     end || {Hex,Regs,Flags,Want} <- Tests]
-	    end}} || Cpu <- ["x86_16","x86_32","x86_64"]].
+	    end}} || Cpu <- ["x86_16","x86_32","x86_64","arm64"]].
 
 %% One instruction, with the memory as in priv/test/x86_step.c:
 %% {Regs,Flags,PC,[{Address,Value}],Wraps}, {trap,N}, or outside when it uses
 %% something else. Wraps is true when a word was at the end of a segment.
 run(Cpu, {Code,Regs,Flags}) ->
-    {Sim,Names,F,More} =
+    {Sim,All,F,More} =
 	case Cpu of
 	    "x86_16" -> {x86_16_sim,[ax,cx,dx,bx,sp,bp,si,di],flags,segments()};
-	    "x86_32" -> {x86_32_sim,[eax,ecx,edx,ebx,esp,ebp,esi,edi],eflags,
+	    "x86_32" -> {x86_32_sim,[eax,ecx,edx,ebx,esp,ebp,esi,edi|vectors("xmm", 8)],eflags,
 			 #{ pc => start(32) }};
 	    "x86_64" -> {x86_64_sim,[rax,rcx,rdx,rbx,rsp,rbp,rsi,rdi,r8,r9,r10,r11,
-				     r12,r13,r14,r15],rflags,#{ pc => start(64) }}
+				     r12,r13,r14,r15|vectors("xmm", 16)],rflags,#{ pc => start(64) }};
+	    "arm64" -> {arm64_sim,arm64_regs(),nzcv,#{ pc => start(arm64) }}
 	end,
-    S = Sim:new(#{ load => [{16#20000,Code}],
+    %% the vector registers are only there in some of the tests
+    Names = lists:sublist(All, length(Regs)),
+    S = Sim:new(#{ load => [{case Cpu of "arm64" -> start(arm64); _ -> 16#20000 end,Code}],
 		   bus => {?MODULE,#{ used => [], written => #{} }},
 		   regs => maps:merge(More, maps:from_list(
 					      [{F,Flags}|lists:zip(Names, Regs)])) }),
@@ -137,13 +152,32 @@ run(Cpu, {Code,Regs,Flags}) ->
 
 segments() -> #{ cs => 16#2000, ds => 16#3000, es => 16#4000, ss => 16#5000 }.
 
+vectors(Name, N) -> [list_to_atom(Name++integer_to_list(K)) || K <- lists:seq(0, N-1)].
+
+arm64_regs() ->
+    [list_to_atom("x"++integer_to_list(N)) || N <- lists:seq(0, 30)] ++ [sp|vectors("v", 32)].
+
 start(16) -> 0;
+start(arm64) -> 16#28000;
 start(_) -> 16#20000.
 
 same(Regs0, {Regs,Flags,PC,Memory,_}, Want) ->
     {Changed,Flags1,Mask,PC1,Memory1} = Want,
     {changed(Regs0, Regs),Flags band Mask,PC,Memory} =:= {Changed,Flags1,PC1,Memory1};
 same(_, _, _) -> false.
+
+%% The same test with 0 in the vector registers that have nothing to do with it:
+%% those after the first N. It makes the files smaller
+less(Cpu, N, {Code,Regs,Flags}, Want) ->
+    Zero = fun(I, Rs) ->
+		   {A,[_|B]} = lists:split(I, Rs),
+		   New = A ++ [0|B],
+		   case same(New, run(Cpu, {Code,New,Flags}), Want) of
+		       true -> New;
+		       false -> Rs
+		   end
+	   end,
+    {Code,lists:foldl(Zero, Regs, lists:seq(N, length(Regs)-1)),Flags}.
 
 changed(Before, After) ->
     [{N,B} || {N,{A,B}} <- lists:enumerate(0, lists:zip(Before, After)), A =/= B].

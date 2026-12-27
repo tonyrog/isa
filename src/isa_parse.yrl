@@ -174,6 +174,8 @@ table_def -> table vid '{' table_entries '}' :
     #table{ line=line('$1'), name=name('$2'), entries='$4'}.
 table_def -> table vid '{' table_entries ',' '}' :
     #table{ line=line('$1'), name=name('$2'), entries='$4'}.
+table_def -> table vid '[' vid ':' number ']' '=' expr ';' :
+    {table_of, line('$1'), name('$2'), name('$4'), '$6', '$9'}.
 table_def -> table vid '{' '}' :
     #table{ line=line('$1'), name=name('$2') }.
 

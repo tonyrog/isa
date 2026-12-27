@@ -1,7 +1,8 @@
 %%% @author Tony Rogvall <tony@rogvall.se>
 %%% @copyright (C) 2026, Tony Rogvall
 %%% @doc
-%%%    Generate the modules for a machine with prefixes, like x86.
+%%%    Generate the modules for a machine with prefixes, like x86, or with
+%%%    shared_modes = 1; like arm64.
 %%%
 %%%    The other generators make one instruction for each variant of a mode.
 %%%    That would be about ten thousand for x86_64, so here
@@ -75,7 +76,30 @@ bits(Pattern, I) ->
 		  end;
 	     (F, {Bs,Ms}) -> {[bit(F, "", I)|Bs], Ms}
 	  end, {[],[]}, Pattern),
-    {lists:reverse(Bits), lists:reverse(Modes)}.
+    %% a mode with nothing more is only fields, and is looked at last
+    {Empty,Bits1} = lists:partition(
+		      fun({ext,_,Mode,_}) -> no_extra(maps:get(Mode, I#isa.modes));
+			 (_) -> false
+		      end, lists:reverse(Bits)),
+    {Bits1 ++ Empty, lists:reverse(Modes)}.
+
+no_extra(#mode{body=Body}) ->
+    isa_whens(Body) =/= [] andalso
+	lists:all(fun({'when',_,_,Extra,_}) -> Extra =:= undefined orelse Extra =:= [] end,
+		  isa_whens(Body)).
+
+isa_whens(Body) -> [S || S <- Body, element(1, S) =:= 'when'].
+
+%% The constants are in the scope, where a field goes before a constant
+macros(E, I) -> isa:expand(E, I#isa{consts = #{}}).
+
+%% Then one of the conditions must be true for the instruction
+one_of(#insn{modes=Modes}, Scope, I) ->
+    [lists:foldr(fun({'when',_,C,_,_}, Acc) ->
+			 op('||', [isa:inline(macros(C, I),
+					      maps:get(Inst, Scope#scope.modes)),Acc])
+		 end, num(0), isa_whens(Body)) ||
+	{Inst,M=#mode{body=Body}} <- Modes, no_extra(M)].
 
 bit({mode,_,_}, _, _) -> throw({skip,mode_first_in_mode});
 bit({{num,V,_,_},Size,Opts}, _, I) -> {fixed,V,isa:num(Size),isa:opts(Opts, I)};
@@ -117,6 +141,7 @@ build(X, Conds, Known0, Params, I) ->
 		    end,
 	    Scope = scope(X, Params, Known, I),
 	    X1 = X#insn { scope = Scope, known = Known,
+			  derived = derived(Cond),
 			  guards = [code(Cond) || element(1, Cond) =/= num],
 			  bits = [fix(B, X, Scope, Known) || B <- X#insn.bits] },
 	    {Template,Args} = template(X1, Params, I),
@@ -127,7 +152,9 @@ build(X, Conds, Known0, Params, I) ->
 
 know(And, X, Params, Known, I) ->
     Scope = scope(X, Params, Known, I),
-    Cond = truth(simp(isa:inline(And, Scope))),
+    Cond = truth(simp(lists:foldl(fun(C, Acc) -> op('&&', [Acc,C]) end,
+				  isa:inline(macros(And, I), Scope),
+				  one_of(X, Scope, I)))),
     case maps:merge(Known, known(Cond, flags(I))) of
 	Known -> {Cond, Known};
 	More -> know(And, X, Params, More, I)
@@ -145,7 +172,7 @@ fix(B, _, _, _) -> B.
 scope(#insn{bits=Bits,modes=Modes,stmts=Stmts,bind=Bind}, Params, Known, I) ->
     Value = fun(F) -> maps:get(F, Known, F) end,
     Prefix = #{ F => Value(F) || F <- fields(I) },
-    Own = maps:merge(Prefix, #{ F => Value(F) ||
+    Own = maps:merge(maps:merge(Prefix, literals(Stmts)), #{ F => Value(F) ||
 				  F <- Params ++ [V || {var,V,_,_} <- Bits,
 						       not lists:member($., V)] }),
     Consts = maps:without(maps:keys(Own), I#isa.consts),
@@ -161,6 +188,9 @@ scope(#insn{bits=Bits,modes=Modes,stmts=Stmts,bind=Bind}, Params, Known, I) ->
 					     {F,_,_} <- Pattern, is_list(F) }),
 				   defs = Consts } ||
 		     {Inst,#mode{params=Ps,pattern=Pattern}} <- Modes } }.
+
+%% u8 size = 4; can be the parameter to a mode
+literals(Stmts) -> #{ F => N || {local,_,F,{num,N,_,_}} <- Stmts }.
 
 param(P, Own) when is_map_key(P, Own) -> maps:get(P, Own);
 param(P, _) -> throw({skip,{undefined_parameter,P}}).
@@ -299,6 +329,31 @@ known(#op{op='!=',args=[{id,F},{num,0,_,_}]}, Flags) ->
     end;
 known(_, _) -> #{}.
 
+%% n == sf: the assembler has n when it has sf
+derived(#op{op='&&',args=[A,B]}) -> derived(A) ++ derived(B);
+derived(#op{op='==',args=[{id,F},E]}) ->
+    case sum(E) of
+	{N,Ws=[_|_]} -> [{F,{sum,N,Ws}}] ++ [{G,{sum,0,[{F,1}]}} || {G,1} <- Ws, N =:= 0,
+								    length(Ws) =:= 1];
+	_ -> []
+    end;
+derived(_) -> [].
+
+sum({num,N,_,_}) -> {N,[]};
+sum({id,F}) -> {0,[{F,1}]};
+sum(#op{op=cast,args=[_,E]}) -> sum(E);
+sum(#op{op=Op,args=[A,B]}) when Op =:= '+'; Op =:= '-'; Op =:= '*' ->
+    case {Op,sum(A),sum(B)} of
+	{_,error,_} -> error;
+	{_,_,error} -> error;
+	{'+',{N,Ws},{M,Vs}} -> {N+M,Ws++Vs};
+	{'-',{N,Ws},{M,Vs}} -> {N-M,Ws++[{V,-W} || {V,W} <- Vs]};
+	{'*',{N,[]},{M,Vs}} -> {N*M,[{V,N*W} || {V,W} <- Vs]};
+	{'*',{N,Ws},{M,[]}} -> {N*M,[{V,M*W} || {V,W} <- Ws]};
+	_ -> error
+    end;
+sum(_) -> error.
+
 code({num,N,_,_}) -> integer_to_list(N);
 code({id,F}) -> isa:var(F);
 code(#op{op=Op,args=[A,B]}) ->
@@ -323,7 +378,7 @@ code(_) -> throw({skip,where}).
 
 template(X=#insn{fmt=Fmt,scope=Scope,bits=Bits}, Params, I) ->
     Sized = [B || B={var,_,_,_} <- Bits] ++
-	[{var,F,size(F, I),{little,unsigned}} || F <- Params ++ fields(I),
+	[{var,F,own_size(F, X, I),{little,own_sign(F, X, I)}} || F <- Params ++ fields(I),
 						not is_map_key(F, X#insn.known)],
     Y = X#insn{ bits = Sized },
     Parts = case Fmt of
@@ -355,11 +410,24 @@ template(X=#insn{fmt=Fmt,scope=Scope,bits=Bits}, Params, I) ->
 free(#insn{bits=Bits}) ->
     [V || {var,V,_,_} <- Bits] ++ [V || {ext,V,_,_} <- Bits].
 
+own_size(F, #insn{name=Name}, #isa{modes=Modes}=I) ->
+    case [isa:num(N) || #mode{pattern=P} <- [maps:get(Name, Modes, #mode{pattern=[]})],
+			{G,N,_} <- P, G =:= F] of
+	[N|_] -> N;
+	[] -> size(F, I)
+    end.
+
+own_sign(F, #insn{name=Name}, #isa{modes=Modes}) ->
+    case [S || #mode{pattern=P} <- [maps:get(Name, Modes, #mode{pattern=[]})],
+	       {G,_,Opts} <- P, G =:= F, S <- [signed], lists:member(S, Opts)] of
+	[signed] -> signed;
+	[] -> unsigned
+    end.
+
 %% A parameter has the size it has where it is a field
 size(F, I) ->
     case [isa:num(N) || {_,_,Vars,_} <- prefixes(I), {G,N} <- Vars, G =:= F] ++
-	[isa:num(N) || #mode{pattern=P} <- maps:values(I#isa.modes),
-		       {G,N,_} <- P, G =:= F] of
+	[N || {G,N} <- maps:to_list(I#isa.sizes), G =:= F] of
 	[N|_] -> N;
 	[] ->
 	    Max = lists:max([0|[V || {_,Set,_,_} <- prefixes(I),
@@ -415,7 +483,7 @@ named(Table, E0, X, Scope, I) ->
 	    {isa_asm:scan_template(Name),[{lit,Name}]};
 	_ ->
 	    Free = free(X),
-	    Fs = ids(E, #isa{}),
+	    Fs = ids(E, #isa{}) ++ part(E, X, Names, I),
 	    {[{arg,{name,calc(E, X, I),Table}}],
 	     [case lists:any(fun(F) -> lists:member(F, Free) end, Fs) of
 		  true -> {tag,Table,Fs};
@@ -424,11 +492,86 @@ named(Table, E0, X, Scope, I) ->
 	      end]}
     end.
 
+%% x3 is sf * 32 + 3 in the table and {gpr,{3,1}} in the term, also when sf is
+%% not a field in the instruction
+part(E, #insn{bits=Bits}, Names, I) ->
+    case isa:unit(I) =/= 8 andalso sum(E) of
+	{N,[_|_]=Ws} ->
+	    Sizes = [{W,Size} || {F,W} <- lists:keysort(2, Ws),
+				 {var,F1,Size,_} <- Bits, F1 =:= F],
+	    %% the fields are all the low bits
+	    Total = lists:foldl(fun({W,Size}, T) when W =:= 1 bsl T -> T + Size;
+				   (_, _) -> none
+				end, 0, Sizes),
+	    if Total =:= none -> [N];
+	       N band ((1 bsl Total)-1) =/= 0 -> [N];
+	       true -> [N bsr Total ||
+			   lists:any(fun({V,_}) -> V >= 1 bsl Total end, Names)]
+	    end;
+	_ -> []
+    end.
+
 calc(E, X, I) ->
     Ix = #{ F => F || {var,F,_,_} <- X#insn.bits },
-    try isa_asm_generate:calc(next_is_pc(E), X, Ix,
-			      I#isa{addrsize=isa_sim_generate:pc_bits(I)})
+    try calc(isa:unit(I) div 8, E, X, Ix,
+	     I#isa{addrsize=isa_sim_generate:pc_bits(I)})
     catch throw:undefined -> throw({skip,{fmt,E}}) end.
+
+%% With instructions of one size pc is next - 4, and adrp in arm64 has
+%% (pc & ~0xFFF): then there is {page,AddrSize,12,4}
+calc(1, E, X, Ix, I) -> isa_asm_generate:calc(next_is_pc(E), X, Ix, I);
+calc(Unit, E, X, Ix, I) ->
+    case page(E) of
+	{0,_} when Unit =:= 4 ->
+	    try isa_asm_generate:calc(this_pc(E, Unit), X, Ix, I)
+	    catch throw:undefined -> given(E, X, Ix, I) end;
+	{0,_} -> isa_asm_generate:calc(this_pc(E, Unit), X, Ix, I);
+	{K,E1} ->
+	    {calc,{address,N},Cases,Signed} = isa_asm_generate:calc(E1, X, Ix, I),
+	    {calc,{page,N,K,Unit},Cases,Signed}
+    end.
+
+%% imms - immr + 1: when immr is known from another operand it is a calculation
+%% with only imms. {given,How,[{Field,Weight}]}
+given(E, X=#insn{bits=Bits}, Ix, I) ->
+    Fields = [{V,Size} || {var,V,Size,_} <- Bits, lists:member(V, ids(E, #isa{}))],
+    length(Fields) > 1 orelse throw(undefined),
+    Try = fun(G, Size) ->
+		  Rest = [F || F={V,_} <- Fields, V =/= G],
+		  F = fun(N, Seed) ->
+			      isa_sem:eval(E, maps:from_list(
+						[{G,N}|[{V,erlang:phash2({V,Seed}, 1 bsl S)} ||
+							   {V,S} <- Rest]]))
+		      end,
+		  W = F(1, 0) - F(0, 0),
+		  lists:all(fun(K) -> N = K rem (1 bsl Size),
+				      F(N, K) =:= F(0, K) + N*W end, lists:seq(0, 100))
+		      orelse throw(undefined),
+		  E1 = replace(E, G, num(0)),
+		  {calc,How,Cases,Signed} = isa_asm_generate:calc(E1, X, Ix, I),
+		  {calc,{given,How,[{G,W}]},Cases,Signed}
+	  end,
+    case [C || {G,Size} <- Fields,
+	       C <- try [Try(G, Size)] catch throw:undefined -> [] end] of
+	[C|_] -> C;
+	[] -> throw(undefined)
+    end.
+
+replace({id,V}, V, To) -> To;
+replace(E=#op{args=As}, V, To) -> E#op{args=[replace(A, V, To) || A <- As]};
+replace(E, _, _) -> E.
+
+page(#op{op='&',args=[PC={id,"pc"},#op{op='~',args=[{num,M,_,_}]}]}) ->
+    {length(integer_to_list(M, 2)), PC};
+page(E=#op{args=As}) ->
+    {Ks,As1} = lists:unzip([page(A) || A <- As]),
+    {lists:max(Ks), E#op{args=As1}};
+page(E) -> {0,E}.
+
+this_pc({id,"pc"}, N) -> op('-', [{id,"pc"},num(N)]);
+this_pc({id,"next"}, _) -> {id,"pc"};
+this_pc(E=#op{args=As}, N) -> E#op{args=[this_pc(A, N) || A <- As]};
+this_pc(E, _) -> E.
 
 next_is_pc({id,"next"}) -> {id,"pc"};
 next_is_pc(E=#op{args=As}) -> E#op{args=[next_is_pc(A) || A <- As]};
@@ -465,7 +608,7 @@ take(Bits, N, Done) ->
     R = "R" ++ integer_to_list(N),
     Pattern = case Head of
 		  [] -> R;
-		  _ -> ["<<",[[isa:bin_field(B),","] || B <- Head],R,"/binary>>"]
+		  _ -> ["<<",[[isa:bin_field(B),","] || B <- Head],R,"/bitstring>>"]
 	      end,
     {Pattern,
      case Rest of
@@ -479,8 +622,12 @@ take(Bits, N, Done) ->
 %% prefixes, and the modes. {dec_..}(Params,P,Bin) -> {Ext,Rest} | error
 decoder(I) ->
     Fs = fields(I),
-    [[["pfx(",Pattern,",P)",Code,";"] || {Pattern,Code} <- pfx(prefixes(I), Fs)],
-     "pfx(R,P)->{P,R}.\n",
+    [case isa:unit(I) of
+	 8 -> [[["pfx(",Pattern,",P)",Code,";"] ||
+		   {Pattern,Code} <- pfx(prefixes(I), Fs)],
+	       "pfx(R,P)->{P,R}.\n"];
+	 _ -> ""
+     end,
      [[[["dec_",M#mode.name,"(",param_patterns(M, X),prefix_pattern(X, I),",",
 	 Pattern,")",isa:guards(X),"->",Code,";"] ||
 	   X <- Xs,
@@ -528,19 +675,30 @@ dis(I) ->
     source(Mod, "isa_dis_generate", I,
 	   ["-module(",Mod,").\n"
 	    "-export([decode/1,disassemble/1,format/1,format/2,list/2]).\n"
-	    "-compile([nowarn_unused_vars,nowarn_opportunistic]).\n"
-	    "decode(Bin)->{P,R}=pfx(Bin,",none(I),"),"
-	    "case dec(R,P)of "
-	    "{Name,Args,Rest}->{term(Name,Args,pairs(P)),Rest};"
-	    "error->alone(Bin)end.\n"
+	    "-compile([nowarn_unused_vars,nowarn_opportunistic]).\n",
+	    case isa:unit(I) of
+		 8 -> ["decode(Bin)->{P,R}=pfx(Bin,",none(I),"),"
+		       "case dec(R,P)of "
+		       "{Name,Args,Rest}->{term(Name,Args,pairs(P)),Rest};"
+		       "error->alone(Bin)end.\n"];
+		 _ -> ["decode(Bin= <<",word(I),",Rest/binary>>)->"
+		       "case dec(<<W:",integer_to_list(isa:unit(I)),">>,{})of "
+		       "{Name,Args,<<>>}->{term(Name,Args,[]),Rest};"
+		       "error->alone(Bin)end;"
+		       "decode(Bin)->alone(Bin).\n"]
+	     end,
 	    "term(Name,[],[])->{Name,[]};"
 	    "term(Name,[A],[])->{Name,A};"
 	    "term(Name,As,[])->{Name,As};"
-	    "term(Name,As,P)->{Name,[{prefix,P}|As]}.\n"
-	    "pairs({",lists:join(",", [isa:var(F) || F <- fields(I)]),"})->"
-	    "[FV||{_,V}=FV<-[",
-	    lists:join(",", [["{",isa:atom(F),",",isa:var(F),"}"] || F <- fields(I)]),
-	    "],V=/=0].\n",
+	    "term(Name,As,P)->{Name,[{prefix,P}|As]}.\n",
+	    case isa:unit(I) of
+		8 -> ["pairs({",lists:join(",", [isa:var(F) || F <- fields(I)]),"})->"
+		      "[FV||{_,V}=FV<-[",
+		      lists:join(",", [["{",isa:atom(F),",",isa:var(F),"}"] ||
+					  F <- fields(I)]),
+		      "],V=/=0].\n"];
+		_ -> ""
+	    end,
 	    alone(I, fun(Name, Vars) ->
 			     [")->{{",isa:atom(Name),",[",
 			      lists:join(",", [["{",isa:atom(F),",",isa:var(F),"}"] ||
@@ -566,12 +724,18 @@ source(Mod, By, I, Code) ->
 		 {L,R} <- I#isa.skipped],
 	     isa:layout(Code)])}.
 
+%% A pattern for an instruction, when they are of the same size
+word(I) ->
+    ["W:",integer_to_list(isa:unit(I)),
+     case isa:swapped(I) of true -> "/little"; false -> "" end].
+
 %% encode/1, and what isa_flex must know: form/3 and mode_form/4 give the
 %% number of the variant and the values of the fields
 asm(I) ->
     Mod = isa:module(I, "_asm"),
     Insns = lists:enumerate(I#isa.insns),
     Modes = modes(I),
+    Head = fun(X) -> [isa:atom(X#insn.name),",",args(X),",",prefix_pattern(X, I)] end,
     Fs = fields(I),
     source(Mod, "isa_asm_generate", I,
 	   ["-module(",Mod,").\n"
@@ -589,16 +753,24 @@ asm(I) ->
 	      "],[])-><<",isa:bin_pattern(Bits),">>;"] || {Name,_,Vars,Bits} <- prefixes(I)],
 	    "encode(Name,As,L)->P={",
 	    lists:join(",", [["proplists:get_value(",isa:atom(F),",L,0)"] || F <- Fs]),
-	    "},<<(pre(P))/binary,(enc(Name,As,P))/binary>>.\n",
-	    "pre({",lists:join(",", [isa:var(F) || F <- Fs]),"})->iolist_to_binary([",
-	    lists:join(",", [pre(P) || P={_,Set,_,_} <- prefixes(I), Set =/= []]),"]).\n",
-	    [["enc(",isa:atom(X#insn.name),",",args(X),",",prefix_pattern(X, I),")",
-	      ranges(X),"->",bytes(X),";"] || {_,X} <- Insns],
-	    "enc(Name,As,P)->error({no_such_instruction,{Name,As,P}}).\n",
-	    [["form(",isa:atom(X#insn.name),",",args(X),",",prefix_pattern(X, I),")",
-	      isa:guards(X),"->{",integer_to_list(N),",[",
-	      lists:join(",", [isa:var(F) || F <- free(X)]),"]};"] || {N,X} <- Insns],
-	    "form(_,_,_)->false.\n",
+	    "},",case isa:unit(I) of
+		     8 -> "<<(pre(P))/binary,(enc(Name,As,P))/binary>>.\n";
+		     U -> ["<<W:",integer_to_list(U),">> =enc(Name,As,P),<<",
+			   word(I),">>.\n"]
+		 end,
+	    case isa:unit(I) of
+		8 -> ["pre({",lists:join(",", [isa:var(F) || F <- Fs]),
+		      "})->iolist_to_binary([",
+		      lists:join(",", [pre(P) || P={_,Set,_,_} <- prefixes(I),
+						 Set =/= []]),"]).\n"];
+		_ -> ""
+	    end,
+	    isa:chain("enc", [{Head(X),[ranges(X),"->",bytes(X)]} || {_,X} <- Insns],
+		      {"Name,As,P","error({no_such_instruction,{Name,As,P}})"}),
+	    isa:chain("form",
+		      [{Head(X),[isa:guards(X),"->{",integer_to_list(N),",[",
+				 lists:join(",", [isa:var(F) || F <- free(X)]),"]}"]} ||
+			  {N,X} <- Insns], {"Name,As,P","false"}),
 	    [[[["enc_",M#mode.name,"(",param_patterns(M, X),prefix_pattern(X, I),",",
 		ext(X),")",ranges(X),"->",bytes(X),";"] || X <- Xs],
 	      "enc_",M#mode.name,"(",["_," || _ <- params(M)],"_,Ext)->"
@@ -618,15 +790,16 @@ asm(I) ->
 			      [form(N, X) || {N,X} <- lists:enumerate(Xs)]} ||
 				{M,Xs} <- Modes]}])]).
 
-form(N, X=#insn{known=Known,template=T}) ->
-    {N, free(X), lists:sort(maps:to_list(Known)), T}.
+form(N, X=#insn{known=Known,derived=Derived,template=T}) ->
+    {N, free(X), lists:sort(maps:to_list(Known)) ++ Derived, T}.
 
 info(I, Modes) ->
     Tables = [T || X <- I#isa.insns ++ lists:append([Xs || {_,Xs} <- Modes]),
 		   {arg,{name,_,T}} <- X#insn.template],
     #{ endian => I#isa.endian,
        addrsize => I#isa.addrsize,
-       word => 16,
+       word => case isa:unit(I) of 8 -> 16; U -> U end,
+       unit => isa:unit(I) div 8,
        hex => maps:get("hex", I#isa.options, "$"),
        names => #{ T => isa:names(T, I) || T <- lists:usort(Tables) },
        pseudos => isa_asm_generate:pseudos(I),
@@ -648,7 +821,7 @@ bytes(#insn{bits=Bits}) ->
     ["<<",lists:join(",", [case B of
 			       {ext,V,Mode,Refs} ->
 				   ["(enc_",Mode,"(",refs(Refs),"P,",isa:var(V),
-				    "))/binary"];
+				    "))/bitstring"];
 			       _ -> isa:bin_field(B)
 			   end || B <- Bits]),">>"].
 
@@ -683,14 +856,19 @@ sim(I) ->
 	  end, {[],[]}, lists:enumerate(I#isa.insns)),
     Mask = isa_sim_generate:mask(isa_sim_generate:pc_bits(I)),
     {[%% where the code is, with the macro code_address(pc) if there is one
-      "step(S=#s{pc=PC})->Code=code(code_address(PC,S),15,S),"
+      "step(S=#s{pc=PC})->Code=code(code_address(PC,S),",
+      case isa:unit(I) of 8 -> "15"; U -> integer_to_list(U div 8) end,",S),"
       "try exec(Code,S#s{writes=[]})of "
       "{ok,S1}->{ok,S1#s{pc=S1#s.npc}};"
       "illegal->{error,{illegal,PC,peek(code_address(PC,S),S)}}"
       "catch throw:{trap,N}->{error,{trap,N,PC}}end.\n"
       "trap(N)->throw({trap,N}).\n",
       code_address(I),
-      "exec(Code,S)->{P,R}=pfx(Code,",none(I),"),"
+      "exec(Code,S)->",
+      case isa:unit(I) of
+	  8 -> ["{P,R}=pfx(Code,",none(I),"),"];
+	  _ -> ["<<",word(I),">> =Code,P={},R= <<W:",integer_to_list(isa:unit(I)),">>,"]
+      end,
       "NPC=S#s.pc+byte_size(Code),"
       "case dec(R,P,NPC,S)of error->alone(Code,S);Done->Done end.\n",
       alone(I, fun(_, _) ->

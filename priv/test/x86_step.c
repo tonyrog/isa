@@ -4,9 +4,10 @@
  *   x86_step < tests > results
  *
  * A test:   bits | 17 registers and flags: rax rcx rdx rbx rsp rbp rsi rdi
- *           r8..r15 rflags | length | code bytes           (64-bit words)
- * A result: signal | the registers | rflags | rip | number of changed bytes |
- *           address, value ..
+ *           r8..r15 rflags | xmm0..xmm15, two words each, the low first |
+ *           length | code bytes                            (64-bit words)
+ * A result: signal | the registers | rflags | rip | xmm0..xmm15 |
+ *           number of changed bytes | address, value ..
  *
  * The trap flag is set, so there is a signal after each instruction. The next
  * test is started by the return from the signal handler.
@@ -69,6 +70,7 @@ static void handler(int sig, siginfo_t *info, void *ctx)
 {
     ucontext_t *uc = ctx;
     greg_t *g = uc->uc_mcontext.gregs;
+    u64 *xmm = (u64 *) uc->uc_mcontext.fpregs->_xmm;
     static unsigned short ds, es;
     unsigned char *arena = (unsigned char *) ARENA;
     u64 bits, len, i, n = 0;
@@ -80,6 +82,7 @@ static void handler(int sig, siginfo_t *info, void *ctx)
 	for (i = 0; i < 16; i++) put(g[regno[i]]);
 	put(g[REG_EFL]);
 	put(g[REG_RIP]);
+	for (i = 0; i < 32; i++) put(xmm[i]);
 	for (i = 0; i < SIZE; i++) n += arena[i] != image[i];
 	put(n);
 	for (i = 0; i < SIZE; i++)
@@ -96,6 +99,12 @@ static void handler(int sig, siginfo_t *info, void *ctx)
     bits = get();
     for (i = 0; i < 16; i++) g[regno[i]] = get();
     g[REG_EFL] = eflags | (get() & 0xCD5) | 0x100;
+    for (i = 0; i < 32; i++) xmm[i] = get();
+    uc->uc_mcontext.fpregs->mxcsr = 0x1F80;
+    /* the xmm registers are in use: XSTATE_BV after the first 512 bytes, when
+     * the magic number says that it is there */
+    if (*(unsigned *) ((char *) uc->uc_mcontext.fpregs + 464) == 0x46505853)
+	*(u64 *) ((char *) uc->uc_mcontext.fpregs + 512) |= 3;
     len = get();
     memset((void *) CODE, 0xCC, 32);
     for (i = 0; i < len; i++) ((unsigned char *) CODE)[i] = get();

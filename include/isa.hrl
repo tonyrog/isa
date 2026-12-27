@@ -260,6 +260,7 @@
 	 pseudos = [] :: [#pseudo{}],
 	 %% with prefixes isa_flex_generate is used, see there
 	 prefixes = [] :: [#prefix{}],
+	 sizes = #{} :: #{ string() => integer() },  %% bits in a field, the most
 	 zero_extend = [] :: [string()],          %% overlays
 	 insns = [] :: [term()],                  %% #insn{}
 	 skipped = [] :: [{Line::integer(), Reason::term()}]
@@ -291,6 +292,7 @@
 	 scope = #scope{} :: #scope{},
 	 stmts = [] :: [stmt()],                  %% operands and variables
 	 guards = [] :: [iodata()],               %% Erlang code
+	 derived = [],         %% [{Field,{sum,N,[{Field,Weight}]}}]
 	 known = #{} :: #{ string() => integer() },
 	 template = [] :: [term()],               %% isa_flex_generate
 	 %% {text,S}: S when the bit is set

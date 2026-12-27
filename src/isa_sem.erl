@@ -27,8 +27,18 @@
 -module(isa_sem).
 
 -export([insn/2, insn/4, access/6, eval/2, table_regs/2]).
+-export([start/0, functions/0]).
 
 -include("../include/isa.hrl").
+
+%% floating point, see isa_float
+-define(FLOAT, #{ {"fadd",3} => "add", {"fsub",3} => "sub", {"fmul",3} => "mul",
+		  {"fdiv",3} => "divide", {"fsqrt",2} => "sqrt",
+		  {"fma",4} => "fma", {"fcompare",3} => "compare",
+		  {"fmin",3} => "min", {"fmax",3} => "max",
+		  {"fminnm",3} => "minnm", {"fmaxnm",3} => "maxnm",
+		  {"fconvert",3} => "convert", {"from_int",3} => "from_int",
+		  {"to_int",6} => "to_int", {"fround",3} => "round" }).
 
 %% values are Erlang code
 -type code() :: iodata().
@@ -47,6 +57,55 @@
 	 line = 0 :: integer(),
 	 isa :: #isa{}
 	}).
+
+%% A macro with a loop, that only uses its arguments, is a function in the
+%% simulator. One for each set of arguments that are numbers.
+-spec start() -> ok.
+start() -> put(isa_sem_functions, #{}), ok.
+
+-spec functions() -> code().
+functions() ->
+    [Code || {_,_,Code} <- lists:keysort(1, [F || F={_,_,_} <-
+						      maps:values(erase(isa_sem_functions))])].
+
+%% false or the name
+function(Name, #macro{params=Params,body=Body}, Cs, Env) ->
+    Fs = case get(isa_sem_functions) of undefined -> #{}; M -> M end,
+    Known = [case number(C) of false -> any; N -> N end || C <- Cs],
+    Key = {Name,Known},
+    case Fs of
+	#{ Key := {_,F,_} } -> F;
+	#{ Key := false } -> false;
+	_ ->
+	    Var = get(isa_sem_var),
+	    put(isa_sem_var, 0),
+	    Args = [case K of any -> "A" ++ integer_to_list(I); _ -> num(K) end ||
+		       {I,K} <- lists:enumerate(Known)],
+	    Id = "f_" ++ Name ++ "_" ++ integer_to_list(
+					  length([1 || {N,_} <- maps:keys(Fs), N =:= Name])),
+	    New = try stmts(Body, Env#env{ s = "NoState", op = #{}, modes = #{},
+					   depth = Env#env.depth+1,
+					   locals = maps:from_list(
+						      lists:zip(Params, Args)) }) of
+		      {P, Ret, _} ->
+			  Code = unicode:characters_to_list(
+				   [Id,"(",lists:join(",", [A || {A,any} <- lists:zip(Args, Known)]),
+				    ")->",P,case Ret of none -> "0"; {return,V} -> V end,".\n"]),
+			  case re:run(Code, "#s[.{]|\\b(rd|wr)[0-9]+\\(|\\b(in8|out8|code|peek)\\(|\\b(rt|wt|mr|mw)_") of
+			      nomatch -> {{Name,Id},Id,lists:flatten(string:replace(Code, "NoState", "none", all))};
+			      _ -> false
+			  end
+		  catch throw:{sem,_,_} -> false end,
+	    put(isa_sem_var, Var),
+	    %% it can have used others
+	    put(isa_sem_functions, (get(isa_sem_functions))#{ Key => New }),
+	    case New of false -> false; _ -> Id end
+    end.
+
+has_loop(T) when element(1, T) =:= for; element(1, T) =:= while; element(1, T) =:= do -> true;
+has_loop(T) when is_tuple(T) -> has_loop(tuple_to_list(T));
+has_loop([H|T]) -> has_loop(H) orelse has_loop(T);
+has_loop(_) -> false.
 
 %% Code to execute the instruction, and the variable with the new state.
 %% The state before is in S, fields are in variables isa:var(Name)
@@ -186,6 +245,8 @@ element_of(Name, C, Env=#env{isa=I}) ->
 		N ->
 		    case lists:keyfind(N, 1, Regs) of
 			{_,R} -> {reg,R};
+			false when is_map_key(N, map_get(Name, I#isa.tables)) ->
+			    zero;
 			false -> undefined_name(Name++"["++num(N)++"]", Env)
 		    end
 	    end
@@ -380,6 +441,7 @@ local(Name, C, Env=#env{locals=Locals}) ->
     {P, V} = bind(C),
     {P, Env#env { locals = Locals#{ Name => V }}}.
 
+write(zero, _, Env) -> {[], Env};
 write({reg,"pc"}, C, Env) -> put_state(["npc=",mask(C, reg_bits("pc",Env))], Env);
 write({reg,"cycles"}, C, Env) -> put_state(["cycles=",C], Env);
 write({reg,R}, C, Env=#env{isa=I}) ->
@@ -586,6 +648,8 @@ compare('>=') -> ">=";
 compare(_) -> false.
 
 read({val,C}, Env) -> {[], C, Env};
+%% not a register
+read(zero, Env) -> {[], "0", Env};
 read({reg,R}, Env=#env{isa=I}) ->
     C = case I#isa.overlays of
 	    #{ R := {Reg,Hi,Lo} } ->
@@ -616,16 +680,27 @@ call(#call{line=Line,func={id,Name},args=Args}, Env=#env{isa=I}) ->
 	#{ Name := #macro{params=Params,body=Body} }
 	  when length(Params) =:= length(Args) ->
 	    Env1#env.depth < 20 orelse unsupported({recursive,Name}, Env1),
-	    {P, Ret, Env2} =
-		stmts(Body, Env1#env { depth = Env1#env.depth+1,
-				       locals = maps:from_list(
-						  lists:zip(Params, Cs)) }),
-	    {[Ps,P], case Ret of none -> "0"; {return,V} -> V end,
-	     Env2#env { locals = Env#env.locals, depth = Env#env.depth,
-			line = Line }};
+	    M = maps:get(Name, I#isa.macros),
+	    case get(isa_sem_functions) =/= undefined andalso has_loop(Body) andalso
+		function(Name, M, Cs, Env1) of
+		false -> inline(M, Ps, Cs, Line, Env, Env1);
+		F ->
+		    {P, V} = bind([F,"(",lists:join(",", [C || C <- Cs, number(C) =:= false]),
+				   ")"]),
+		    {[Ps,P], V, Env1}
+	    end;
 	#{ Name := _ } -> throw({sem,Line,{arguments,Name}});
 	_ when Name =:= "sext"; Name =:= "zext", length(Cs) =:= 2 ->
 	    {Ps, [Name,"(",lists:join(",", Cs),")"], Env1};
+	_ when is_map_key({Name,length(Cs)}, ?FLOAT) ->
+	    #{ {Name,length(Cs)} := F } = ?FLOAT,
+	    case maps:get("float", I#isa.options, none) of
+		Style when Style =:= "x86"; Style =:= "arm" ->
+		    {P, V} = bind(["isa_float:",F,"(",
+				   lists:join(",", [Style|Cs]),")"]),
+		    {[Ps,P], V, Env1};
+		_ -> unsupported({Name,no_option_float}, Env1)
+	    end;
 	_ when Name =:= "in8", length(Cs) =:= 1 ->
 	    [V,S] = [new("V"),new("S")],
 	    {[Ps,"{",V,",",S,"}=in8(",Cs,",",Env1#env.s,"),"], V,
@@ -641,6 +716,13 @@ call(#call{line=Line,func={id,Name},args=Args}, Env=#env{isa=I}) ->
     end;
 call(#call{line=Line}, _Env) ->
     throw({sem,Line,{unsupported,call}}).
+
+inline(#macro{params=Params,body=Body}, Ps, Cs, Line, Env, Env1) ->
+    {P, Ret, Env2} =
+	stmts(Body, Env1#env { depth = Env1#env.depth+1,
+			       locals = maps:from_list(lists:zip(Params, Cs)) }),
+    {[Ps,P], case Ret of none -> "0"; {return,V} -> V end,
+     Env2#env { locals = Env#env.locals, depth = Env#env.depth, line = Line }}.
 
 cast({signed,N}, C, _) -> ["sext(",C,",",integer_to_list(isa:num(N)),")"];
 cast({unsigned,N}, C, _) -> mask(C, isa:num(N));
@@ -683,6 +765,7 @@ width("mem8", _) -> 8;
 width("mem16", _) -> 16;
 width("mem32", _) -> 32;
 width("mem64", _) -> 64;
+width("mem128", _) -> 128;
 width(Name, Env) -> unsupported({index,Name}, Env).
 
 kind(#op{op=Op}) -> Op;
@@ -706,6 +789,11 @@ eval(#op{op=cast,args=[{Sign,Bits},A]}, M) ->
     sign(Sign, eval(A, M), isa:num(Bits));
 eval(#call{func={id,"sext"},args=[A,B]}, M) ->
     sign(signed, eval(A, M), eval(B, M));
+eval(#op{op='&&',args=[A,B]}, M) ->
+    bool(eval(A, M) =/= 0 andalso eval(B, M) =/= 0);
+eval(#op{op='||',args=[A,B]}, M) ->
+    bool(eval(A, M) =/= 0 orelse eval(B, M) =/= 0);
+eval(#op{op='!',args=[A]}, M) -> bool(eval(A, M) =:= 0);
 eval(#op{op='-',args=[A]}, M) -> -eval(A, M);
 eval(#op{op='~',args=[A]}, M) -> bnot eval(A, M);
 eval(#op{op=Op,args=[A,B]}, M) when Op =/= cast ->

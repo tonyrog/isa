@@ -807,7 +807,8 @@ opcode <<0x98:8>> { where v == 3; name cdqe; sem { rax = sext(eax, 32); } }
 - A prefix that the instruction does not use is an instruction of its own.
   With `any = 1` it is a part of all instructions (`lock add ..`).
 - With prefixes the back ends are made by `isa_flex_generate`. There a mode
-  is a function, not one instruction for each variant.
+  is a function, not one instruction for each variant. `shared_modes = 1;` in
+  the header gives the same without prefixes (arm64).
 
 ### Modes with parameters
 
@@ -828,7 +829,8 @@ mode rmb <<mod:2, r:3, rm:3>> {
 }
 ```
 
-The first variant with a condition that is true is used.
+The first variant with a condition that is true is used. A parameter can also
+be a local in the opcode with a constant value: `u8 size = 4;`.
 
 ### One description from another
 
@@ -843,6 +845,44 @@ be true, `where BITS < 64`, is dropped.
 - `next` is the address of the next instruction.
 - `trap(n)` stops: `step/1` returns `{error,{trap,N,PC}}` and nothing is changed.
 - `macro code_address(pc)` is where the code is, when that is not `pc`.
+
+### Floating point
+
+Numbers are the bits in an integer, and the first argument is the size: 32, 64,
+and 16 for `fconvert`. `isa_float` calculates exactly and rounds to nearest,
+without the floating point of the computer.
+
+| Built in | Result |
+|----------|--------|
+| `fadd fsub fmul fdiv(n, a, b)`, `fsqrt(n, a)` | |
+| `fma(n, a, b, c)` | `a * b + c`, rounded once |
+| `fmin fmax fminnm fmaxnm(n, a, b)` | the rules of arm |
+| `fcompare(n, a, b)` | 0 equal, 1 less, 2 greater, 3 unordered |
+| `fconvert(from, to, a)` | another size |
+| `fround(n, a, mode)` | to an integral number |
+| `from_int(n, i, fraction)` | `i / 2^fraction` |
+| `to_int(n, a, fraction, mode, bits, signed)` | `a * 2^fraction` as an integer |
+
+`mode` is 0 to nearest or even, 1 up, 2 down, 3 to zero, 4 to nearest or away
+from zero. `float = "x86";` or `float = "arm";` in the header is needed: they
+differ in which NaN the result is, and in `to_int` out of range.
+
+Not handled: other rounding modes for the calculations, flags for exceptions,
+flush to zero.
+
+### Vectors
+
+A vector register is one integer, `u128 reg v0;`, and `mem128[a]` is one in
+memory. `simd.isa` has macros for the lanes, for all machines:
+`xmm[gx] = int_lanes(OP_ADD, 8, 128, xmm[gx], m:operand);`. A macro with a loop
+that only uses its arguments becomes one function in the simulator, otherwise
+it is expanded where it is used.
+
+### Calculated tables
+
+`table logical32[i : 12] = is_bitmask(i) ? bitmask(i, 32) : -1;` has 4096
+entries. The assembler finds the index from the value, -1 is for an index that
+is not allowed.
 
 ### Options in the header
 
@@ -873,11 +913,13 @@ An instruction is `{Name,Operand}`, where the operand is `{Mode,Field}`:
 ```erlang
 eunit:test(isa_lang_tests).    %% the language, with a small machine
 eunit:test(isa_m6502_tests).
-eunit:test(isa_cpu_tests).     %% 6800, z80, riscv32 and arm32
+eunit:test(isa_float_tests).   %% against the floating point in Erlang
+eunit:test(isa_cpu_tests).     %% the other machines
 ```
 
-`priv/test` has instructions with the bytes from the GNU assembler, and a C
-program for riscv32 and arm32 with the output it has on a PC.
+`priv/test` has instructions with the bytes from the GNU assembler, and two C
+programs with the output they have on a PC: `prog.c`, and `float.c` with floating
+point and vectors for x86_32, x86_64 and arm64.
 
 ### Verification of x86 against a processor
 
@@ -890,7 +932,16 @@ the next instruction with the simulator. Two of each kind are saved in
     make -C priv/test processor N=100 SEED=7
     make -C priv/test lists                   # text and bytes, with GNU as
 
-Not in the simulators, or not compared: x87, MMX and SSE; system instructions
+The same for arm64, with qemu instead of a processor, is in `arm64.escript`:
+
+    make -C priv/test cpu-arm64 N=60 SEED=7
+
+Not in arm64: SVE, pointer authentication, cryptography, calculations with half
+precision, system registers other than a few, and the estimates `frecpe` and
+`frsqrte`.
+
+Not in the x86 simulators, or not compared: x87, MMX and SSE3 or later;
+`rcpps` and `rsqrtps`, that depend on the processor; system instructions
 (only assembler and disassembler); segment limits, protection, alignment and
 canonical addresses; interrupts, except in real mode; the prefix 66 on near
 jumps and calls. 32 and 64 bits have flat memory.

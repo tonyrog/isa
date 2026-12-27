@@ -378,7 +378,7 @@ alone(<<240:8,R/binary>>, S) ->
     {ok, S#s{npc = (S#s.pc + 1) band 65535}};
 alone(_, _) ->
     illegal.
-dec(<<136:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<136:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -389,7 +389,7 @@ dec(<<136:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<137:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<137:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -400,7 +400,7 @@ dec(<<137:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<138:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<138:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -411,7 +411,7 @@ dec(<<138:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<139:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<139:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -422,7 +422,7 @@ dec(<<139:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<140:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<140:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S)
     when F_m_r < 4 ->
@@ -434,7 +434,7 @@ dec(<<140:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<142:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<142:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S)
     when
@@ -449,55 +449,55 @@ dec(<<142:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<160:8,R1/binary>>, P = {F_seg, 0, F_lock}, NPC, S) ->
+dec(<<160:8,R1/bitstring>>, P = {F_seg, 0, F_lock}, NPC, S) ->
     case dec_moffs(P, R1) of
         {F_m_ext, R2} ->
             i7_mov(F_m_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec(<<161:8,R1/binary>>, P = {F_seg, 0, F_lock}, NPC, S) ->
+dec(<<161:8,R1/bitstring>>, P = {F_seg, 0, F_lock}, NPC, S) ->
     case dec_moffs(P, R1) of
         {F_m_ext, R2} ->
             i8_mov(F_m_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec(<<162:8,R1/binary>>, P = {F_seg, 0, F_lock}, NPC, S) ->
+dec(<<162:8,R1/bitstring>>, P = {F_seg, 0, F_lock}, NPC, S) ->
     case dec_moffs(P, R1) of
         {F_m_ext, R2} ->
             i9_mov(F_m_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec(<<163:8,R1/binary>>, P = {F_seg, 0, F_lock}, NPC, S) ->
+dec(<<163:8,R1/bitstring>>, P = {F_seg, 0, F_lock}, NPC, S) ->
     case dec_moffs(P, R1) of
         {F_m_ext, R2} ->
             i10_mov(F_m_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec(<<22:5,F_r:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<22:5,F_r:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i11_mov(F_r, F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<23:5,F_r:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<23:5,F_r:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i12_mov(F_r, F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec(<<198:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<198:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i13_mov(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec(<<199:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<199:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -513,11 +513,11 @@ dec(<<199:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<144:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<144:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i15_nop(P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<18:5,F_r:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) when F_r =/= 0 ->
+dec(<<18:5,F_r:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) when F_r =/= 0 ->
     i16_xchg(F_r, P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<134:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<134:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -528,7 +528,7 @@ dec(<<134:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<135:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<135:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -539,7 +539,7 @@ dec(<<135:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<141:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<141:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_mm(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -550,7 +550,7 @@ dec(<<141:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<196:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<196:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_mm(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -561,7 +561,7 @@ dec(<<196:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<197:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<197:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_mm(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -572,13 +572,13 @@ dec(<<197:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<215:8,R1/binary>>, P = {F_seg, 0, F_lock}, NPC, S) ->
+dec(<<215:8,R1/bitstring>>, P = {F_seg, 0, F_lock}, NPC, S) ->
     i22_xlatb(P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<10:5,F_r:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<10:5,F_r:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i23_push(F_r, P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<11:5,F_r:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<11:5,F_r:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i24_pop(F_r, P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<255:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec(<<255:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmsv(F_m_mod, 6, F_m_rm, P, R1) of
@@ -589,7 +589,7 @@ dec(<<255:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<143:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<143:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, 0, F_lock},
     NPC, S) ->
     case dec_rmsv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -600,122 +600,124 @@ dec(<<143:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<0:3,F_s:2,6:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<0:3,F_s:2,6:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i27_push(F_s, P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<0:3,F_s:2,7:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) when F_s =/= 1 ->
+dec(<<0:3,F_s:2,7:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) when F_s =/= 1 ->
     i28_pop(F_s, P, (NPC - byte_size(R1)) band 65535, S);
-dec(<<104:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<104:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immsv(P, R1) of
         {F_i_ext, R2} ->
             i29_push(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec(<<106:8,F_i:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec(<<106:8,F_i:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i30_push(F_i, P, (NPC - byte_size(R1)) band 65535, S);
 dec(R, P, NPC, S) ->
     dec_2(R, P, NPC, S).
-dec_2(<<96:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_2(<<96:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i31_pusha(P, (NPC - byte_size(R1)) band 65535, S);
-dec_2(<<97:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_2(<<97:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i32_popa(P, (NPC - byte_size(R1)) band 65535, S);
-dec_2(<<156:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_2(<<156:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i33_pushf(P, (NPC - byte_size(R1)) band 65535, S);
-dec_2(<<157:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_2(<<157:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i34_popf(P, (NPC - byte_size(R1)) band 65535, S);
-dec_2(<<200:8,F_n:16/little,F_level:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_2(<<200:8,F_n:16/little,F_level:8,R1/bitstring>>,
+      P = {0, 0, F_lock},
+      NPC, S) ->
     i35_enter(F_n, F_level, P, (NPC - byte_size(R1)) band 65535, S);
-dec_2(<<201:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_2(<<201:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i36_leave(P, (NPC - byte_size(R1)) band 65535, S);
-dec_2(<<131:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i37_add(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i38_or(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                    (NPC - byte_size(R2)) band 65535,
                    S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i39_adc(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i40_sbb(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i41_and(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i42_sub(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 6, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i43_xor(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i44_cmp(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_2(<<0:2,0:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,0:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -726,7 +728,7 @@ dec_2(<<0:2,0:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,1:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,1:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -737,7 +739,7 @@ dec_2(<<0:2,1:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,2:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,2:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -748,7 +750,7 @@ dec_2(<<0:2,2:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,3:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,3:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -759,7 +761,7 @@ dec_2(<<0:2,3:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,4:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,4:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -770,7 +772,7 @@ dec_2(<<0:2,4:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,5:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,5:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -781,7 +783,7 @@ dec_2(<<0:2,5:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,6:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,6:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -792,7 +794,7 @@ dec_2(<<0:2,6:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,7:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,7:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -803,7 +805,7 @@ dec_2(<<0:2,7:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,0:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,0:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -814,7 +816,7 @@ dec_2(<<0:2,0:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,1:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,1:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -825,7 +827,7 @@ dec_2(<<0:2,1:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,2:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,2:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -836,7 +838,7 @@ dec_2(<<0:2,2:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,3:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,3:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -847,7 +849,7 @@ dec_2(<<0:2,3:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,4:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,4:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -858,7 +860,7 @@ dec_2(<<0:2,4:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,5:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,5:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -869,7 +871,7 @@ dec_2(<<0:2,5:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,6:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,6:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -880,7 +882,7 @@ dec_2(<<0:2,6:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,7:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,7:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -893,7 +895,7 @@ dec_2(<<0:2,7:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
     end;
 dec_2(R, P, NPC, S) ->
     dec_3(R, P, NPC, S).
-dec_3(<<0:2,0:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,0:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -904,7 +906,7 @@ dec_3(<<0:2,0:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,1:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,1:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -915,7 +917,7 @@ dec_3(<<0:2,1:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,2:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,2:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -926,7 +928,7 @@ dec_3(<<0:2,2:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,3:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,3:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -937,7 +939,7 @@ dec_3(<<0:2,3:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,4:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,4:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -948,7 +950,7 @@ dec_3(<<0:2,4:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,5:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,5:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -959,7 +961,7 @@ dec_3(<<0:2,5:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,6:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,6:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -970,7 +972,7 @@ dec_3(<<0:2,6:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,7:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,7:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -981,7 +983,7 @@ dec_3(<<0:2,7:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,0:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,0:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -992,7 +994,7 @@ dec_3(<<0:2,0:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,1:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,1:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1003,7 +1005,7 @@ dec_3(<<0:2,1:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,2:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,2:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1014,7 +1016,7 @@ dec_3(<<0:2,2:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,3:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,3:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1025,7 +1027,7 @@ dec_3(<<0:2,3:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,4:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,4:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1036,7 +1038,7 @@ dec_3(<<0:2,4:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,5:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,5:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1047,7 +1049,7 @@ dec_3(<<0:2,5:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,6:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,6:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1058,7 +1060,7 @@ dec_3(<<0:2,6:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,7:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,7:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1069,58 +1071,58 @@ dec_3(<<0:2,7:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,0:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,0:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i77_add(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,1:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,1:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i78_or(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,2:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,2:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i79_adc(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,3:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,3:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i80_sbb(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,4:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,4:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i81_and(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,5:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,5:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i82_sub(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,6:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,6:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i83_xor(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,7:3,4:3,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,7:3,4:3,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i84_cmp(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_3(<<0:2,0:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,0:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i85_add(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_3(<<0:2,1:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,1:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i86_or(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_3(<<0:2,2:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,2:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i87_adc(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_3(<<0:2,3:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,3:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i88_sbb(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_3(<<0:2,4:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,4:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i89_and(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_3(<<0:2,5:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_3(<<0:2,5:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i90_sub(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
@@ -1129,109 +1131,109 @@ dec_3(<<0:2,5:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
     end;
 dec_3(R, P, NPC, S) ->
     dec_4(R, P, NPC, S).
-dec_4(<<0:2,6:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_4(<<0:2,6:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i91_xor(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_4(<<0:2,7:3,5:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_4(<<0:2,7:3,5:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i92_cmp(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i93_add(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i94_or(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                    (NPC - byte_size(R2)) band 65535,
                    S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i95_adc(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i96_sbb(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i97_and(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i98_sub(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 6, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i99_xor(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 65535,
                     S);
         _ ->
             error
     end;
-dec_4(<<128:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_4(<<128:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i100_cmp(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1247,7 +1249,7 @@ dec_4(<<129:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1263,7 +1265,7 @@ dec_4(<<129:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1279,7 +1281,7 @@ dec_4(<<129:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1295,7 +1297,7 @@ dec_4(<<129:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1311,7 +1313,7 @@ dec_4(<<129:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1327,7 +1329,7 @@ dec_4(<<129:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 6, F_m_rm, P, R1) of
@@ -1343,7 +1345,7 @@ dec_4(<<129:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1359,7 +1361,7 @@ dec_4(<<129:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<132:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_4(<<132:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1370,7 +1372,7 @@ dec_4(<<132:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<133:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_4(<<133:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1381,20 +1383,20 @@ dec_4(<<133:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<168:8,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_4(<<168:8,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i111_test(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_4(<<169:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_4(<<169:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     case dec_immv(P, R1) of
         {F_i_ext, R2} ->
             i112_test(F_i_ext, P, (NPC - byte_size(R2)) band 65535, S);
         _ ->
             error
     end;
-dec_4(<<8:5,F_r:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_4(<<8:5,F_r:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i113_inc(F_r, P, (NPC - byte_size(R1)) band 65535, S);
-dec_4(<<9:5,F_r:3,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_4(<<9:5,F_r:3,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i114_dec(F_r, P, (NPC - byte_size(R1)) band 65535, S);
-dec_4(<<254:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<254:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1405,7 +1407,7 @@ dec_4(<<254:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<254:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<254:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1416,7 +1418,7 @@ dec_4(<<254:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<255:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<255:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1427,7 +1429,7 @@ dec_4(<<255:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<255:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<255:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1438,18 +1440,18 @@ dec_4(<<255:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i119_test(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                       (NPC - byte_size(R2)) band 65535,
                       S);
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1462,7 +1464,7 @@ dec_4(<<246:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
     end;
 dec_4(R, P, NPC, S) ->
     dec_5(R, P, NPC, S).
-dec_5(<<246:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<246:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1473,7 +1475,7 @@ dec_5(<<246:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<246:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<246:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1484,7 +1486,7 @@ dec_5(<<246:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<246:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<246:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1495,7 +1497,7 @@ dec_5(<<246:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<246:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_5(<<246:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 6, F_m_rm, P, R1) of
@@ -1506,7 +1508,7 @@ dec_5(<<246:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<246:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<246:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1517,7 +1519,7 @@ dec_5(<<246:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1533,7 +1535,7 @@ dec_5(<<247:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1544,7 +1546,7 @@ dec_5(<<247:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1555,7 +1557,7 @@ dec_5(<<247:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1566,7 +1568,7 @@ dec_5(<<247:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1577,7 +1579,7 @@ dec_5(<<247:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 6, F_m_rm, P, R1) of
@@ -1588,7 +1590,7 @@ dec_5(<<247:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<247:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<247:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1599,7 +1601,7 @@ dec_5(<<247:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_5(<<105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -1615,18 +1617,18 @@ dec_5(<<105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<107:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_5(<<107:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i134_imul(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
                       (NPC - byte_size(R2)) band 65535,
                       S);
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1637,7 +1639,7 @@ dec_5(<<208:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1648,7 +1650,7 @@ dec_5(<<208:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1659,7 +1661,7 @@ dec_5(<<208:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1670,7 +1672,7 @@ dec_5(<<208:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1681,7 +1683,7 @@ dec_5(<<208:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1692,7 +1694,7 @@ dec_5(<<208:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1703,7 +1705,7 @@ dec_5(<<208:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1714,7 +1716,7 @@ dec_5(<<209:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1725,7 +1727,7 @@ dec_5(<<209:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1736,7 +1738,7 @@ dec_5(<<209:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1747,7 +1749,7 @@ dec_5(<<209:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1758,7 +1760,7 @@ dec_5(<<209:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1769,7 +1771,7 @@ dec_5(<<209:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1780,7 +1782,7 @@ dec_5(<<209:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1791,7 +1793,7 @@ dec_5(<<210:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1804,7 +1806,7 @@ dec_5(<<210:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
     end;
 dec_5(R, P, NPC, S) ->
     dec_6(R, P, NPC, S).
-dec_6(<<210:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_6(<<210:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1815,7 +1817,7 @@ dec_6(<<210:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<210:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_6(<<210:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1826,7 +1828,7 @@ dec_6(<<210:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<210:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_6(<<210:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1837,7 +1839,7 @@ dec_6(<<210:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<210:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_6(<<210:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1848,7 +1850,7 @@ dec_6(<<210:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<210:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_6(<<210:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1859,7 +1861,7 @@ dec_6(<<210:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
@@ -1870,7 +1872,7 @@ dec_6(<<211:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
@@ -1881,7 +1883,7 @@ dec_6(<<211:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
@@ -1892,7 +1894,7 @@ dec_6(<<211:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
@@ -1903,7 +1905,7 @@ dec_6(<<211:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
@@ -1914,7 +1916,7 @@ dec_6(<<211:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
@@ -1925,7 +1927,7 @@ dec_6(<<211:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<211:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_6(<<211:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
@@ -1936,247 +1938,247 @@ dec_6(<<211:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i163_rol(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i164_ror(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i165_rcl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i166_rcr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i167_shl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i168_shr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i169_sar(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i170_rol(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i171_ror(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i172_rcl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i173_rcr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i174_shl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i175_shr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i176_sar(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 65535,
                      S);
         _ ->
             error
     end;
-dec_6(<<152:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_6(<<152:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i177_cbw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_6(<<153:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_6(<<153:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i178_cwd(P, (NPC - byte_size(R1)) band 65535, S);
-dec_6(<<39:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_6(<<39:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i179_daa(P, (NPC - byte_size(R1)) band 65535, S);
-dec_6(<<47:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_6(<<47:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i180_das(P, (NPC - byte_size(R1)) band 65535, S);
 dec_6(R, P, NPC, S) ->
     dec_7(R, P, NPC, S).
-dec_7(<<55:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<55:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i181_aaa(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<63:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<63:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i182_aas(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<212:8,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<212:8,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i183_aam(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<213:8,F_i:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<213:8,F_i:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i184_aad(F_i, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<164:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<164:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i185_movsb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<165:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<165:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i186_movsw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<166:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<166:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i187_cmpsb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<167:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<167:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i188_cmpsw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<170:8,R1/binary>>, P = {0, F_rep, F_lock}, NPC, S) ->
+dec_7(<<170:8,R1/bitstring>>, P = {0, F_rep, F_lock}, NPC, S) ->
     i189_stosb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<171:8,R1/binary>>, P = {0, F_rep, F_lock}, NPC, S) ->
+dec_7(<<171:8,R1/bitstring>>, P = {0, F_rep, F_lock}, NPC, S) ->
     i190_stosw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<172:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<172:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i191_lodsb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<173:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<173:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i192_lodsw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<174:8,R1/binary>>, P = {0, F_rep, F_lock}, NPC, S) ->
+dec_7(<<174:8,R1/bitstring>>, P = {0, F_rep, F_lock}, NPC, S) ->
     i193_scasb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<175:8,R1/binary>>, P = {0, F_rep, F_lock}, NPC, S) ->
+dec_7(<<175:8,R1/bitstring>>, P = {0, F_rep, F_lock}, NPC, S) ->
     i194_scasw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<108:8,R1/binary>>, P = {0, F_rep, F_lock}, NPC, S) ->
+dec_7(<<108:8,R1/bitstring>>, P = {0, F_rep, F_lock}, NPC, S) ->
     i195_insb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<109:8,R1/binary>>, P = {0, F_rep, F_lock}, NPC, S) ->
+dec_7(<<109:8,R1/bitstring>>, P = {0, F_rep, F_lock}, NPC, S) ->
     i196_insw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<110:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<110:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i197_outsb(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<111:8,R1/binary>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
+dec_7(<<111:8,R1/bitstring>>, P = {F_seg, F_rep, F_lock}, NPC, S) ->
     i198_outsw(P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,0:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,0:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i199_jo(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,1:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,1:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i200_jno(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,2:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,2:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i201_jb(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,3:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,3:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i202_jae(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,4:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,4:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i203_je(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,5:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,5:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i204_jne(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,6:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,6:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i205_jbe(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,7:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,7:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i206_ja(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,8:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,8:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i207_js(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,9:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,9:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i208_jns(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,10:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,10:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i209_jp(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_7(<<7:4,11:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_7(<<7:4,11:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i210_jnp(F_d, P, (NPC - byte_size(R1)) band 65535, S);
 dec_7(R, P, NPC, S) ->
     dec_8(R, P, NPC, S).
-dec_8(<<7:4,12:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<7:4,12:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i211_jl(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<7:4,13:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<7:4,13:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i212_jge(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<7:4,14:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<7:4,14:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i213_jle(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<7:4,15:4,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<7:4,15:4,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i214_jg(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<235:8,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<235:8,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i215_jmp(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<233:8,F_d:16/signed-little,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<233:8,F_d:16/signed-little,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i216_jmp(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<232:8,F_d:16/signed-little,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<232:8,F_d:16/signed-little,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i217_call(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<255:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_8(<<255:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmn(F_m_mod, 2, F_m_rm, P, R1) of
@@ -2187,7 +2189,7 @@ dec_8(<<255:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<255:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_8(<<255:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_rmn(F_m_mod, 4, F_m_rm, P, R1) of
@@ -2198,15 +2200,15 @@ dec_8(<<255:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<154:8,F_o:16/little,F_s:16/little,R1/binary>>,
+dec_8(<<154:8,F_o:16/little,F_s:16/little,R1/bitstring>>,
       P = {0, 0, F_lock},
       NPC, S) ->
     i220_call(F_o, F_s, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<234:8,F_o:16/little,F_s:16/little,R1/binary>>,
+dec_8(<<234:8,F_o:16/little,F_s:16/little,R1/bitstring>>,
       P = {0, 0, F_lock},
       NPC, S) ->
     i221_jmp(F_o, F_s, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<255:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_8(<<255:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_mm(F_m_mod, 3, F_m_rm, P, R1) of
@@ -2217,7 +2219,7 @@ dec_8(<<255:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<255:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_8(<<255:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_mm(F_m_mod, 5, F_m_rm, P, R1) of
@@ -2228,31 +2230,31 @@ dec_8(<<255:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<195:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<195:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i224_ret(P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<194:8,F_n:16/little,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<194:8,F_n:16/little,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i225_ret(F_n, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<203:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<203:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i226_retf(P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<202:8,F_n:16/little,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<202:8,F_n:16/little,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i227_retf(F_n, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<224:8,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<224:8,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i228_loopne(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<225:8,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<225:8,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i229_loope(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<226:8,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<226:8,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i230_loop(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<227:8,F_d:8/signed,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<227:8,F_d:8/signed,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i231_jcxz(F_d, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<204:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<204:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i232_int(P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<205:8,F_n:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<205:8,F_n:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i233_int(F_n, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<206:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<206:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i234_into(P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<207:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<207:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i235_iret(P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<98:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<98:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, 0, F_lock},
       NPC, S) ->
     case dec_mm(F_m_mod, F_m_r, F_m_rm, P, R1) of
@@ -2263,45 +2265,45 @@ dec_8(<<98:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<228:8,F_n:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<228:8,F_n:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i237_in(F_n, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<229:8,F_n:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<229:8,F_n:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i238_in(F_n, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<230:8,F_n:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<230:8,F_n:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i239_out(F_n, P, (NPC - byte_size(R1)) band 65535, S);
-dec_8(<<231:8,F_n:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_8(<<231:8,F_n:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i240_out(F_n, P, (NPC - byte_size(R1)) band 65535, S);
 dec_8(R, P, NPC, S) ->
     dec_9(R, P, NPC, S).
-dec_9(<<236:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<236:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i241_in(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<237:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<237:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i242_in(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<238:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<238:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i243_out(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<239:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<239:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i244_out(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<158:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<158:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i245_sahf(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<159:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<159:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i246_lahf(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<245:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<245:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i247_cmc(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<248:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<248:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i248_clc(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<249:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<249:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i249_stc(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<250:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<250:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i250_cli(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<251:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<251:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i251_sti(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<252:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<252:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i252_cld(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<253:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<253:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i253_std(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<155:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<155:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i254_fwait(P, (NPC - byte_size(R1)) band 65535, S);
-dec_9(<<244:8,R1/binary>>, P = {0, 0, F_lock}, NPC, S) ->
+dec_9(<<244:8,R1/bitstring>>, P = {0, 0, F_lock}, NPC, S) ->
     i255_hlt(P, (NPC - byte_size(R1)) band 65535, S);
 dec_9(R, P, NPC, S) ->
     error.
@@ -8665,23 +8667,23 @@ pfx(<<240:8,R/binary>>, P) when element(3, P) =:= 0 ->
     pfx(R, setelement(3, P, 1));
 pfx(R, P) ->
     {P, R}.
-dec_immsv(P = {0, 0, F_lock}, <<F_d:16/little,R1/binary>>) ->
+dec_immsv(P = {0, 0, F_lock}, <<F_d:16/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_immsv(_, _) ->
     error.
-dec_immv(P = {0, 0, F_lock}, <<F_d:16/little,R1/binary>>) ->
+dec_immv(P = {0, 0, F_lock}, <<F_d:16/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_immv(_, _) ->
     error.
-dec_memory(0, 6, P = {F_seg, F_rep, F_lock}, <<F_d:16/little,R1/binary>>) ->
+dec_memory(0, 6, P = {F_seg, F_rep, F_lock}, <<F_d:16/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_memory(0, F_rm, P = {F_seg, F_rep, F_lock}, R1) when F_rm =/= 6 ->
     {{}, R1};
-dec_memory(1, F_rm, P = {F_seg, F_rep, F_lock}, <<F_d:8/signed,R1/binary>>) ->
+dec_memory(1, F_rm, P = {F_seg, F_rep, F_lock}, <<F_d:8/signed,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_memory(2, F_rm,
            P = {F_seg, F_rep, F_lock},
-           <<F_d:16/signed-little,R1/binary>>) ->
+           <<F_d:16/signed-little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_memory(_, _, _, _) ->
     error.
@@ -8694,7 +8696,7 @@ dec_mm(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, R1) when F_mod =/= 3 ->
     end;
 dec_mm(_, _, _, _, _) ->
     error.
-dec_moffs(P = {F_seg, 0, F_lock}, <<F_d:16/little,R1/binary>>) ->
+dec_moffs(P = {F_seg, 0, F_lock}, <<F_d:16/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_moffs(_, _) ->
     error.
@@ -9219,3 +9221,9 @@ rd64(A, S) ->
     {H bsl 32 bor L, S2}.
 wr64(A, V, S) ->
     wr32(A + 4, V bsr 32, wr32(A, V, S)).
+rd128(A, S) ->
+    {L, S1} = rd64(A, S),
+    {H, S2} = rd64(A + 8, S1),
+    {H bsl 64 bor L, S2}.
+wr128(A, V, S) ->
+    wr64(A + 8, V bsr 64, wr64(A, V, S)).

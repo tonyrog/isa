@@ -18,9 +18,16 @@
 -include("../include/isa.hrl").
 
 -spec source(#isa{}) -> {ModuleName::string(), binary()}.
-source(I=#isa{prefixes=[_|_]}) ->
-    isa_flex_generate:asm(I);
 source(I) ->
+    case isa:flex(I) of
+	true -> flex(I);
+	false -> plain(I)
+    end.
+
+flex(I) ->
+    isa_flex_generate:asm(I).
+
+plain(I) ->
     Mod = isa:module(I, "_asm"),
     Clauses = [encode(X, I) || X <- I#isa.insns],
     {Mod, unicode:characters_to_binary(

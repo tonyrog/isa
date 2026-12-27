@@ -10,7 +10,9 @@
 // - a result in a 32-bit register is zero extended to 64 bits
 // - addresses relative to the instruction pointer
 //
-// Not here: x87, MMX, SSE and later extensions
+// SSE and SSE2 are in x86_32.isa, here are eight more XMM registers.
+//
+// Not here: x87, MMX, SSE3 and later extensions
 //
 // ============================================================================
 include "x86_32.isa";
@@ -103,6 +105,28 @@ extend table gpr {
   109 r13,
   110 r14,
   111 r15,
+}
+
+extend cpu x86_64 {
+  unsigned:128 reg xmm8;
+  unsigned:128 reg xmm9;
+  unsigned:128 reg xmm10;
+  unsigned:128 reg xmm11;
+  unsigned:128 reg xmm12;
+  unsigned:128 reg xmm13;
+  unsigned:128 reg xmm14;
+  unsigned:128 reg xmm15;
+}
+
+extend table xmm {
+  8 xmm8,
+  9 xmm9,
+  10 xmm10,
+  11 xmm11,
+  12 xmm12,
+  13 xmm13,
+  14 xmm14,
+  15 xmm15,
 }
 
 extend table index_name {

@@ -1,38 +1,42 @@
 %%% Generated from the x86_64 description by isa_sim_generate. Do not edit
-%% line 920 not here: no_sem
-%% line 926 not here: no_sem
-%% line 932 not here: no_sem
-%% line 936 not here: no_sem
-%% line 941 not here: no_sem
-%% line 997 not here: no_sem
-%% line 1003 not here: no_sem
-%% line 1009 not here: no_sem
-%% line 1015 not here: no_sem
-%% line 1021 not here: no_sem
-%% line 1027 not here: no_sem
-%% line 1033 not here: no_sem
-%% line 1039 not here: no_sem
-%% line 1045 not here: no_sem
-%% line 1051 not here: no_sem
-%% line 1057 not here: no_sem
-%% line 1063 not here: no_sem
-%% line 1069 not here: no_sem
-%% line 1075 not here: no_sem
-%% line 1079 not here: no_sem
-%% line 1083 not here: no_sem
-%% line 1087 not here: no_sem
-%% line 1091 not here: no_sem
-%% line 1095 not here: no_sem
-%% line 1099 not here: no_sem
-%% line 1103 not here: no_sem
-%% line 1129 not here: no_sem
-%% line 1135 not here: no_sem
-%% line 1141 not here: no_sem
-%% line 1147 not here: no_sem
-%% line 365 not here: no_sem
-%% line 370 not here: no_sem
-%% line 375 not here: no_sem
-%% line 379 not here: no_sem
+%% line 922 not here: no_sem
+%% line 928 not here: no_sem
+%% line 934 not here: no_sem
+%% line 938 not here: no_sem
+%% line 943 not here: no_sem
+%% line 999 not here: no_sem
+%% line 1005 not here: no_sem
+%% line 1011 not here: no_sem
+%% line 1017 not here: no_sem
+%% line 1023 not here: no_sem
+%% line 1029 not here: no_sem
+%% line 1035 not here: no_sem
+%% line 1041 not here: no_sem
+%% line 1047 not here: no_sem
+%% line 1053 not here: no_sem
+%% line 1059 not here: no_sem
+%% line 1065 not here: no_sem
+%% line 1071 not here: no_sem
+%% line 1077 not here: no_sem
+%% line 1081 not here: no_sem
+%% line 1085 not here: no_sem
+%% line 1089 not here: no_sem
+%% line 1093 not here: no_sem
+%% line 1097 not here: no_sem
+%% line 1101 not here: no_sem
+%% line 1105 not here: no_sem
+%% line 1131 not here: no_sem
+%% line 1137 not here: no_sem
+%% line 1143 not here: no_sem
+%% line 1149 not here: no_sem
+%% line 1994 not here: no_sem
+%% line 2000 not here: no_sem
+%% line 2006 not here: no_sem
+%% line 2012 not here: no_sem
+%% line 389 not here: no_sem
+%% line 394 not here: no_sem
+%% line 399 not here: no_sem
+%% line 403 not here: no_sem
 -module(x86_64_sim).
 -export([new/0,new/1,step/1,run/2]).
 -export([regs/1,reg/2,set/3,cycles/1,writes/1]).
@@ -57,6 +61,15 @@
            gs = 0,
            fs_base = 0,
            gs_base = 0,
+           xmm0 = 0,
+           xmm1 = 0,
+           xmm2 = 0,
+           xmm3 = 0,
+           xmm4 = 0,
+           xmm5 = 0,
+           xmm6 = 0,
+           xmm7 = 0,
+           mxcsr_changes = 0,
            r8 = 0,
            r9 = 0,
            r10 = 0,
@@ -65,6 +78,14 @@
            r13 = 0,
            r14 = 0,
            r15 = 0,
+           xmm8 = 0,
+           xmm9 = 0,
+           xmm10 = 0,
+           xmm11 = 0,
+           xmm12 = 0,
+           xmm13 = 0,
+           xmm14 = 0,
+           xmm15 = 0,
            npc = 0,
            cycles = 0,
            mem = #{},
@@ -104,8 +125,9 @@ regs(S) ->
      {R, reg(R, S)} ||
          R <-
              [rax, rcx, rdx, rbx, rsp, rbp, rsi, rdi, es, cs, ss, ds, pc,
-              rflags, fs, gs, fs_base, gs_base, r8, r9, r10, r11, r12, r13,
-              r14, r15]
+              rflags, fs, gs, fs_base, gs_base, xmm0, xmm1, xmm2, xmm3, xmm4,
+              xmm5, xmm6, xmm7, mxcsr_changes, r8, r9, r10, r11, r12, r13,
+              r14, r15, xmm8, xmm9, xmm10, xmm11, xmm12, xmm13, xmm14, xmm15]
     ].
 reg(rax, S) ->
     S#s.rax;
@@ -143,6 +165,24 @@ reg(fs_base, S) ->
     S#s.fs_base;
 reg(gs_base, S) ->
     S#s.gs_base;
+reg(xmm0, S) ->
+    S#s.xmm0;
+reg(xmm1, S) ->
+    S#s.xmm1;
+reg(xmm2, S) ->
+    S#s.xmm2;
+reg(xmm3, S) ->
+    S#s.xmm3;
+reg(xmm4, S) ->
+    S#s.xmm4;
+reg(xmm5, S) ->
+    S#s.xmm5;
+reg(xmm6, S) ->
+    S#s.xmm6;
+reg(xmm7, S) ->
+    S#s.xmm7;
+reg(mxcsr_changes, S) ->
+    S#s.mxcsr_changes;
 reg(r8, S) ->
     S#s.r8;
 reg(r9, S) ->
@@ -159,6 +199,22 @@ reg(r14, S) ->
     S#s.r14;
 reg(r15, S) ->
     S#s.r15;
+reg(xmm8, S) ->
+    S#s.xmm8;
+reg(xmm9, S) ->
+    S#s.xmm9;
+reg(xmm10, S) ->
+    S#s.xmm10;
+reg(xmm11, S) ->
+    S#s.xmm11;
+reg(xmm12, S) ->
+    S#s.xmm12;
+reg(xmm13, S) ->
+    S#s.xmm13;
+reg(xmm14, S) ->
+    S#s.xmm14;
+reg(xmm15, S) ->
+    S#s.xmm15;
 reg('AF', S) ->
     (S#s.rflags bsr 4) band 1;
 reg('CF', S) ->
@@ -327,6 +383,24 @@ set(fs_base, V, S) ->
     S#s{fs_base = V band 18446744073709551615};
 set(gs_base, V, S) ->
     S#s{gs_base = V band 18446744073709551615};
+set(xmm0, V, S) ->
+    S#s{xmm0 = V band 340282366920938463463374607431768211455};
+set(xmm1, V, S) ->
+    S#s{xmm1 = V band 340282366920938463463374607431768211455};
+set(xmm2, V, S) ->
+    S#s{xmm2 = V band 340282366920938463463374607431768211455};
+set(xmm3, V, S) ->
+    S#s{xmm3 = V band 340282366920938463463374607431768211455};
+set(xmm4, V, S) ->
+    S#s{xmm4 = V band 340282366920938463463374607431768211455};
+set(xmm5, V, S) ->
+    S#s{xmm5 = V band 340282366920938463463374607431768211455};
+set(xmm6, V, S) ->
+    S#s{xmm6 = V band 340282366920938463463374607431768211455};
+set(xmm7, V, S) ->
+    S#s{xmm7 = V band 340282366920938463463374607431768211455};
+set(mxcsr_changes, V, S) ->
+    S#s{mxcsr_changes = V band 4294967295};
 set(r8, V, S) ->
     S#s{r8 = V band 18446744073709551615};
 set(r9, V, S) ->
@@ -343,6 +417,22 @@ set(r14, V, S) ->
     S#s{r14 = V band 18446744073709551615};
 set(r15, V, S) ->
     S#s{r15 = V band 18446744073709551615};
+set(xmm8, V, S) ->
+    S#s{xmm8 = V band 340282366920938463463374607431768211455};
+set(xmm9, V, S) ->
+    S#s{xmm9 = V band 340282366920938463463374607431768211455};
+set(xmm10, V, S) ->
+    S#s{xmm10 = V band 340282366920938463463374607431768211455};
+set(xmm11, V, S) ->
+    S#s{xmm11 = V band 340282366920938463463374607431768211455};
+set(xmm12, V, S) ->
+    S#s{xmm12 = V band 340282366920938463463374607431768211455};
+set(xmm13, V, S) ->
+    S#s{xmm13 = V band 340282366920938463463374607431768211455};
+set(xmm14, V, S) ->
+    S#s{xmm14 = V band 340282366920938463463374607431768211455};
+set(xmm15, V, S) ->
+    S#s{xmm15 = V band 340282366920938463463374607431768211455};
 set('AF', V, S) ->
     S#s{rflags = S#s.rflags band bnot (1 bsl 4) bor (V band 1 bsl 4)};
 set('CF', V, S) ->
@@ -986,6 +1076,74 @@ wt_sreg(5, V, S) ->
     S#s{gs = V band 65535};
 wt_sreg(_, _, S) ->
     S.
+rt_xmm(0, S) ->
+    S#s.xmm0;
+rt_xmm(1, S) ->
+    S#s.xmm1;
+rt_xmm(2, S) ->
+    S#s.xmm2;
+rt_xmm(3, S) ->
+    S#s.xmm3;
+rt_xmm(4, S) ->
+    S#s.xmm4;
+rt_xmm(5, S) ->
+    S#s.xmm5;
+rt_xmm(6, S) ->
+    S#s.xmm6;
+rt_xmm(7, S) ->
+    S#s.xmm7;
+rt_xmm(8, S) ->
+    S#s.xmm8;
+rt_xmm(9, S) ->
+    S#s.xmm9;
+rt_xmm(10, S) ->
+    S#s.xmm10;
+rt_xmm(11, S) ->
+    S#s.xmm11;
+rt_xmm(12, S) ->
+    S#s.xmm12;
+rt_xmm(13, S) ->
+    S#s.xmm13;
+rt_xmm(14, S) ->
+    S#s.xmm14;
+rt_xmm(15, S) ->
+    S#s.xmm15;
+rt_xmm(_, _) ->
+    0.
+wt_xmm(0, V, S) ->
+    S#s{xmm0 = V band 340282366920938463463374607431768211455};
+wt_xmm(1, V, S) ->
+    S#s{xmm1 = V band 340282366920938463463374607431768211455};
+wt_xmm(2, V, S) ->
+    S#s{xmm2 = V band 340282366920938463463374607431768211455};
+wt_xmm(3, V, S) ->
+    S#s{xmm3 = V band 340282366920938463463374607431768211455};
+wt_xmm(4, V, S) ->
+    S#s{xmm4 = V band 340282366920938463463374607431768211455};
+wt_xmm(5, V, S) ->
+    S#s{xmm5 = V band 340282366920938463463374607431768211455};
+wt_xmm(6, V, S) ->
+    S#s{xmm6 = V band 340282366920938463463374607431768211455};
+wt_xmm(7, V, S) ->
+    S#s{xmm7 = V band 340282366920938463463374607431768211455};
+wt_xmm(8, V, S) ->
+    S#s{xmm8 = V band 340282366920938463463374607431768211455};
+wt_xmm(9, V, S) ->
+    S#s{xmm9 = V band 340282366920938463463374607431768211455};
+wt_xmm(10, V, S) ->
+    S#s{xmm10 = V band 340282366920938463463374607431768211455};
+wt_xmm(11, V, S) ->
+    S#s{xmm11 = V band 340282366920938463463374607431768211455};
+wt_xmm(12, V, S) ->
+    S#s{xmm12 = V band 340282366920938463463374607431768211455};
+wt_xmm(13, V, S) ->
+    S#s{xmm13 = V band 340282366920938463463374607431768211455};
+wt_xmm(14, V, S) ->
+    S#s{xmm14 = V band 340282366920938463463374607431768211455};
+wt_xmm(15, V, S) ->
+    S#s{xmm15 = V band 340282366920938463463374607431768211455};
+wt_xmm(_, _, S) ->
+    S.
 zext(V, N) ->
     V band (1 bsl N - 1).
 b2i(true) ->
@@ -1046,7 +1204,7 @@ alone(<<4:4,F_rex_w:1,F_rex_r:1,F_rex_x:1,F_rex_b:1,R/binary>>, S) ->
     {ok, S#s{npc = (S#s.pc + 1) band 18446744073709551615}};
 alone(_, _) ->
     illegal.
-dec(<<136:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<136:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1058,7 +1216,7 @@ dec(<<136:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<137:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<137:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1070,7 +1228,7 @@ dec(<<137:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<138:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<138:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1082,7 +1240,7 @@ dec(<<138:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<139:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<139:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1094,7 +1252,7 @@ dec(<<139:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<140:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<140:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S)
@@ -1107,7 +1265,7 @@ dec(<<140:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<142:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<142:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S)
@@ -1123,12 +1281,12 @@ dec(<<142:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<22:5,F_r:3,F_i:8,R1/binary>>,
+dec(<<22:5,F_r:3,F_i:8,R1/bitstring>>,
     P = {0, F_hint, 0, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
          F_rex_b},
     NPC, S) ->
     i7_mov(F_r, F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<23:5,F_r:3,R1/binary>>,
+dec(<<23:5,F_r:3,R1/bitstring>>,
     P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
          F_rex_b},
     NPC, S)
@@ -1144,19 +1302,19 @@ dec(<<23:5,F_r:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<198:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<198:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i9_mov(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                    (NPC - byte_size(R2)) band 18446744073709551615,
                    S);
         _ ->
             error
     end;
-dec(<<199:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<199:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1173,11 +1331,11 @@ dec(<<199:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<144:8,R1/binary>>,
+dec(<<144:8,R1/bitstring>>,
     P = {0, F_hint, 0, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x, 0},
     NPC, S) ->
     i11_nop(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<18:5,F_r:3,R1/binary>>,
+dec(<<18:5,F_r:3,R1/bitstring>>,
     P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
          F_rex_b},
     NPC, S)
@@ -1186,7 +1344,7 @@ dec(<<18:5,F_r:3,R1/binary>>,
         orelse
         F_rex_b =:= 1 ->
     i12_xchg(F_r, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<134:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<134:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1198,7 +1356,7 @@ dec(<<134:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<135:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<135:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1210,7 +1368,7 @@ dec(<<135:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<141:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec(<<141:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1222,21 +1380,21 @@ dec(<<141:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<215:8,R1/binary>>,
+dec(<<215:8,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
     NPC, S) ->
     i16_xlatb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<10:5,F_r:3,R1/binary>>,
+dec(<<10:5,F_r:3,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i17_push(F_r, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<11:5,F_r:3,R1/binary>>,
+dec(<<11:5,F_r:3,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i18_pop(F_r, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<255:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec(<<255:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1248,7 +1406,7 @@ dec(<<255:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<143:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<143:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1260,7 +1418,7 @@ dec(<<143:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec(<<104:8,R1/binary>>,
+dec(<<104:8,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
@@ -1272,75 +1430,75 @@ dec(<<104:8,R1/binary>>,
         _ ->
             error
     end;
-dec(<<106:8,F_i:8/signed,R1/binary>>,
+dec(<<106:8,F_i:8/signed,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i22_push(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<156:8,R1/binary>>,
+dec(<<156:8,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i23_pushf(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<157:8,R1/binary>>,
+dec(<<157:8,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i24_popf(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<200:8,F_n:16/little,F_level:8,R1/binary>>,
+dec(<<200:8,F_n:16/little,F_level:8,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i25_enter(F_n, F_level, P,
               (NPC - byte_size(R1)) band 18446744073709551615,
               S);
-dec(<<201:8,R1/binary>>,
+dec(<<201:8,R1/bitstring>>,
     P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
          F_rex_x, F_rex_b},
     NPC, S) ->
     i26_leave(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec(<<131:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec(<<131:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i27_add(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec(<<131:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec(<<131:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i28_or(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                    (NPC - byte_size(R2)) band 18446744073709551615,
                    S);
         _ ->
             error
     end;
-dec(<<131:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec(<<131:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i29_adc(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec(<<131:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec(<<131:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
     P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
          F_rex_r, F_rex_x, F_rex_b},
     NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i30_sbb(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
@@ -1349,55 +1507,55 @@ dec(<<131:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
     end;
 dec(R, P, NPC, S) ->
     dec_2(R, P, NPC, S).
-dec_2(<<131:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i31_and(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i32_sub(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 6, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i33_xor(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_2(<<131:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_2(<<131:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i34_cmp(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_2(<<0:2,0:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,0:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1409,7 +1567,7 @@ dec_2(<<0:2,0:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,1:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,1:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1421,7 +1579,7 @@ dec_2(<<0:2,1:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,2:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,2:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1433,7 +1591,7 @@ dec_2(<<0:2,2:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,3:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,3:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1445,7 +1603,7 @@ dec_2(<<0:2,3:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,4:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,4:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1457,7 +1615,7 @@ dec_2(<<0:2,4:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,5:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,5:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1469,7 +1627,7 @@ dec_2(<<0:2,5:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,6:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,6:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1481,7 +1639,7 @@ dec_2(<<0:2,6:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,7:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,7:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1493,7 +1651,7 @@ dec_2(<<0:2,7:3,0:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,0:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,0:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1505,7 +1663,7 @@ dec_2(<<0:2,0:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,1:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,1:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1517,7 +1675,7 @@ dec_2(<<0:2,1:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,2:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,2:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1529,7 +1687,7 @@ dec_2(<<0:2,2:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,3:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,3:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1541,7 +1699,7 @@ dec_2(<<0:2,3:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,4:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,4:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1553,7 +1711,7 @@ dec_2(<<0:2,4:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,5:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,5:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1565,7 +1723,7 @@ dec_2(<<0:2,5:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,6:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,6:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1577,7 +1735,7 @@ dec_2(<<0:2,6:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,7:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,7:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1589,7 +1747,7 @@ dec_2(<<0:2,7:3,1:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,0:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,0:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1601,7 +1759,7 @@ dec_2(<<0:2,0:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,1:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,1:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1613,7 +1771,7 @@ dec_2(<<0:2,1:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,2:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,2:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1625,7 +1783,7 @@ dec_2(<<0:2,2:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,3:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,3:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1637,7 +1795,7 @@ dec_2(<<0:2,3:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,4:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,4:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1649,7 +1807,7 @@ dec_2(<<0:2,4:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,5:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,5:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1661,7 +1819,7 @@ dec_2(<<0:2,5:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,6:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,6:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1673,7 +1831,7 @@ dec_2(<<0:2,6:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,7:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,7:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1685,7 +1843,7 @@ dec_2(<<0:2,7:3,2:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,0:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,0:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1697,7 +1855,7 @@ dec_2(<<0:2,0:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_2(<<0:2,1:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_2(<<0:2,1:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1711,7 +1869,7 @@ dec_2(<<0:2,1:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
     end;
 dec_2(R, P, NPC, S) ->
     dec_3(R, P, NPC, S).
-dec_3(<<0:2,2:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,2:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1723,7 +1881,7 @@ dec_3(<<0:2,2:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,3:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,3:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1735,7 +1893,7 @@ dec_3(<<0:2,3:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,4:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,4:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1747,7 +1905,7 @@ dec_3(<<0:2,4:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,5:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,5:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1759,7 +1917,7 @@ dec_3(<<0:2,5:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,6:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,6:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1771,7 +1929,7 @@ dec_3(<<0:2,6:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,7:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_3(<<0:2,7:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1783,39 +1941,39 @@ dec_3(<<0:2,7:3,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,0:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,0:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i67_add(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,1:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,1:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i68_or(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,2:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,2:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i69_adc(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,3:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,3:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i70_sbb(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,4:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,4:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i71_and(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,5:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,5:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i72_sub(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,6:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,6:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i73_xor(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,7:3,4:3,F_i:8,R1/binary>>,
+dec_3(<<0:2,7:3,4:3,F_i:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i74_cmp(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_3(<<0:2,0:3,5:3,R1/binary>>,
+dec_3(<<0:2,0:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1827,7 +1985,7 @@ dec_3(<<0:2,0:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,1:3,5:3,R1/binary>>,
+dec_3(<<0:2,1:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1839,7 +1997,7 @@ dec_3(<<0:2,1:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,2:3,5:3,R1/binary>>,
+dec_3(<<0:2,2:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1851,7 +2009,7 @@ dec_3(<<0:2,2:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,3:3,5:3,R1/binary>>,
+dec_3(<<0:2,3:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1863,7 +2021,7 @@ dec_3(<<0:2,3:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,4:3,5:3,R1/binary>>,
+dec_3(<<0:2,4:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1875,7 +2033,7 @@ dec_3(<<0:2,4:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,5:3,5:3,R1/binary>>,
+dec_3(<<0:2,5:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1887,7 +2045,7 @@ dec_3(<<0:2,5:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,6:3,5:3,R1/binary>>,
+dec_3(<<0:2,6:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1899,7 +2057,7 @@ dec_3(<<0:2,6:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<0:2,7:3,5:3,R1/binary>>,
+dec_3(<<0:2,7:3,5:3,R1/bitstring>>,
       P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -1911,96 +2069,96 @@ dec_3(<<0:2,7:3,5:3,R1/binary>>,
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i83_add(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i84_or(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                    (NPC - byte_size(R2)) band 18446744073709551615,
                    S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i85_adc(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i86_sbb(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i87_and(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i88_sub(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 6, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i89_xor(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_3(<<128:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_3(<<128:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i90_cmp(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
@@ -2009,7 +2167,7 @@ dec_3(<<128:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
     end;
 dec_3(R, P, NPC, S) ->
     dec_4(R, P, NPC, S).
-dec_4(<<129:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2026,7 +2184,7 @@ dec_4(<<129:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2043,7 +2201,7 @@ dec_4(<<129:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2060,7 +2218,7 @@ dec_4(<<129:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2077,7 +2235,7 @@ dec_4(<<129:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2094,7 +2252,7 @@ dec_4(<<129:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2111,7 +2269,7 @@ dec_4(<<129:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2128,7 +2286,7 @@ dec_4(<<129:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<129:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_4(<<129:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2145,7 +2303,7 @@ dec_4(<<129:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<132:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_4(<<132:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2157,7 +2315,7 @@ dec_4(<<132:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<133:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_4(<<133:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2169,11 +2327,11 @@ dec_4(<<133:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<168:8,F_i:8,R1/binary>>,
+dec_4(<<168:8,F_i:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i101_test(F_i, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_4(<<169:8,R1/binary>>,
+dec_4(<<169:8,R1/bitstring>>,
       P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2185,7 +2343,7 @@ dec_4(<<169:8,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<254:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<254:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2197,7 +2355,7 @@ dec_4(<<254:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<254:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<254:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2209,7 +2367,7 @@ dec_4(<<254:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<255:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<255:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2221,7 +2379,7 @@ dec_4(<<255:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<255:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_4(<<255:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2233,19 +2391,19 @@ dec_4(<<255:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i107_test(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                       (NPC - byte_size(R2)) band 18446744073709551615,
                       S);
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2257,7 +2415,7 @@ dec_4(<<246:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2269,7 +2427,7 @@ dec_4(<<246:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2281,7 +2439,7 @@ dec_4(<<246:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2293,7 +2451,7 @@ dec_4(<<246:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2305,7 +2463,7 @@ dec_4(<<246:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<246:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_4(<<246:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2317,7 +2475,7 @@ dec_4(<<246:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2334,7 +2492,7 @@ dec_4(<<247:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2346,7 +2504,7 @@ dec_4(<<247:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2358,7 +2516,7 @@ dec_4(<<247:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2370,7 +2528,7 @@ dec_4(<<247:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2382,7 +2540,7 @@ dec_4(<<247:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2394,7 +2552,7 @@ dec_4(<<247:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_4(<<247:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_4(<<247:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2408,7 +2566,7 @@ dec_4(<<247:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
     end;
 dec_4(R, P, NPC, S) ->
     dec_5(R, P, NPC, S).
-dec_5(<<105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_5(<<105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2425,19 +2583,19 @@ dec_5(<<105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<107:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_5(<<107:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8/signed,R2/binary>>} ->
+        {F_m_ext, <<F_i:8/signed,R2/bitstring>>} ->
             i122_imul(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
                       (NPC - byte_size(R2)) band 18446744073709551615,
                       S);
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2449,7 +2607,7 @@ dec_5(<<208:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2461,7 +2619,7 @@ dec_5(<<208:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2473,7 +2631,7 @@ dec_5(<<208:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2485,7 +2643,7 @@ dec_5(<<208:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2497,7 +2655,7 @@ dec_5(<<208:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2509,7 +2667,7 @@ dec_5(<<208:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<208:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<208:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2521,7 +2679,7 @@ dec_5(<<208:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2533,7 +2691,7 @@ dec_5(<<209:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2545,7 +2703,7 @@ dec_5(<<209:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2557,7 +2715,7 @@ dec_5(<<209:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2569,7 +2727,7 @@ dec_5(<<209:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2581,7 +2739,7 @@ dec_5(<<209:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2593,7 +2751,7 @@ dec_5(<<209:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<209:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<209:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2605,7 +2763,7 @@ dec_5(<<209:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2617,7 +2775,7 @@ dec_5(<<210:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2629,7 +2787,7 @@ dec_5(<<210:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2641,7 +2799,7 @@ dec_5(<<210:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2653,7 +2811,7 @@ dec_5(<<210:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2665,7 +2823,7 @@ dec_5(<<210:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2677,7 +2835,7 @@ dec_5(<<210:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<210:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<210:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2689,7 +2847,7 @@ dec_5(<<210:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2701,7 +2859,7 @@ dec_5(<<211:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2713,7 +2871,7 @@ dec_5(<<211:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2725,7 +2883,7 @@ dec_5(<<211:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2737,7 +2895,7 @@ dec_5(<<211:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2749,7 +2907,7 @@ dec_5(<<211:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2761,7 +2919,7 @@ dec_5(<<211:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_5(<<211:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_5(<<211:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -2775,316 +2933,316 @@ dec_5(<<211:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
     end;
 dec_5(R, P, NPC, S) ->
     dec_6(R, P, NPC, S).
-dec_6(<<192:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i151_rol(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i152_ror(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i153_rcl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i154_rcr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i155_shl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i156_shr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<192:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_6(<<192:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmb(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i157_sar(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 0, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i158_rol(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 1, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i159_ror(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 2, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i160_rcl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,3:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 3, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i161_rcr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i162_shl(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i163_shr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<193:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_6(<<193:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i164_sar(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_6(<<152:8,R1/binary>>,
+dec_6(<<152:8,R1/bitstring>>,
       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     i165_cbw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<153:8,R1/binary>>,
+dec_6(<<153:8,R1/bitstring>>,
       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
     i166_cwd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<164:8,R1/binary>>,
+dec_6(<<164:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i167_movsb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<165:8,R1/binary>>,
+dec_6(<<165:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     i168_movsw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<166:8,R1/binary>>,
+dec_6(<<166:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i169_cmpsb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<167:8,R1/binary>>,
+dec_6(<<167:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     i170_cmpsw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<170:8,R1/binary>>,
+dec_6(<<170:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i171_stosb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<171:8,R1/binary>>,
+dec_6(<<171:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r, F_rex_x,
            F_rex_b},
       NPC, S) ->
     i172_stosw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<172:8,R1/binary>>,
+dec_6(<<172:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i173_lodsb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<173:8,R1/binary>>,
+dec_6(<<173:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     i174_lodsw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<174:8,R1/binary>>,
+dec_6(<<174:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i175_scasb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<175:8,R1/binary>>,
+dec_6(<<175:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r, F_rex_x,
            F_rex_b},
       NPC, S) ->
     i176_scasw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<108:8,R1/binary>>,
+dec_6(<<108:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i177_insb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<109:8,R1/binary>>,
+dec_6(<<109:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r, F_rex_x,
            F_rex_b},
       NPC, S) ->
     i178_insw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<110:8,R1/binary>>,
+dec_6(<<110:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i179_outsb(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_6(<<111:8,R1/binary>>,
+dec_6(<<111:8,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
     i180_outsw(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
 dec_6(R, P, NPC, S) ->
     dec_7(R, P, NPC, S).
-dec_7(<<7:4,0:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,0:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i181_jo(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,1:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,1:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i182_jno(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,2:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,2:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i183_jb(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,3:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,3:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i184_jae(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,4:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,4:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i185_je(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,5:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,5:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i186_jne(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,6:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,6:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i187_jbe(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,7:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,7:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i188_ja(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,8:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,8:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i189_js(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,9:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,9:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i190_jns(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,10:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,10:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i191_jp(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,11:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,11:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i192_jnp(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,12:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,12:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i193_jl(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,13:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,13:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i194_jge(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,14:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,14:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i195_jle(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<7:4,15:4,F_d:8/signed,R1/binary>>,
+dec_7(<<7:4,15:4,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i196_jg(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<235:8,F_d:8/signed,R1/binary>>,
+dec_7(<<235:8,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i197_jmp(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<255:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
+dec_7(<<255:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3096,7 +3254,7 @@ dec_7(<<255:8,F_m_mod:2,2:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_7(<<255:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_7(<<255:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3108,113 +3266,113 @@ dec_7(<<255:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_7(<<195:8,R1/binary>>,
+dec_7(<<195:8,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i200_ret(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<194:8,F_n:16/little,R1/binary>>,
+dec_7(<<194:8,F_n:16/little,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i201_ret(F_n, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<224:8,F_d:8/signed,R1/binary>>,
+dec_7(<<224:8,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i202_loopne(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<225:8,F_d:8/signed,R1/binary>>,
+dec_7(<<225:8,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i203_loope(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<226:8,F_d:8/signed,R1/binary>>,
+dec_7(<<226:8,F_d:8/signed,R1/bitstring>>,
       P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i204_loop(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<204:8,R1/binary>>,
+dec_7(<<204:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i205_int(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<205:8,F_n:8,R1/binary>>,
+dec_7(<<205:8,F_n:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i206_int(F_n, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<228:8,F_n:8,R1/binary>>,
+dec_7(<<228:8,F_n:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i207_in(F_n, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<229:8,F_n:8,R1/binary>>,
+dec_7(<<229:8,F_n:8,R1/bitstring>>,
       P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i208_in(F_n, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<230:8,F_n:8,R1/binary>>,
+dec_7(<<230:8,F_n:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i209_out(F_n, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_7(<<231:8,F_n:8,R1/binary>>,
+dec_7(<<231:8,F_n:8,R1/bitstring>>,
       P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i210_out(F_n, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
 dec_7(R, P, NPC, S) ->
     dec_8(R, P, NPC, S).
-dec_8(<<236:8,R1/binary>>,
+dec_8(<<236:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i211_in(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<237:8,R1/binary>>,
+dec_8(<<237:8,R1/bitstring>>,
       P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i212_in(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<238:8,R1/binary>>,
+dec_8(<<238:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i213_out(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<239:8,R1/binary>>,
+dec_8(<<239:8,R1/bitstring>>,
       P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i214_out(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<158:8,R1/binary>>,
+dec_8(<<158:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i215_sahf(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<159:8,R1/binary>>,
+dec_8(<<159:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i216_lahf(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<245:8,R1/binary>>,
+dec_8(<<245:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i217_cmc(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<248:8,R1/binary>>,
+dec_8(<<248:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i218_clc(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<249:8,R1/binary>>,
+dec_8(<<249:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i219_stc(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<250:8,R1/binary>>,
+dec_8(<<250:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i220_cli(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<251:8,R1/binary>>,
+dec_8(<<251:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i221_sti(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<252:8,R1/binary>>,
+dec_8(<<252:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i222_cld(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<253:8,R1/binary>>,
+dec_8(<<253:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i223_std(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<155:8,R1/binary>>,
+dec_8(<<155:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i224_fwait(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<244:8,R1/binary>>,
+dec_8(<<244:8,R1/bitstring>>,
       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
       NPC, S) ->
     i225_hlt(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_8(<<15:8,182:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,182:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3226,7 +3384,7 @@ dec_8(<<15:8,182:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,183:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,183:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3238,7 +3396,7 @@ dec_8(<<15:8,183:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,190:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,190:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3250,7 +3408,7 @@ dec_8(<<15:8,190:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,191:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,191:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3262,7 +3420,7 @@ dec_8(<<15:8,191:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,0:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,0:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3274,7 +3432,7 @@ dec_8(<<15:8,4:4,0:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,1:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,1:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3286,7 +3444,7 @@ dec_8(<<15:8,4:4,1:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,2:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,2:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3298,7 +3456,7 @@ dec_8(<<15:8,4:4,2:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,3:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,3:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3310,7 +3468,7 @@ dec_8(<<15:8,4:4,3:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,4:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,4:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3322,7 +3480,7 @@ dec_8(<<15:8,4:4,4:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,5:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,5:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3334,7 +3492,7 @@ dec_8(<<15:8,4:4,5:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,6:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,6:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3346,7 +3504,7 @@ dec_8(<<15:8,4:4,6:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,7:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,7:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3358,7 +3516,7 @@ dec_8(<<15:8,4:4,7:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,8:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,8:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3370,7 +3528,7 @@ dec_8(<<15:8,4:4,8:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,9:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,9:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3382,7 +3540,7 @@ dec_8(<<15:8,4:4,9:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_8(<<15:8,4:4,10:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_8(<<15:8,4:4,10:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3396,7 +3554,7 @@ dec_8(<<15:8,4:4,10:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
     end;
 dec_8(R, P, NPC, S) ->
     dec_9(R, P, NPC, S).
-dec_9(<<15:8,4:4,11:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,4:4,11:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3408,7 +3566,7 @@ dec_9(<<15:8,4:4,11:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,4:4,12:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,4:4,12:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3420,7 +3578,7 @@ dec_9(<<15:8,4:4,12:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,4:4,13:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,4:4,13:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3432,7 +3590,7 @@ dec_9(<<15:8,4:4,13:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,4:4,14:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,4:4,14:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3444,7 +3602,7 @@ dec_9(<<15:8,4:4,14:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,4:4,15:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,4:4,15:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3456,7 +3614,7 @@ dec_9(<<15:8,4:4,15:4,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,0:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,0:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3468,7 +3626,7 @@ dec_9(<<15:8,9:4,0:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,1:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,1:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3480,7 +3638,7 @@ dec_9(<<15:8,9:4,1:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,2:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,2:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3492,7 +3650,7 @@ dec_9(<<15:8,9:4,2:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,3:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,3:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3504,7 +3662,7 @@ dec_9(<<15:8,9:4,3:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,4:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,4:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3516,7 +3674,7 @@ dec_9(<<15:8,9:4,4:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,5:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,5:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3528,7 +3686,7 @@ dec_9(<<15:8,9:4,5:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,6:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,6:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3540,7 +3698,7 @@ dec_9(<<15:8,9:4,6:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,7:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,7:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3552,7 +3710,7 @@ dec_9(<<15:8,9:4,7:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,8:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,8:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3564,7 +3722,7 @@ dec_9(<<15:8,9:4,8:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,9:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,9:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3576,7 +3734,7 @@ dec_9(<<15:8,9:4,9:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,10:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,10:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3588,7 +3746,7 @@ dec_9(<<15:8,9:4,10:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,11:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,11:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3600,7 +3758,7 @@ dec_9(<<15:8,9:4,11:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,12:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,12:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3612,7 +3770,7 @@ dec_9(<<15:8,9:4,12:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,13:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,13:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3624,7 +3782,7 @@ dec_9(<<15:8,9:4,13:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,14:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,14:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3636,7 +3794,7 @@ dec_9(<<15:8,9:4,14:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,9:4,15:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,9:4,15:4,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3648,7 +3806,7 @@ dec_9(<<15:8,9:4,15:4,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,25:5,F_r:3,R1/binary>>,
+dec_9(<<15:8,25:5,F_r:3,R1/bitstring>>,
       P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S)
@@ -3659,7 +3817,7 @@ dec_9(<<15:8,25:5,F_r:3,R1/binary>>,
         andalso
         F_opsize =:= 0 ->
     i262_bswap(F_r, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_9(<<15:8,176:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,176:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3671,7 +3829,7 @@ dec_9(<<15:8,176:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,177:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,177:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3683,7 +3841,7 @@ dec_9(<<15:8,177:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,192:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,192:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3695,7 +3853,7 @@ dec_9(<<15:8,192:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,193:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,193:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
            F_rex_r, F_rex_x, F_rex_b},
       NPC, S) ->
@@ -3707,7 +3865,7 @@ dec_9(<<15:8,193:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,199:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,199:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, 0, F_rex_r,
            F_rex_x, F_rex_b},
       NPC, S)
@@ -3723,7 +3881,7 @@ dec_9(<<15:8,199:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,178:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,178:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3735,7 +3893,7 @@ dec_9(<<15:8,178:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,178:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,178:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3747,7 +3905,7 @@ dec_9(<<15:8,178:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_9(<<15:8,180:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_9(<<15:8,180:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
            F_rex_b},
       NPC, S) ->
@@ -3761,7 +3919,7 @@ dec_9(<<15:8,180:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
     end;
 dec_9(R, P, NPC, S) ->
     dec_10(R, P, NPC, S).
-dec_10(<<15:8,180:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,180:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
@@ -3773,7 +3931,7 @@ dec_10(<<15:8,180:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,181:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,181:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
@@ -3785,7 +3943,7 @@ dec_10(<<15:8,181:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,181:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,181:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
@@ -3797,35 +3955,35 @@ dec_10(<<15:8,181:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,160:8,R1/binary>>,
+dec_10(<<15:8,160:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i274_push(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<15:8,161:8,R1/binary>>,
+dec_10(<<15:8,161:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i275_pop(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<15:8,168:8,R1/binary>>,
+dec_10(<<15:8,168:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i276_push(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<15:8,169:8,R1/binary>>,
+dec_10(<<15:8,169:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i277_pop(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<152:8,R1/binary>>,
+dec_10(<<152:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     i278_cwde(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<153:8,R1/binary>>,
+dec_10(<<153:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     i279_cdq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<15:8,175:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,175:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3837,19 +3995,19 @@ dec_10(<<15:8,175:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,164:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,164:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i281_shld(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
                       (NPC - byte_size(R2)) band 18446744073709551615,
                       S);
         _ ->
             error
     end;
-dec_10(<<15:8,165:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,165:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3861,19 +4019,19 @@ dec_10(<<15:8,165:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,172:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,172:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     case dec_rmv(F_m_mod, F_m_r, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i283_shrd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
                       (NPC - byte_size(R2)) band 18446744073709551615,
                       S);
         _ ->
             error
     end;
-dec_10(<<15:8,173:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,173:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3885,7 +4043,7 @@ dec_10(<<15:8,173:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,5:3,0:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,5:3,0:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3897,7 +4055,7 @@ dec_10(<<15:8,5:3,0:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,5:3,1:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,5:3,1:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3909,7 +4067,7 @@ dec_10(<<15:8,5:3,1:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,5:3,2:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,5:3,2:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3921,7 +4079,7 @@ dec_10(<<15:8,5:3,2:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,5:3,3:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,5:3,3:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3933,55 +4091,55 @@ dec_10(<<15:8,5:3,3:2,3:3,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,186:8,F_m_mod:2,4:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,186:8,F_m_mod:2,4:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     case dec_rmv(F_m_mod, 4, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i289_bt(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                     (NPC - byte_size(R2)) band 18446744073709551615,
                     S);
         _ ->
             error
     end;
-dec_10(<<15:8,186:8,F_m_mod:2,5:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,186:8,F_m_mod:2,5:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     case dec_rmv(F_m_mod, 5, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i290_bts(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_10(<<15:8,186:8,F_m_mod:2,6:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,186:8,F_m_mod:2,6:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     case dec_rmv(F_m_mod, 6, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i291_btr(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_10(<<15:8,186:8,F_m_mod:2,7:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,186:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
     case dec_rmv(F_m_mod, 7, F_m_rm, P, R1) of
-        {F_m_ext, <<F_i:8,R2/binary>>} ->
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
             i292_btc(F_m_mod, F_m_rm, F_i, F_m_ext, P,
                      (NPC - byte_size(R2)) band 18446744073709551615,
                      S);
         _ ->
             error
     end;
-dec_10(<<15:8,188:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,188:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -3993,7 +4151,7 @@ dec_10(<<15:8,188:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<15:8,189:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
+dec_10(<<15:8,189:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -4005,120 +4163,120 @@ dec_10(<<15:8,189:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_10(<<165:8,R1/binary>>,
+dec_10(<<165:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i295_movsd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<167:8,R1/binary>>,
+dec_10(<<167:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i296_cmpsd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<171:8,R1/binary>>,
+dec_10(<<171:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
     i297_stosd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<173:8,R1/binary>>,
+dec_10(<<173:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i298_lodsd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<175:8,R1/binary>>,
+dec_10(<<175:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
     i299_scasd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_10(<<109:8,R1/binary>>,
+dec_10(<<109:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
     i300_insd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
 dec_10(R, P, NPC, S) ->
     dec_11(R, P, NPC, S).
-dec_11(<<111:8,R1/binary>>,
+dec_11(<<111:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
     i301_outsd(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,0:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,0:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i302_jo(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,1:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,1:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i303_jno(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,2:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,2:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i304_jb(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,3:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,3:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i305_jae(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,4:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,4:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i306_je(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,5:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,5:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i307_jne(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,6:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,6:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i308_jbe(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,7:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,7:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i309_ja(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,8:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,8:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i310_js(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,9:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,9:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i311_jns(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,10:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,10:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i312_jp(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,11:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,11:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i313_jnp(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,12:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,12:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i314_jl(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,13:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,13:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i315_jge(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,14:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,14:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i316_jle(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,8:4,15:4,F_d:32/signed-little,R1/binary>>,
+dec_11(<<15:8,8:4,15:4,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i317_jg(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<233:8,F_d:32/signed-little,R1/binary>>,
+dec_11(<<233:8,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i318_jmp(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<232:8,F_d:32/signed-little,R1/binary>>,
+dec_11(<<232:8,F_d:32/signed-little,R1/bitstring>>,
        P = {0, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i319_call(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<227:8,F_d:8/signed,R1/binary>>,
+dec_11(<<227:8,F_d:8/signed,R1/bitstring>>,
        P = {0, F_hint, 1, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i320_jecxz(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,31:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
+dec_11(<<15:8,31:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
             F_rex_r, F_rex_x, F_rex_b},
        NPC, S) ->
@@ -4130,143 +4288,2324 @@ dec_11(<<15:8,31:8,F_m_mod:2,0:3,F_m_rm:3,R1/binary>>,
         _ ->
             error
     end;
-dec_11(<<144:8,R1/binary>>,
+dec_11(<<144:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 2, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i327_pause(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,30:8,250:8,R1/binary>>,
+dec_11(<<15:8,30:8,250:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 2, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i328_endbr(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,30:8,251:8,R1/binary>>,
+dec_11(<<15:8,30:8,251:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 2, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i329_endbr(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<15:8,11:8,R1/binary>>,
+dec_11(<<15:8,11:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
     i330_ud(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_11(<<99:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/binary>>,
-       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, 1, F_rex_r,
+dec_11(<<15:8,16:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
-    case dec_rmd(F_m_mod, F_m_r, F_m_rm, P, R1) of
+    case dec_xm128u(F_m_mod, F_m_r, F_m_rm, P, R1) of
         {F_m_ext, R2} ->
-            i356_movsxd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+            i356_movups(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
                         (NPC - byte_size(R2)) band 18446744073709551615,
                         S);
         _ ->
             error
     end;
-dec_11(<<23:5,F_r:3,F_i:64/little,R1/binary>>,
-       P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
-            F_rex_b},
+dec_11(<<15:8,17:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
        NPC, S) ->
-    i357_movabs(F_r, F_i, P,
-                (NPC - byte_size(R1)) band 18446744073709551615,
-                S);
-dec_11(<<160:8,R1/binary>>,
-       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
-       NPC, S) ->
-    case dec_moffs(P, R1) of
+    case dec_xm128u(F_m_mod, F_m_r, F_m_rm, P, R1) of
         {F_m_ext, R2} ->
-            i358_movabs(F_m_ext, P,
+            i357_movups(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
                         (NPC - byte_size(R2)) band 18446744073709551615,
                         S);
         _ ->
             error
     end;
-dec_11(<<161:8,R1/binary>>,
-       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
-            F_rex_r, F_rex_x, F_rex_b},
+dec_11(<<15:8,40:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
        NPC, S) ->
-    case dec_moffs(P, R1) of
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
         {F_m_ext, R2} ->
-            i359_movabs(F_m_ext, P,
+            i358_movaps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
                         (NPC - byte_size(R2)) band 18446744073709551615,
                         S);
         _ ->
             error
     end;
-dec_11(<<162:8,R1/binary>>,
-       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
+dec_11(<<15:8,41:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
        NPC, S) ->
-    case dec_moffs(P, R1) of
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
         {F_m_ext, R2} ->
-            i360_movabs(F_m_ext, P,
+            i359_movaps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
                         (NPC - byte_size(R2)) band 18446744073709551615,
                         S);
+        _ ->
+            error
+    end;
+dec_11(<<15:8,43:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i360_movntps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
         _ ->
             error
     end;
 dec_11(R, P, NPC, S) ->
     dec_12(R, P, NPC, S).
-dec_12(<<163:8,R1/binary>>,
-       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
-            F_rex_r, F_rex_x, F_rex_b},
+dec_12(<<15:8,16:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
        NPC, S) ->
-    case dec_moffs(P, R1) of
+    case dec_xm128u(F_m_mod, F_m_r, F_m_rm, P, R1) of
         {F_m_ext, R2} ->
-            i361_movabs(F_m_ext, P,
+            i361_movupd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
                         (NPC - byte_size(R2)) band 18446744073709551615,
                         S);
         _ ->
             error
     end;
-dec_12(<<152:8,R1/binary>>,
-       P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
+dec_12(<<15:8,17:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
        NPC, S) ->
-    i362_cdqe(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<153:8,R1/binary>>,
-       P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
+    case dec_xm128u(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i362_movupd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,40:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
        NPC, S) ->
-    i363_cqo(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<15:8,199:8,F_m_mod:2,1:3,F_m_rm:3,R1/binary>>,
-       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i363_movapd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,41:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i364_movapd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,43:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i365_movntpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,16:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i366_movss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,17:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i367_movss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,16:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i368_movsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,17:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i369_movsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,18:8,3:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(3, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i370_movhlps(F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,22:8,3:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(3, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i371_movlhps(F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,18:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i372_movlps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,19:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i373_movlps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,22:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i374_movhps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,23:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i375_movhps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,18:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i376_movlpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,19:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i377_movlpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,22:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i378_movhpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,23:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i379_movhpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,110:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
-    case dec_mm(F_m_mod, 1, F_m_rm, P, R1) of
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
         {F_m_ext, R2} ->
-            i364_cmpxchgb(F_m_mod, F_m_rm, F_m_ext, P,
+            i380_movd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,126:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i381_movd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,110:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i382_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,126:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i383_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,126:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i384_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,214:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i385_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,111:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i386_movdqa(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,127:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i387_movdqa(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,111:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128u(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i388_movdqu(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,127:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128u(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i389_movdqu(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_12(<<15:8,231:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i390_movntdq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_12(R, P, NPC, S) ->
+    dec_13(R, P, NPC, S).
+dec_13(<<15:8,195:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S)
+    when F_m_mod =/= 3 ->
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i391_movnti(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,80:8,3:2,F_r:3,F_rm:3,R1/bitstring>>,
+       P = {0, F_hint, 0, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i392_movmskps(F_r, F_rm, P,
+                  (NPC - byte_size(R1)) band 18446744073709551615,
+                  S);
+dec_13(<<15:8,80:8,3:2,F_r:3,F_rm:3,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i393_movmskpd(F_r, F_rm, P,
+                  (NPC - byte_size(R1)) band 18446744073709551615,
+                  S);
+dec_13(<<15:8,215:8,3:2,F_r:3,F_rm:3,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i394_pmovmskb(F_r, F_rm, P,
+                  (NPC - byte_size(R1)) band 18446744073709551615,
+                  S);
+dec_13(<<15:8,247:8,3:2,F_r:3,F_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    i395_maskmovdqu(F_r, F_rm, P,
+                    (NPC - byte_size(R1)) band 18446744073709551615,
+                    S);
+dec_13(<<15:8,196:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_rmdw(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i396_pinsrw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,197:8,3:2,F_r:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i397_pextrw(F_r, F_rm, F_i, P,
+                (NPC - byte_size(R1)) band 18446744073709551615,
+                S);
+dec_13(<<15:8,88:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i398_addps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,88:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i399_addpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,88:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i400_addss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,88:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i401_addsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,89:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i402_mulps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,89:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i403_mulpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,89:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i404_mulss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,89:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i405_mulsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,92:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i406_subps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,92:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i407_subpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,92:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i408_subss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,92:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i409_subsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,93:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i410_minps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,93:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i411_minpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,93:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i412_minss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,93:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i413_minsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,94:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i414_divps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,94:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i415_divpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,94:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i416_divss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,94:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i417_divsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,95:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i418_maxps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,95:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i419_maxpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(<<15:8,95:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i420_maxss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_13(R, P, NPC, S) ->
+    dec_14(R, P, NPC, S).
+dec_14(<<15:8,95:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i421_maxsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,81:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i422_sqrtps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,194:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i423_cmpps(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,81:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i424_sqrtpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,194:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i425_cmppd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,81:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i426_sqrtss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,194:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i427_cmpss(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,81:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i428_sqrtsd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,194:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i429_cmpsd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,84:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i434_andps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,84:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i435_andpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,85:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i436_andnps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,85:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i437_andnpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,86:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i438_orps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,86:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i439_orpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,87:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i440_xorps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,87:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i441_xorpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,46:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i442_ucomiss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,46:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i443_ucomisd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,47:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i444_comiss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,47:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i445_comisd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,42:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i446_cvtsiss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,44:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i447_cvttsssi(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
                           (NPC - byte_size(R2)) band 18446744073709551615,
                           S);
         _ ->
             error
     end;
-dec_12(<<165:8,R1/binary>>,
+dec_14(<<15:8,45:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i448_cvtsssi(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,42:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_rmy(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i449_cvtsisd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,44:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i450_cvttsdsi(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,45:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i451_cvtsdsi(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,90:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i452_cvtpspd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,90:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i453_cvtpdps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(<<15:8,90:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm32(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i454_cvtsssd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_14(R, P, NPC, S) ->
+    dec_15(R, P, NPC, S).
+dec_15(<<15:8,90:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i455_cvtsdss(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,91:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i456_cvtdqps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,91:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i457_cvtpsdq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,91:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i458_cvttpsdq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,230:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i459_cvttpddq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,230:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i460_cvtpddq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,230:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm64(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i461_cvtdqpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,20:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i462_unpcklps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,20:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i463_unpcklpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,21:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i464_unpckhps(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,21:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i465_unpckhpd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,96:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i466_punpcklbw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,97:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i467_punpcklwd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,98:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i468_punpckldq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,108:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i469_punpcklqdq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                            (NPC - byte_size(R2)) band 18446744073709551615,
+                            S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,104:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i470_punpckhbw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,105:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i471_punpckhwd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,106:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i472_punpckhdq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,109:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i473_punpckhqdq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                            (NPC - byte_size(R2)) band 18446744073709551615,
+                            S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,198:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i474_shufps(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,198:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i475_shufpd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,112:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i476_pshufd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,112:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i477_pshuflw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,112:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, <<F_i:8,R2/bitstring>>} ->
+            i478_pshufhw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,99:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i479_packsswb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,107:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i480_packssdw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,103:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i481_packuswb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,252:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i482_paddb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,253:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i483_paddw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_15(<<15:8,254:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i484_paddd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_15(R, P, NPC, S) ->
+    dec_16(R, P, NPC, S).
+dec_16(<<15:8,212:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i485_paddq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,248:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i486_psubb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,249:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i487_psubw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,250:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i488_psubd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,251:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i489_psubq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,236:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i490_paddsb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,237:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i491_paddsw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,220:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i492_paddusb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,221:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i493_paddusw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,232:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i494_psubsb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,233:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i495_psubsw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,216:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i496_psubusb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,217:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i497_psubusw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,116:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i498_pcmpeqb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,117:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i499_pcmpeqw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,118:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i500_pcmpeqd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,100:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i501_pcmpgtb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,101:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i502_pcmpgtw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,102:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i503_pcmpgtd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,218:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i504_pminub(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,222:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i505_pmaxub(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,234:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i506_pminsw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,238:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i507_pmaxsw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,224:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i508_pavgb(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,227:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i509_pavgw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,213:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i510_pmullw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,229:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i511_pmulhw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,228:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i512_pmulhuw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,219:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i513_pand(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_16(<<15:8,223:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i514_pandn(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_16(R, P, NPC, S) ->
+    dec_17(R, P, NPC, S).
+dec_17(<<15:8,235:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i515_por(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                     (NPC - byte_size(R2)) band 18446744073709551615,
+                     S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,239:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i516_pxor(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                      (NPC - byte_size(R2)) band 18446744073709551615,
+                      S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,244:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i517_pmuludq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,245:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i518_pmaddwd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,246:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i519_psadbw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,241:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i520_psllw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,242:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i521_pslld(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,243:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i522_psllq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,209:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i523_psrlw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,210:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i524_psrld(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,211:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i525_psrlq(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,225:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i526_psraw(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,226:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_xm128(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i527_psrad(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                       (NPC - byte_size(R2)) band 18446744073709551615,
+                       S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,113:8,3:2,6:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i528_psllw(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,114:8,3:2,6:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i529_pslld(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,115:8,3:2,6:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i530_psllq(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,113:8,3:2,2:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i531_psrlw(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,114:8,3:2,2:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i532_psrld(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,115:8,3:2,2:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i533_psrlq(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,113:8,3:2,4:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i534_psraw(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,114:8,3:2,4:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i535_psrad(F_rm, F_i, P,
+               (NPC - byte_size(R1)) band 18446744073709551615,
+               S);
+dec_17(<<15:8,115:8,3:2,3:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i536_psrldq(F_rm, F_i, P,
+                (NPC - byte_size(R1)) band 18446744073709551615,
+                S);
+dec_17(<<15:8,115:8,3:2,7:3,F_rm:3,F_i:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i537_pslldq(F_rm, F_i, P,
+                (NPC - byte_size(R1)) band 18446744073709551615,
+                S);
+dec_17(<<15:8,174:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m32(F_m_mod, 2, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i538_ldmxcsr(F_m_mod, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,174:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m32(F_m_mod, 3, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i539_stmxcsr(F_m_mod, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,24:8,F_m_mod:2,0:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m8(F_m_mod, 0, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i540_prefetchnta(F_m_mod, F_m_rm, F_m_ext, P,
+                             (NPC - byte_size(R2)) band 18446744073709551615,
+                             S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,24:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m8(F_m_mod, 1, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i541_prefetcht(F_m_mod, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,24:8,F_m_mod:2,2:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m8(F_m_mod, 2, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i542_prefetcht(F_m_mod, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,24:8,F_m_mod:2,3:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m8(F_m_mod, 3, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i543_prefetcht(F_m_mod, F_m_rm, F_m_ext, P,
+                           (NPC - byte_size(R2)) band 18446744073709551615,
+                           S);
+        _ ->
+            error
+    end;
+dec_17(<<15:8,174:8,F_m_mod:2,7:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_m8(F_m_mod, 7, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i544_clflush(F_m_mod, F_m_rm, F_m_ext, P,
+                         (NPC - byte_size(R2)) band 18446744073709551615,
+                         S);
+        _ ->
+            error
+    end;
+dec_17(R, P, NPC, S) ->
+    dec_18(R, P, NPC, S).
+dec_18(<<15:8,174:8,232:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
+       NPC, S) ->
+    i545_lfence(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<15:8,174:8,240:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
+       NPC, S) ->
+    i546_mfence(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<15:8,174:8,248:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
+       NPC, S) ->
+    i547_sfence(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<99:8,F_m_mod:2,F_m_r:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, 1, F_rex_r,
+            F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_rmd(F_m_mod, F_m_r, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i548_movsxd(F_m_mod, F_m_r, F_m_rm, F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_18(<<23:5,F_r:3,F_i:64/little,R1/bitstring>>,
+       P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    i549_movabs(F_r, F_i, P,
+                (NPC - byte_size(R1)) band 18446744073709551615,
+                S);
+dec_18(<<160:8,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
+       NPC, S) ->
+    case dec_moffs(P, R1) of
+        {F_m_ext, R2} ->
+            i550_movabs(F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_18(<<161:8,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
+            F_rex_r, F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_moffs(P, R1) of
+        {F_m_ext, R2} ->
+            i551_movabs(F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_18(<<162:8,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
+       NPC, S) ->
+    case dec_moffs(P, R1) of
+        {F_m_ext, R2} ->
+            i552_movabs(F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_18(<<163:8,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
+            F_rex_r, F_rex_x, F_rex_b},
+       NPC, S) ->
+    case dec_moffs(P, R1) of
+        {F_m_ext, R2} ->
+            i553_movabs(F_m_ext, P,
+                        (NPC - byte_size(R2)) band 18446744073709551615,
+                        S);
+        _ ->
+            error
+    end;
+dec_18(<<152:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
+       NPC, S) ->
+    i554_cdqe(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<153:8,R1/bitstring>>,
+       P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
+       NPC, S) ->
+    i555_cqo(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<15:8,199:8,F_m_mod:2,1:3,F_m_rm:3,R1/bitstring>>,
+       P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
+            F_rex_b},
+       NPC, S) ->
+    case dec_mm(F_m_mod, 1, F_m_rm, P, R1) of
+        {F_m_ext, R2} ->
+            i556_cmpxchgb(F_m_mod, F_m_rm, F_m_ext, P,
+                          (NPC - byte_size(R2)) band 18446744073709551615,
+                          S);
+        _ ->
+            error
+    end;
+dec_18(<<165:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
-    i365_movsq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<167:8,R1/binary>>,
+    i557_movsq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<167:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
-    i366_cmpsq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<171:8,R1/binary>>,
+    i558_cmpsq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<171:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
-    i367_stosq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<173:8,R1/binary>>,
+    i559_stosq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<173:8,R1/bitstring>>,
        P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
             F_rex_x, F_rex_b},
        NPC, S) ->
-    i368_lodsq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<175:8,R1/binary>>,
+    i560_lodsq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<175:8,R1/bitstring>>,
        P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r, F_rex_x,
             F_rex_b},
        NPC, S) ->
-    i369_scasq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<227:8,F_d:8/signed,R1/binary>>,
+    i561_scasq(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<227:8,F_d:8/signed,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
-    i370_jrcxz(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(<<15:8,5:8,R1/binary>>,
+    i562_jrcxz(F_d, P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(<<15:8,5:8,R1/bitstring>>,
        P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
        NPC, S) ->
-    i371_syscall(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
-dec_12(R, P, NPC, S) ->
+    i563_syscall(P, (NPC - byte_size(R1)) band 18446744073709551615, S);
+dec_18(R, P, NPC, S) ->
     error.
 i1_mov(F_m_mod, F_m_r, F_m_rm, F_m_ext,
        P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
@@ -20896,7 +23235,2690 @@ i330_ud(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     trap(6),
     {ok, S}.
-i356_movsxd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+i356_movups(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128u_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i357_movups(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128u_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext,
+                          rt_xmm(V1, S),
+                          S),
+    {ok, S2}.
+i358_movaps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i359_movaps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i360_movntps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i361_movupd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128u_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i362_movupd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128u_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext,
+                          rt_xmm(V1, S),
+                          S),
+    {ok, S2}.
+i363_movapd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i364_movapd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i365_movntpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i366_movss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V7, V8} =
+        case F_m_mod =:= 3 of
+            true ->
+                V1 = F_rex_r * 8 + F_m_r,
+                V2 = rt_xmm(V1, S),
+                {V3, S4} =
+                    mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+                {S4, V2 bsr 32 bsl 32 bor V3 band 4294967295};
+            false ->
+                {V5, S6} =
+                    mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+                {S6, V5}
+        end,
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V8, V7),
+    {ok, S10}.
+i367_movss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V6, V7} =
+        case F_m_mod =:= 3 of
+            true ->
+                {V1, S2} =
+                    mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+                V3 = F_rex_r * 8 + F_m_r,
+                V4 = rt_xmm(V3, S2),
+                {S2, V1 bsr 32 bsl 32 bor V4 band 4294967295};
+            false ->
+                V5 = F_rex_r * 8 + F_m_r,
+                {S, rt_xmm(V5, S)}
+        end,
+    S8 = mw_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, V7, V6),
+    {ok, S8}.
+i368_movsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V7, V8} =
+        case F_m_mod =:= 3 of
+            true ->
+                V1 = F_rex_r * 8 + F_m_r,
+                V2 = rt_xmm(V1, S),
+                {V3, S4} =
+                    mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+                {S4, V2 bsr 64 bsl 64 bor V3 band 18446744073709551615};
+            false ->
+                {V5, S6} =
+                    mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+                {S6, V5}
+        end,
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V8, V7),
+    {ok, S10}.
+i369_movsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V6, V7} =
+        case F_m_mod =:= 3 of
+            true ->
+                {V1, S2} =
+                    mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+                V3 = F_rex_r * 8 + F_m_r,
+                V4 = rt_xmm(V3, S2),
+                {S2, V1 bsr 64 bsl 64 bor V4 band 18446744073709551615};
+            false ->
+                V5 = F_rex_r * 8 + F_m_r,
+                {S, rt_xmm(V5, S)}
+        end,
+    S8 = mw_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, V7, V6),
+    {ok, S8}.
+i370_movhlps(F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(3, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 bsr 64,
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V2 bsr 64 bsl 64 bor V5 band 18446744073709551615, S4),
+    {ok, S7}.
+i371_movlhps(F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(3, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 =
+        wt_xmm(V5,
+               V2 band -340282366920938463444927863358058659841
+               bor
+               (V3 band 18446744073709551615 bsl 64),
+               S4),
+    {ok, S6}.
+i372_movlps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bsr 64 bsl 64 bor V3 band 18446744073709551615, S4),
+    {ok, S6}.
+i373_movlps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 = mw_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i374_movhps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 =
+        wt_xmm(V5,
+               V2 band -340282366920938463444927863358058659841
+               bor
+               (V3 band 18446744073709551615 bsl 64),
+               S4),
+    {ok, S6}.
+i375_movhps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext,
+                        rt_xmm(V1, S) bsr 64,
+                        S),
+    {ok, S2}.
+i376_movlpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bsr 64 bsl 64 bor V3 band 18446744073709551615, S4),
+    {ok, S6}.
+i377_movlpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 = mw_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i378_movhpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 =
+        wt_xmm(V5,
+               V2 band -340282366920938463444927863358058659841
+               bor
+               (V3 band 18446744073709551615 bsl 64),
+               S4),
+    {ok, S6}.
+i379_movhpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext,
+                        rt_xmm(V1, S) bsr 64,
+                        S),
+    {ok, S2}.
+i380_movd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i381_movd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 0, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 = mw_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i382_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 1, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i383_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, 1, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 = mw_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i384_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1 band 18446744073709551615, S2),
+    {ok, S4}.
+i385_movq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext,
+                        rt_xmm(V1, S) band 18446744073709551615,
+                        S),
+    {ok, S2}.
+i386_movdqa(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i387_movdqa(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i388_movdqu(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128u_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    S4 = wt_xmm(V3, V1, S2),
+    {ok, S4}.
+i389_movdqu(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128u_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext,
+                          rt_xmm(V1, S),
+                          S),
+    {ok, S2}.
+i390_movntdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    S2 =
+        mw_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_xmm(V1, S), S),
+    {ok, S2}.
+i391_movnti(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, V2} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S, 3};
+            false ->
+                {S, 2}
+        end,
+    V3 = V2 * 32 + F_rex_r * 8 + F_m_r,
+    S4 =
+        mw_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, rt_gpr(V3, V1), V1),
+    {ok, S4}.
+i392_movmskps(F_r, F_rm,
+              P = {0, F_hint, 0, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+                   F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (64 + F_rex_r * 8 + F_r) band 255,
+    V2 = (F_rex_b * 8 + F_rm) band 255,
+    V3 = rt_xmm(V2, S),
+    V4 = f_signs_2(V3),
+    S5 = wt_gpr(V1, V4, S),
+    {ok, S5}.
+i393_movmskpd(F_r, F_rm,
+              P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+                   F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (64 + F_rex_r * 8 + F_r) band 255,
+    V2 = (F_rex_b * 8 + F_rm) band 255,
+    V3 = rt_xmm(V2, S),
+    V4 = f_signs_1(V3),
+    S5 = wt_gpr(V1, V4, S),
+    {ok, S5}.
+i394_pmovmskb(F_r, F_rm,
+              P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+                   F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (64 + F_rex_r * 8 + F_r) band 255,
+    V2 = (F_rex_b * 8 + F_rm) band 255,
+    V3 = rt_xmm(V2, S),
+    V4 = f_signs_0(V3),
+    S5 = wt_gpr(V1, V4, S),
+    {ok, S5}.
+i395_maskmovdqu(F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                     F_rex_r, F_rex_x, F_rex_b},
+                NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_r * 8 + F_r) band 255,
+    V2 = (F_rex_b * 8 + F_rm) band 255,
+    {V3, V4} =
+        case F_seg =/= 0 of
+            true ->
+                {S, F_seg - 1};
+            false ->
+                {S, 3}
+        end,
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {V3, 2};
+            false ->
+                {V3, 3}
+        end,
+    V7 = V6 * 32 + 7,
+    V8 = rt_gpr(V7, V5),
+    {V9, V10} =
+        case F_adsize =/= 0 of
+            true ->
+                {V5, 2};
+            false ->
+                {V5, 3}
+        end,
+    {V13, V14} =
+        case V4 =:= 4 of
+            true ->
+                {V9, V9#s.fs_base};
+            false ->
+                {V11, V12} =
+                    case V4 =:= 5 of
+                        true ->
+                            {V9, V9#s.gs_base};
+                        false ->
+                            {V9, 0}
+                    end,
+                {V11, V12}
+        end,
+    V15 = (V8 band (1 bsl (8 bsl V10) - 1) + V14) band 18446744073709551615,
+    V16 = rt_xmm(V1, V13),
+    V17 = rt_xmm(V2, V13),
+    {S28, V29, V30, V31, V32} =
+        fun W18(S19, V20, V21, V22, V23) ->
+                case V21 < 16 of
+                    true ->
+                        {V26} =
+                            case (V23 bsr (V21 * 8 + 7)) band 1 =/= 0 of
+                                true ->
+                                    V24 = V20 + V21,
+                                    S25 =
+                                        wr8(V24,
+                                            (V22 bsr V21 * 8) band 255,
+                                            S19),
+                                    {S25};
+                                false ->
+                                    {S19}
+                            end,
+                        V27 = V21 + 1,
+                        W18(V26, V20, V27, V22, V23);
+                    false ->
+                        {S19, V20, V21, V22, V23}
+                end
+        end(V13, V15, 0, V16, V17),
+    {ok, S28}.
+i396_pinsrw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_i band 7,
+    {V4, S5} = mr_rmdw_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 =
+        wt_xmm(V6,
+               V2 band bnot (65535 bsl V3 * 16)
+               bor
+               (V4 band 65535 bsl V3 * 16),
+               S5),
+    {ok, S7}.
+i397_pextrw(F_r, F_rm, F_i,
+            P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                 F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (64 + F_rex_r * 8 + F_r) band 255,
+    V2 = (F_rex_b * 8 + F_rm) band 255,
+    V3 = rt_xmm(V2, S),
+    V4 = F_i band 7,
+    S5 = wt_gpr(V1, (V3 bsr V4 * 16) band 65535, S),
+    {ok, S5}.
+i398_addps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_11(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i399_addpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_10(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i400_addss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:add(x86, 32, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 32 bsl 32 bor V8 band 4294967295, S6),
+    {ok, S10}.
+i401_addsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:add(x86, 64, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 64 bsl 64 bor V8 band 18446744073709551615, S6),
+    {ok, S10}.
+i402_mulps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_9(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i403_mulpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_8(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i404_mulss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:mul(x86, 32, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 32 bsl 32 bor V8 band 4294967295, S6),
+    {ok, S10}.
+i405_mulsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:mul(x86, 64, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 64 bsl 64 bor V8 band 18446744073709551615, S6),
+    {ok, S10}.
+i406_subps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_7(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i407_subpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_6(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i408_subss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:sub(x86, 32, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 32 bsl 32 bor V8 band 4294967295, S6),
+    {ok, S10}.
+i409_subsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:sub(x86, 64, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 64 bsl 64 bor V8 band 18446744073709551615, S6),
+    {ok, S10}.
+i410_minps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_5(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i411_minpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_4(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i412_minss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:compare(x86, 32, V4, V7),
+    {V9, V10} =
+        case V8 =:= 1 of
+            true ->
+                {S6, V4};
+            false ->
+                {S6, V7}
+        end,
+    V11 = F_rex_r * 8 + F_m_r,
+    S12 = wt_xmm(V11, V2 bsr 32 bsl 32 bor V10 band 4294967295, V9),
+    {ok, S12}.
+i413_minsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:compare(x86, 64, V4, V7),
+    {V9, V10} =
+        case V8 =:= 1 of
+            true ->
+                {S6, V4};
+            false ->
+                {S6, V7}
+        end,
+    V11 = F_rex_r * 8 + F_m_r,
+    S12 = wt_xmm(V11, V2 bsr 64 bsl 64 bor V10 band 18446744073709551615, V9),
+    {ok, S12}.
+i414_divps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_3(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i415_divpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_2(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i416_divss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:divide(x86, 32, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 32 bsl 32 bor V8 band 4294967295, S6),
+    {ok, S10}.
+i417_divsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:divide(x86, 64, V4, V7),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V2 bsr 64 bsl 64 bor V8 band 18446744073709551615, S6),
+    {ok, S10}.
+i418_maxps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_1(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i419_maxpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_float_lanes_0(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i420_maxss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:compare(x86, 32, V4, V7),
+    {V9, V10} =
+        case V8 =:= 2 of
+            true ->
+                {S6, V4};
+            false ->
+                {S6, V7}
+        end,
+    V11 = F_rex_r * 8 + F_m_r,
+    S12 = wt_xmm(V11, V2 bsr 32 bsl 32 bor V10 band 4294967295, V9),
+    {ok, S12}.
+i421_maxsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:compare(x86, 64, V4, V7),
+    {V9, V10} =
+        case V8 =:= 2 of
+            true ->
+                {S6, V4};
+            false ->
+                {S6, V7}
+        end,
+    V11 = F_rex_r * 8 + F_m_r,
+    S12 = wt_xmm(V11, V2 bsr 64 bsl 64 bor V10 band 18446744073709551615, V9),
+    {ok, S12}.
+i422_sqrtps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = f_sqrt_lanes_1(V1),
+    V4 = F_rex_r * 8 + F_m_r,
+    S5 = wt_xmm(V4, V3, S2),
+    {ok, S5}.
+i423_cmpps(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_compare_lanes_1(V2, V3, F_i),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i424_sqrtpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = f_sqrt_lanes_0(V1),
+    V4 = F_rex_r * 8 + F_m_r,
+    S5 = wt_xmm(V4, V3, S2),
+    {ok, S5}.
+i425_cmppd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_compare_lanes_0(V2, V3, F_i),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i426_sqrtss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 4294967295,
+    V6 = isa_float:sqrt(x86, 32, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V2 bsr 32 bsl 32 bor V6 band 4294967295, S4),
+    {ok, S8}.
+i427_cmpss(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 4294967295,
+    {V5, S6} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 4294967295,
+    V8 = isa_float:compare(x86, 32, V4, V7),
+    {V13, V14} =
+        case F_i band 3 =:= 0 of
+            true ->
+                {S6, b2i(V8 =:= 0)};
+            false ->
+                {V11, V12} =
+                    case F_i band 3 =:= 1 of
+                        true ->
+                            {S6, b2i(V8 =:= 1)};
+                        false ->
+                            {V9, V10} =
+                                case F_i band 3 =:= 2 of
+                                    true ->
+                                        {S6, b2i(V8 < 2)};
+                                    false ->
+                                        {S6, b2i(V8 =:= 3)}
+                                end,
+                            {V9, V10}
+                    end,
+                {V11, V12}
+        end,
+    V15 = b2i(V14 =/= (F_i bsr 2) band 1),
+    {V16, V17} =
+        case V15 =/= 0 of
+            true ->
+                {V13, -1};
+            false ->
+                {V13, 0}
+        end,
+    V18 = V17 band 4294967295,
+    V19 = F_rex_r * 8 + F_m_r,
+    S20 = wt_xmm(V19, V2 bsr 32 bsl 32 bor V18 band 4294967295, V16),
+    {ok, S20}.
+i428_sqrtsd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = isa_float:sqrt(x86, 64, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V2 bsr 64 bsl 64 bor V6 band 18446744073709551615, S4),
+    {ok, S8}.
+i429_cmpsd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    V3 = F_rex_r * 8 + F_m_r,
+    V4 = rt_xmm(V3, S) band 18446744073709551615,
+    {V5, S6} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V7 = V5 band 18446744073709551615,
+    V8 = isa_float:compare(x86, 64, V4, V7),
+    {V13, V14} =
+        case F_i band 3 =:= 0 of
+            true ->
+                {S6, b2i(V8 =:= 0)};
+            false ->
+                {V11, V12} =
+                    case F_i band 3 =:= 1 of
+                        true ->
+                            {S6, b2i(V8 =:= 1)};
+                        false ->
+                            {V9, V10} =
+                                case F_i band 3 =:= 2 of
+                                    true ->
+                                        {S6, b2i(V8 < 2)};
+                                    false ->
+                                        {S6, b2i(V8 =:= 3)}
+                                end,
+                            {V9, V10}
+                    end,
+                {V11, V12}
+        end,
+    V15 = b2i(V14 =/= (F_i bsr 2) band 1),
+    {V16, V17} =
+        case V15 =/= 0 of
+            true ->
+                {V13, -1};
+            false ->
+                {V13, 0}
+        end,
+    V18 = V17 band 18446744073709551615,
+    V19 = F_rex_r * 8 + F_m_r,
+    S20 = wt_xmm(V19, V2 bsr 64 bsl 64 bor V18 band 18446744073709551615, V16),
+    {ok, S20}.
+i434_andps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 band V3, S4),
+    {ok, S6}.
+i435_andpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 band V3, S4),
+    {ok, S6}.
+i436_andnps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, bnot V2 band V3, S4),
+    {ok, S6}.
+i437_andnpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, bnot V2 band V3, S4),
+    {ok, S6}.
+i438_orps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bor V3, S4),
+    {ok, S6}.
+i439_orpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bor V3, S4),
+    {ok, S6}.
+i440_xorps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bxor V3, S4),
+    {ok, S6}.
+i441_xorpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bxor V3, S4),
+    {ok, S6}.
+i442_ucomiss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V2 band 4294967295,
+    V6 = V3 band 4294967295,
+    V7 = isa_float:compare(x86, 32, V5, V6),
+    S8 =
+        S4#s{rflags =
+                 S4#s.rflags band 18446744073709551551
+                 bor
+                 (b2i(V7 =:= 0
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  6)},
+    S9 =
+        S8#s{rflags =
+                 S8#s.rflags band 18446744073709551611
+                 bor
+                 (b2i(V7 =:= 3) band 1 bsl 2)},
+    S10 =
+        S9#s{rflags =
+                 S9#s.rflags band 18446744073709551614
+                 bor
+                 (b2i(V7 =:= 1
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  0)},
+    S11 =
+        S10#s{rflags =
+                  S10#s.rflags band 18446744073709549567 bor (0 band 1 bsl 11)},
+    S12 =
+        S11#s{rflags =
+                  S11#s.rflags band 18446744073709551487 bor (0 band 1 bsl 7)},
+    S13 =
+        S12#s{rflags =
+                  S12#s.rflags band 18446744073709551599 bor (0 band 1 bsl 4)},
+    {ok, S13}.
+i443_ucomisd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V2 band 18446744073709551615,
+    V6 = V3 band 18446744073709551615,
+    V7 = isa_float:compare(x86, 64, V5, V6),
+    S8 =
+        S4#s{rflags =
+                 S4#s.rflags band 18446744073709551551
+                 bor
+                 (b2i(V7 =:= 0
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  6)},
+    S9 =
+        S8#s{rflags =
+                 S8#s.rflags band 18446744073709551611
+                 bor
+                 (b2i(V7 =:= 3) band 1 bsl 2)},
+    S10 =
+        S9#s{rflags =
+                 S9#s.rflags band 18446744073709551614
+                 bor
+                 (b2i(V7 =:= 1
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  0)},
+    S11 =
+        S10#s{rflags =
+                  S10#s.rflags band 18446744073709549567 bor (0 band 1 bsl 11)},
+    S12 =
+        S11#s{rflags =
+                  S11#s.rflags band 18446744073709551487 bor (0 band 1 bsl 7)},
+    S13 =
+        S12#s{rflags =
+                  S12#s.rflags band 18446744073709551599 bor (0 band 1 bsl 4)},
+    {ok, S13}.
+i444_comiss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V2 band 4294967295,
+    V6 = V3 band 4294967295,
+    V7 = isa_float:compare(x86, 32, V5, V6),
+    S8 =
+        S4#s{rflags =
+                 S4#s.rflags band 18446744073709551551
+                 bor
+                 (b2i(V7 =:= 0
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  6)},
+    S9 =
+        S8#s{rflags =
+                 S8#s.rflags band 18446744073709551611
+                 bor
+                 (b2i(V7 =:= 3) band 1 bsl 2)},
+    S10 =
+        S9#s{rflags =
+                 S9#s.rflags band 18446744073709551614
+                 bor
+                 (b2i(V7 =:= 1
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  0)},
+    S11 =
+        S10#s{rflags =
+                  S10#s.rflags band 18446744073709549567 bor (0 band 1 bsl 11)},
+    S12 =
+        S11#s{rflags =
+                  S11#s.rflags band 18446744073709551487 bor (0 band 1 bsl 7)},
+    S13 =
+        S12#s{rflags =
+                  S12#s.rflags band 18446744073709551599 bor (0 band 1 bsl 4)},
+    {ok, S13}.
+i445_comisd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V2 band 18446744073709551615,
+    V6 = V3 band 18446744073709551615,
+    V7 = isa_float:compare(x86, 64, V5, V6),
+    S8 =
+        S4#s{rflags =
+                 S4#s.rflags band 18446744073709551551
+                 bor
+                 (b2i(V7 =:= 0
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  6)},
+    S9 =
+        S8#s{rflags =
+                 S8#s.rflags band 18446744073709551611
+                 bor
+                 (b2i(V7 =:= 3) band 1 bsl 2)},
+    S10 =
+        S9#s{rflags =
+                 S9#s.rflags band 18446744073709551614
+                 bor
+                 (b2i(V7 =:= 1
+                      orelse
+                      V7 =:= 3)
+                  band
+                  1
+                  bsl
+                  0)},
+    S11 =
+        S10#s{rflags =
+                  S10#s.rflags band 18446744073709549567 bor (0 band 1 bsl 11)},
+    S12 =
+        S11#s{rflags =
+                  S11#s.rflags band 18446744073709551487 bor (0 band 1 bsl 7)},
+    S13 =
+        S12#s{rflags =
+                  S12#s.rflags band 18446744073709551599 bor (0 band 1 bsl 4)},
+    {ok, S13}.
+i446_cvtsiss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    {V5, V6} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S4, 3};
+            false ->
+                {S4, 2}
+        end,
+    V7 = 8 bsl V6,
+    V8 = sext(V3, V7),
+    V9 = isa_float:from_int(x86, 32, V8, 0),
+    V10 = F_rex_r * 8 + F_m_r,
+    S11 = wt_xmm(V10, V2 bsr 32 bsl 32 bor V9 band 4294967295, V5),
+    {ok, S11}.
+i447_cvttsssi(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = V1 band 4294967295,
+    {V4, V5} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S2, 3};
+            false ->
+                {S2, 2}
+        end,
+    V6 = 8 bsl V5,
+    V7 = isa_float:to_int(x86, 32, V3, 0, 3, V6, 1),
+    {V8, V9} =
+        case F_rex_w =/= 0 of
+            true ->
+                {V4, 3};
+            false ->
+                {V4, 2}
+        end,
+    V10 = V9 * 32 + F_rex_r * 8 + F_m_r,
+    S11 = wt_gpr(V10, V7, V8),
+    {ok, S11}.
+i448_cvtsssi(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = V1 band 4294967295,
+    {V4, V5} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S2, 3};
+            false ->
+                {S2, 2}
+        end,
+    V6 = 8 bsl V5,
+    V7 = isa_float:to_int(x86, 32, V3, 0, 0, V6, 1),
+    {V8, V9} =
+        case F_rex_w =/= 0 of
+            true ->
+                {V4, 3};
+            false ->
+                {V4, 2}
+        end,
+    V10 = V9 * 32 + F_rex_r * 8 + F_m_r,
+    S11 = wt_gpr(V10, V7, V8),
+    {ok, S11}.
+i449_cvtsisd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_rmy_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    {V5, V6} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S4, 3};
+            false ->
+                {S4, 2}
+        end,
+    V7 = 8 bsl V6,
+    V8 = sext(V3, V7),
+    V9 = isa_float:from_int(x86, 64, V8, 0),
+    V10 = F_rex_r * 8 + F_m_r,
+    S11 = wt_xmm(V10, V2 bsr 64 bsl 64 bor V9 band 18446744073709551615, V5),
+    {ok, S11}.
+i450_cvttsdsi(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = V1 band 18446744073709551615,
+    {V4, V5} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S2, 3};
+            false ->
+                {S2, 2}
+        end,
+    V6 = 8 bsl V5,
+    V7 = isa_float:to_int(x86, 64, V3, 0, 3, V6, 1),
+    {V8, V9} =
+        case F_rex_w =/= 0 of
+            true ->
+                {V4, 3};
+            false ->
+                {V4, 2}
+        end,
+    V10 = V9 * 32 + F_rex_r * 8 + F_m_r,
+    S11 = wt_gpr(V10, V7, V8),
+    {ok, S11}.
+i451_cvtsdsi(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = V1 band 18446744073709551615,
+    {V4, V5} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S2, 3};
+            false ->
+                {S2, 2}
+        end,
+    V6 = 8 bsl V5,
+    V7 = isa_float:to_int(x86, 64, V3, 0, 0, V6, 1),
+    {V8, V9} =
+        case F_rex_w =/= 0 of
+            true ->
+                {V4, 3};
+            false ->
+                {V4, 2}
+        end,
+    V10 = V9 * 32 + F_rex_r * 8 + F_m_r,
+    S11 = wt_gpr(V10, V7, V8),
+    {ok, S11}.
+i452_cvtpspd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = (V1 bsr 0) band 4294967295,
+    V4 = isa_float:convert(x86, 32, 64, V3),
+    V5 = (V1 bsr 32) band 4294967295,
+    V6 = isa_float:convert(x86, 32, 64, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V4 bor (V6 bsl 64), S2),
+    {ok, S8}.
+i453_cvtpdps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = (V1 bsr 0) band 18446744073709551615,
+    V4 = isa_float:convert(x86, 64, 32, V3),
+    V5 = (V1 bsr 64) band 18446744073709551615,
+    V6 = isa_float:convert(x86, 64, 32, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V4 bor (V6 bsl 32), S2),
+    {ok, S8}.
+i454_cvtsssd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm32_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 4294967295,
+    V6 = isa_float:convert(x86, 32, 64, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V2 bsr 64 bsl 64 bor V6 band 18446744073709551615, S4),
+    {ok, S8}.
+i455_cvtsdss(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = isa_float:convert(x86, 64, 32, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V2 bsr 32 bsl 32 bor V6 band 4294967295, S4),
+    {ok, S8}.
+i456_cvtdqps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    {S13, V14, V15, V16} =
+        fun W3(S4, V5, V6, V7) ->
+                case V5 < 4 of
+                    true ->
+                        V8 = (V7 bsr V5 * 32) band 4294967295,
+                        V9 = sext(V8, 32),
+                        V10 = isa_float:from_int(x86, 32, V9, 0),
+                        V11 = V6 bor (V10 bsl V5 * 32),
+                        V12 = V5 + 1,
+                        W3(S4, V12, V11, V7);
+                    false ->
+                        {S4, V5, V6, V7}
+                end
+        end(S2, 0, 0, V1),
+    V17 = F_rex_r * 8 + F_m_r,
+    S18 = wt_xmm(V17, V15, S13),
+    {ok, S18}.
+i457_cvtpsdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = f_to_int_lanes_3(V1),
+    V4 = F_rex_r * 8 + F_m_r,
+    S5 = wt_xmm(V4, V3, S2),
+    {ok, S5}.
+i458_cvttpsdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = f_to_int_lanes_2(V1),
+    V4 = F_rex_r * 8 + F_m_r,
+    S5 = wt_xmm(V4, V3, S2),
+    {ok, S5}.
+i459_cvttpddq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = f_to_int_lanes_1(V1),
+    V4 = F_rex_r * 8 + F_m_r,
+    S5 = wt_xmm(V4, V3, S2),
+    {ok, S5}.
+i460_cvtpddq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = f_to_int_lanes_0(V1),
+    V4 = F_rex_r * 8 + F_m_r,
+    S5 = wt_xmm(V4, V3, S2),
+    {ok, S5}.
+i461_cvtdqpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm64_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = (V1 bsr 0) band 4294967295,
+    V4 = sext(V3, 32),
+    V5 = isa_float:from_int(x86, 64, V4, 0),
+    V6 = (V1 bsr 32) band 4294967295,
+    V7 = sext(V6, 32),
+    V8 = isa_float:from_int(x86, 64, V7, 0),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 = wt_xmm(V9, V5 bor (V8 bsl 64), S2),
+    {ok, S10}.
+i462_unpcklps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_5(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i463_unpcklpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_4(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i464_unpckhps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_1(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i465_unpckhpd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_0(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i466_punpcklbw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                    F_rex_r, F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_7(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i467_punpcklwd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                    F_rex_r, F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_6(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i468_punpckldq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                    F_rex_r, F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_5(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i469_punpcklqdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+                P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                     F_rex_r, F_rex_x, F_rex_b},
+                NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_4(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i470_punpckhbw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                    F_rex_r, F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_3(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i471_punpckhwd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                    F_rex_r, F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_2(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i472_punpckhdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                    F_rex_r, F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_1(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i473_punpckhqdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+                P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                     F_rex_r, F_rex_x, F_rex_b},
+                NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_unpack_0(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i474_shufps(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_i band 3,
+    V6 = (F_i bsr 2) band 3,
+    V7 = (F_i bsr 4) band 3,
+    V8 = (F_i bsr 6) band 3,
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 =
+        wt_xmm(V9,
+               (V2 bsr V5 * 32) band 4294967295
+               bor
+               ((V2 bsr V6 * 32) band 4294967295 bsl 32)
+               bor
+               ((V3 bsr V7 * 32) band 4294967295 bsl 64)
+               bor
+               ((V3 bsr V8 * 32) band 4294967295 bsl 96),
+               S4),
+    {ok, S10}.
+i475_shufpd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_i band 1,
+    V6 = (F_i bsr 1) band 1,
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 =
+        wt_xmm(V7,
+               (V2 bsr V5 * 64) band 18446744073709551615
+               bor
+               ((V3 bsr V6 * 64) band 18446744073709551615 bsl 64),
+               S4),
+    {ok, S8}.
+i476_pshufd(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_i band 3,
+    V4 = (F_i bsr 2) band 3,
+    V5 = (F_i bsr 4) band 3,
+    V6 = (F_i bsr 6) band 3,
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 =
+        wt_xmm(V7,
+               (V1 bsr V3 * 32) band 4294967295
+               bor
+               ((V1 bsr V4 * 32) band 4294967295 bsl 32)
+               bor
+               ((V1 bsr V5 * 32) band 4294967295 bsl 64)
+               bor
+               ((V1 bsr V6 * 32) band 4294967295 bsl 96),
+               S2),
+    {ok, S8}.
+i477_pshuflw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 1, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = F_i band 3,
+    V4 = (F_i bsr 2) band 3,
+    V5 = (F_i bsr 4) band 3,
+    V6 = (F_i bsr 6) band 3,
+    V7 =
+        (V1 bsr V3 * 16) band 65535 bor ((V1 bsr V4 * 16) band 65535 bsl 16)
+        bor
+        ((V1 bsr V5 * 16) band 65535 bsl 32)
+        bor
+        ((V1 bsr V6 * 16) band 65535 bsl 48),
+    V8 = F_rex_r * 8 + F_m_r,
+    S9 = wt_xmm(V8, V1 bsr 64 bsl 64 bor V7 band 18446744073709551615, S2),
+    {ok, S9}.
+i478_pshufhw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 2, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V3 = V1 bsr 64,
+    V4 = F_i band 3,
+    V5 = (F_i bsr 2) band 3,
+    V6 = (F_i bsr 4) band 3,
+    V7 = (F_i bsr 6) band 3,
+    V8 =
+        (V3 bsr V4 * 16) band 65535 bor ((V3 bsr V5 * 16) band 65535 bsl 16)
+        bor
+        ((V3 bsr V6 * 16) band 65535 bsl 32)
+        bor
+        ((V3 bsr V7 * 16) band 65535 bsl 48),
+    V9 = F_rex_r * 8 + F_m_r,
+    S10 =
+        wt_xmm(V9,
+               V1 band -340282366920938463444927863358058659841
+               bor
+               (V8 band 18446744073709551615 bsl 64),
+               S2),
+    {ok, S10}.
+i479_packsswb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_pack_lanes_2(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i480_packssdw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_pack_lanes_1(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i481_packuswb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                   F_rex_r, F_rex_x, F_rex_b},
+              NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_pack_lanes_0(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i482_paddb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_30(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i483_paddw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_29(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i484_paddd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_28(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i485_paddq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_27(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i486_psubb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_26(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i487_psubw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_25(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i488_psubd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_24(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i489_psubq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_23(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i490_paddsb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_22(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i491_paddsw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_21(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i492_paddusb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_20(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i493_paddusw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_19(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i494_psubsb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_18(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i495_psubsw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_17(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i496_psubusb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_16(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i497_psubusw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_15(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i498_pcmpeqb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_14(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i499_pcmpeqw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_13(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i500_pcmpeqd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_12(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i501_pcmpgtb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_11(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i502_pcmpgtw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_10(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i503_pcmpgtd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_9(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i504_pminub(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_8(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i505_pmaxub(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_7(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i506_pminsw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_6(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i507_pmaxsw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_5(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i508_pavgb(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_4(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i509_pavgw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_3(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i510_pmullw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_2(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i511_pmulhw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_1(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i512_pmulhuw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = f_int_lanes_0(V2, V3),
+    V6 = F_rex_r * 8 + F_m_r,
+    S7 = wt_xmm(V6, V5, S4),
+    {ok, S7}.
+i513_pand(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 band V3, S4),
+    {ok, S6}.
+i514_pandn(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, bnot V2 band V3, S4),
+    {ok, S6}.
+i515_por(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+         P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+              F_rex_x, F_rex_b},
+         NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bor V3, S4),
+    {ok, S6}.
+i516_pxor(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+          P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r,
+               F_rex_x, F_rex_b},
+          NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 = wt_xmm(V5, V2 bxor V3, S4),
+    {ok, S6}.
+i517_pmuludq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = F_rex_r * 8 + F_m_r,
+    S6 =
+        wt_xmm(V5,
+               (V2 bsr 0) band 4294967295 * ((V3 bsr 0) band 4294967295)
+               bor
+               ((V2 bsr 64) band 4294967295 * ((V3 bsr 64) band 4294967295)
+                bsl
+                64),
+               S4),
+    {ok, S6}.
+i518_pmaddwd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                  F_rex_r, F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    {S20, V21, V22, V23, V24} =
+        fun W5(S6, V7, V8, V9, V10) ->
+                case V7 < 8 of
+                    true ->
+                        V11 = (V9 bsr V7 * 16) band 65535,
+                        V12 = (V10 bsr V7 * 16) band 65535,
+                        V13 = V7 + 1,
+                        V14 = (V9 bsr V13 * 16) band 65535,
+                        V15 = V7 + 1,
+                        V16 = (V10 bsr V15 * 16) band 65535,
+                        V17 =
+                            sext(V11, 16) * sext(V12, 16)
+                            +
+                            sext(V14, 16) * sext(V16, 16),
+                        V18 = V8 bor (V17 band 4294967295 bsl V7 * 16),
+                        V19 = V7 + 2,
+                        W5(S6, V19, V18, V9, V10);
+                    false ->
+                        {S6, V7, V8, V9, V10}
+                end
+        end(S4, 0, 0, V2, V3),
+    V25 = F_rex_r * 8 + F_m_r,
+    S26 = wt_xmm(V25, V22, S20),
+    {ok, S26}.
+i519_psadbw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                 F_rex_r, F_rex_x, F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    {S18, V19, V20, V21, V22} =
+        fun W5(S6, V7, V8, V9, V10) ->
+                case V7 < 16 of
+                    true ->
+                        V11 =
+                            (V9 bsr V7 * 8) band 255
+                            -
+                            (V10 bsr V7 * 8) band 255,
+                        {V12, V13} =
+                            case V11 < 0 of
+                                true ->
+                                    {S6, -V11};
+                                false ->
+                                    {S6, V11}
+                            end,
+                        {V14, V15} =
+                            case V7 < 8 of
+                                true ->
+                                    {V12, 0};
+                                false ->
+                                    {V12, 64}
+                            end,
+                        V16 = V8 + (V13 bsl V15),
+                        V17 = V7 + 1,
+                        W5(V14, V17, V16, V9, V10);
+                    false ->
+                        {S6, V7, V8, V9, V10}
+                end
+        end(S4, 0, 0, V2, V3),
+    V23 = F_rex_r * 8 + F_m_r,
+    S24 = wt_xmm(V23, V20, S18),
+    {ok, S24}.
+i520_psllw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_7(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i521_pslld(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_6(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i522_psllq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_5(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i523_psrlw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_4(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i524_psrld(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_3(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i525_psrlq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_2(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i526_psraw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_1(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i527_psrad(F_m_mod, F_m_r, F_m_rm, F_m_ext,
+           P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
+                F_rex_r, F_rex_x, F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = F_rex_r * 8 + F_m_r,
+    V2 = rt_xmm(V1, S),
+    {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
+    V5 = V3 band 18446744073709551615,
+    V6 = f_shift_lanes_0(V2, V5),
+    V7 = F_rex_r * 8 + F_m_r,
+    S8 = wt_xmm(V7, V6, S4),
+    {ok, S8}.
+i528_psllw(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_7(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i529_pslld(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_6(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i530_psllq(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_5(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i531_psrlw(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_4(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i532_psrld(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_3(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i533_psrlq(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_2(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i534_psraw(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_1(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i535_psrad(F_rm, F_i,
+           P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                F_rex_b},
+           NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    V2 = rt_xmm(V1, S),
+    V3 = f_shift_lanes_0(V2, F_i),
+    S4 = wt_xmm(V1, V3, S),
+    {ok, S4}.
+i536_psrldq(F_rm, F_i,
+            P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                 F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {V2, V3} =
+        case F_i > 15 of
+            true ->
+                {S, 16};
+            false ->
+                {S, F_i}
+        end,
+    S4 = wt_xmm(V1, rt_xmm(V1, S) bsr 8 * V3, V2),
+    {ok, S4}.
+i537_pslldq(F_rm, F_i,
+            P = {0, F_hint, 0, 1, 0, F_lock, F_rex, F_rex_w, F_rex_r, F_rex_x,
+                 F_rex_b},
+            NPC, S0) ->
+    S = S0#s{npc = NPC},
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {V2, V3} =
+        case F_i > 15 of
+            true ->
+                {S, 16};
+            false ->
+                {S, F_i}
+        end,
+    S4 = wt_xmm(V1, rt_xmm(V1, S) bsl 8 * V3, V2),
+    {ok, S4}.
+i538_ldmxcsr(F_m_mod, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0,
+                  F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {V1, S2} = mr_m32_operand(F_m_mod, 2, F_m_rm, P, F_m_ext, S),
+    {V3} =
+        case V1 bsr 16 =/= 0 of
+            true ->
+                trap(13),
+                {S2};
+            false ->
+                {S2}
+        end,
+    S4 = V3#s{mxcsr_changes = (V1 bxor 8064) band 4294967295},
+    {ok, S4}.
+i539_stmxcsr(F_m_mod, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0,
+                  F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    S1 =
+        mw_m32_operand(F_m_mod, 3, F_m_rm, P, F_m_ext,
+                       S#s.mxcsr_changes bxor 8064,
+                       S),
+    {ok, S1}.
+i540_prefetchnta(F_m_mod, F_m_rm, F_m_ext,
+                 P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
+                      0, F_rex_x, F_rex_b},
+                 NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i541_prefetcht(F_m_mod, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0,
+                    F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i542_prefetcht(F_m_mod, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0,
+                    F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i543_prefetcht(F_m_mod, F_m_rm, F_m_ext,
+               P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0,
+                    F_rex_x, F_rex_b},
+               NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i544_clflush(F_m_mod, F_m_rm, F_m_ext,
+             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w, 0,
+                  F_rex_x, F_rex_b},
+             NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i545_lfence(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i546_mfence(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i547_sfence(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
+    S = S0#s{npc = NPC},
+    {ok, S}.
+i548_movsxd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
             P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, 1,
                  F_rex_r, F_rex_x, F_rex_b},
             NPC, S0) ->
@@ -20905,7 +25927,7 @@ i356_movsxd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
     V3 = 96 + F_rex_r * 8 + F_m_r,
     S4 = wt_gpr(V3, sext(V1, 32), S2),
     {ok, S4}.
-i357_movabs(F_r, F_i,
+i549_movabs(F_r, F_i,
             P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, 1, F_rex_r,
                  F_rex_x, F_rex_b},
             NPC, S0) ->
@@ -20913,7 +25935,7 @@ i357_movabs(F_r, F_i,
     V1 = 96 + F_rex_b * 8 + F_r,
     S2 = wt_gpr(V1, F_i, S),
     {ok, S2}.
-i358_movabs(F_m_ext,
+i550_movabs(F_m_ext,
             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
             NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -20952,7 +25974,7 @@ i358_movabs(F_m_ext,
         S13#s{rax =
                   S13#s.rax band 18446744073709551360 bor (V12 band 255 bsl 0)},
     {ok, S14}.
-i359_movabs(F_m_ext,
+i551_movabs(F_m_ext,
             P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
                  F_rex_r, F_rex_x, F_rex_b},
             NPC, S0) ->
@@ -21035,7 +26057,7 @@ i359_movabs(F_m_ext,
     V30 = V29 * 32,
     S31 = wt_gpr(V30, V25, V28),
     {ok, S31}.
-i360_movabs(F_m_ext,
+i552_movabs(F_m_ext,
             P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, 0, 0, 0, 0, 0},
             NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -21071,7 +26093,7 @@ i360_movabs(F_m_ext,
     V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
     S12 = wr8(V11, (S#s.rax bsr 0) band 255, V9),
     {ok, S12}.
-i361_movabs(F_m_ext,
+i553_movabs(F_m_ext,
             P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
                  F_rex_r, F_rex_x, F_rex_b},
             NPC, S0) ->
@@ -21154,14 +26176,14 @@ i361_movabs(F_m_ext,
                 {V18}
         end,
     {ok, V26}.
-i362_cdqe(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
+i554_cdqe(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
                F_rex_b},
           NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (S#s.rax bsr 0) band 4294967295,
     S2 = S#s{rax = sext(V1, 32) band 18446744073709551615},
     {ok, S2}.
-i363_cqo(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
+i555_cqo(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
          NPC, S0) ->
     S = S0#s{npc = NPC},
     {V1, V2} =
@@ -21173,7 +26195,7 @@ i363_cqo(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
         end,
     S3 = V1#s{rdx = V2 band 18446744073709551615},
     {ok, S3}.
-i364_cmpxchgb(F_m_mod, F_m_rm, F_m_ext,
+i556_cmpxchgb(F_m_mod, F_m_rm, F_m_ext,
               P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, 1, F_rex_r,
                    F_rex_x, F_rex_b},
               NPC, S0) ->
@@ -21229,7 +26251,7 @@ i364_cmpxchgb(F_m_mod, F_m_rm, F_m_ext,
                 {S22}
         end,
     {ok, V23}.
-i365_movsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
+i557_movsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -21414,7 +26436,7 @@ i365_movsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 {V7}
         end,
     {ok, V63}.
-i366_cmpsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
+i558_cmpsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -21640,7 +26662,7 @@ i366_cmpsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 {V7}
         end,
     {ok, V77}.
-i367_stosq(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
+i559_stosq(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -21760,7 +26782,7 @@ i367_stosq(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 {V7}
         end,
     {ok, V40}.
-i368_lodsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
+i560_lodsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -21901,7 +26923,7 @@ i368_lodsq(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 {V7}
         end,
     {ok, V47}.
-i369_scasq(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
+i561_scasq(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -22062,7 +27084,7 @@ i369_scasq(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 1, F_rex_r,
                 {V7}
         end,
     {ok, V54}.
-i370_jrcxz(F_d, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
+i562_jrcxz(F_d, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (NPC + F_d) band 18446744073709551615,
     {V3} =
@@ -22074,7 +27096,7 @@ i370_jrcxz(F_d, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
                 {S}
         end,
     {ok, V3}.
-i371_syscall(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
+i563_syscall(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     trap(256),
     {ok, S}.
@@ -22116,11 +27138,11 @@ pfx(R, P) ->
     {P, R}.
 dec_immsv(P = {0, F_hint, 0, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
                F_rex_b},
-          <<F_d:16/little,R1/binary>>) ->
+          <<F_d:16/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_immsv(P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
                F_rex_x, F_rex_b},
-          <<F_d:32/signed-little,R1/binary>>)
+          <<F_d:32/signed-little,R1/bitstring>>)
     when
         (F_rex_w =/= 0
          orelse
@@ -22135,20 +27157,46 @@ dec_immsv(P = {0, F_hint, 0, F_opsize, 0, F_lock, F_rex, F_rex_w, F_rex_r,
 dec_immsv(_, _) ->
     error.
 dec_immv(P = {0, F_hint, 0, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x, F_rex_b},
-         <<F_d:16/little,R1/binary>>) ->
+         <<F_d:16/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_immv(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x, F_rex_b},
-         <<F_d:32/little,R1/binary>>) ->
+         <<F_d:32/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_immv(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x, F_rex_b},
-         <<F_d:32/signed-little,R1/binary>>) ->
+         <<F_d:32/signed-little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_immv(_, _) ->
+    error.
+dec_m32(F_mod, F_r, F_rm,
+        P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, F_rex_w,
+             F_rex_r, F_rex_x, F_rex_b},
+        R1)
+    when F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_m32(_, _, _, _, _) ->
+    error.
+dec_m8(F_mod, F_r, F_rm,
+       P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, F_rex_w,
+            F_rex_r, F_rex_x, F_rex_b},
+       R1)
+    when F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_m8(_, _, _, _, _) ->
     error.
 dec_memory(0, 4,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
-           <<F_s_ss:2,F_s_ix:3,F_s_bs:3,R1/binary>>) ->
+           <<F_s_ss:2,F_s_ix:3,F_s_bs:3,R1/bitstring>>) ->
     case dec_sib(0, F_s_ss, F_s_ix, F_s_bs, P, R1) of
         {F_s_ext, R2} ->
             {{F_s_ss, F_s_ix, F_s_bs, F_s_ext}, R2};
@@ -22158,9 +27206,9 @@ dec_memory(0, 4,
 dec_memory(1, 4,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
-           <<F_s_ss:2,F_s_ix:3,F_s_bs:3,R1/binary>>) ->
+           <<F_s_ss:2,F_s_ix:3,F_s_bs:3,R1/bitstring>>) ->
     case dec_sib(1, F_s_ss, F_s_ix, F_s_bs, P, R1) of
-        {F_s_ext, <<F_d:8/signed,R2/binary>>} ->
+        {F_s_ext, <<F_d:8/signed,R2/bitstring>>} ->
             {{F_s_ss, F_s_ix, F_s_bs, F_d, F_s_ext}, R2};
         _ ->
             error
@@ -22168,9 +27216,9 @@ dec_memory(1, 4,
 dec_memory(2, 4,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
-           <<F_s_ss:2,F_s_ix:3,F_s_bs:3,R1/binary>>) ->
+           <<F_s_ss:2,F_s_ix:3,F_s_bs:3,R1/bitstring>>) ->
     case dec_sib(2, F_s_ss, F_s_ix, F_s_bs, P, R1) of
-        {F_s_ext, <<F_d:32/signed-little,R2/binary>>} ->
+        {F_s_ext, <<F_d:32/signed-little,R2/bitstring>>} ->
             {{F_s_ss, F_s_ix, F_s_bs, F_d, F_s_ext}, R2};
         _ ->
             error
@@ -22178,7 +27226,7 @@ dec_memory(2, 4,
 dec_memory(0, 5,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
-           <<F_d:32/signed-little,R1/binary>>) ->
+           <<F_d:32/signed-little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_memory(0, F_rm,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
@@ -22194,13 +27242,13 @@ dec_memory(0, F_rm,
 dec_memory(1, F_rm,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
-           <<F_d:8/signed,R1/binary>>)
+           <<F_d:8/signed,R1/bitstring>>)
     when F_rm =/= 4 ->
     {{F_d}, R1};
 dec_memory(2, F_rm,
            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
-           <<F_d:32/signed-little,R1/binary>>)
+           <<F_d:32/signed-little,R1/bitstring>>)
     when F_rm =/= 4 ->
     {{F_d}, R1};
 dec_memory(_, _, _, _) ->
@@ -22219,10 +27267,10 @@ dec_mm(F_mod, F_r, F_rm,
 dec_mm(_, _, _, _, _) ->
     error.
 dec_moffs(P = {F_seg, F_hint, 1, 0, 0, F_lock, 0, 0, 0, 0, 0},
-          <<F_d:32/little,R1/binary>>) ->
+          <<F_d:32/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_moffs(P = {F_seg, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0},
-          <<F_d:64/little,R1/binary>>) ->
+          <<F_d:64/little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_moffs(_, _) ->
     error.
@@ -22267,6 +27315,27 @@ dec_rmd(F_mod, F_r, F_rm,
             error
     end;
 dec_rmd(_, _, _, _, _) ->
+    error.
+dec_rmdw(3, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         R1) ->
+    {{}, R1};
+dec_rmdw(F_mod, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_rmdw(_, _, _, _, _) ->
     error.
 dec_rmn(3, F_r, F_rm,
         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, F_rex_w,
@@ -22408,15 +27477,50 @@ dec_rmw(F_mod, F_r, F_rm,
     end;
 dec_rmw(_, _, _, _, _) ->
     error.
+dec_rmy(3, F_r, F_rm,
+        P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, F_rex_w,
+             F_rex_r, F_rex_x, F_rex_b},
+        R1) ->
+    {{}, R1};
+dec_rmy(F_mod, F_r, F_rm,
+        P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, 0,
+             F_rex_r, F_rex_x, F_rex_b},
+        R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_rmy(F_mod, F_r, F_rm,
+        P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, 1,
+             F_rex_r, F_rex_x, F_rex_b},
+        R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_rmy(_, _, _, _, _) ->
+    error.
 dec_sib(0, 0, 4, 5,
         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, F_rex_w,
              F_rex_r, 0, F_rex_b},
-        <<F_d:32/signed-little,R1/binary>>) ->
+        <<F_d:32/signed-little,R1/bitstring>>) ->
     {{F_d}, R1};
 dec_sib(0, F_ss, F_ix, 5,
         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex, F_rex_w,
              F_rex_r, F_rex_x, F_rex_b},
-        <<F_d:32/signed-little,R1/binary>>)
+        <<F_d:32/signed-little,R1/bitstring>>)
     when
         (F_ix =/= 4
          orelse
@@ -22462,6 +27566,90 @@ dec_sib(F_mod, F_ss, F_ix, F_bs,
     {{}, R1};
 dec_sib(_, _, _, _, _, _) ->
     error.
+dec_xm128(3, F_r, F_rm,
+          P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+               F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+          R1) ->
+    {{}, R1};
+dec_xm128(F_mod, F_r, F_rm,
+          P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+               F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+          R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_xm128(_, _, _, _, _) ->
+    error.
+dec_xm128u(3, F_r, F_rm,
+           P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+           R1) ->
+    {{}, R1};
+dec_xm128u(F_mod, F_r, F_rm,
+           P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+           R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_xm128u(_, _, _, _, _) ->
+    error.
+dec_xm32(3, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         R1) ->
+    {{}, R1};
+dec_xm32(F_mod, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_xm32(_, _, _, _, _) ->
+    error.
+dec_xm64(3, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         R1) ->
+    {{}, R1};
+dec_xm64(F_mod, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         R1)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    case dec_memory(F_mod, F_rm, P, R1) of
+        {F_a_ext, R2} ->
+            {{F_a_ext}, R2};
+        _ ->
+            error
+    end;
+dec_xm64(_, _, _, _, _) ->
+    error.
 mr_immsv_value(P = {0, F_hint, 0, 1, 0, F_lock, F_rex, 0, F_rex_r, F_rex_x,
                     F_rex_b},
                {F_d},
@@ -22502,6 +27690,79 @@ mr_immv_value(P = {0, F_hint, 0, 0, 0, F_lock, F_rex, 1, F_rex_r, F_rex_x,
               S) ->
     V1 = sext(F_d, 64),
     {V1, S}.
+mr_m32_operand(F_mod, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+               {F_a_ext},
+               S)
+    when F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd32(V11, V9),
+    {V12, S13}.
+mw_m32_operand(F_mod, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+               {F_a_ext},
+               V, S)
+    when F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr32(V11, V, V9),
+    S12.
+mr_m8_ea(F_mod, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         {F_a_ext},
+         S)
+    when F_mod =/= 3 ->
+    {V1, S2} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S),
+    V3 = V1 band 18446744073709551615,
+    {V3, S2}.
 mr_memory_b(0, 4,
             P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
                  F_rex_w, F_rex_r, F_rex_x, F_rex_b},
@@ -23059,6 +28320,95 @@ mw_rmd_operand(F_mod, F_r, F_rm,
         end,
     V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
     S12 = wr32(V11, V, V9),
+    S12.
+mr_rmdw_n(3, F_r, F_rm,
+          P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+               F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+          {}, S) ->
+    V1 = (64 + F_rex_b * 8 + F_rm) band 255,
+    {V1, S}.
+mr_rmdw_operand(3, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {}, S) ->
+    V1 = (64 + F_rex_b * 8 + F_rm) band 255,
+    {rt_gpr(V1, S), S};
+mr_rmdw_operand(F_mod, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {F_a_ext},
+                S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd16(V11, V9),
+    {V12, S13}.
+mw_rmdw_operand(3, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {}, V, S) ->
+    V1 = (64 + F_rex_b * 8 + F_rm) band 255,
+    S2 = wt_gpr(V1, V, S),
+    S2;
+mw_rmdw_operand(F_mod, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {F_a_ext},
+                V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr16(V11, V, V9),
     S12.
 mr_rmn_ea(F_mod, F_r, F_rm,
           P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
@@ -23981,6 +29331,186 @@ mr_rmw_sg(F_mod, F_r, F_rm,
     {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
     V3 = V1 band 255,
     {V3, S2}.
+mr_rmy_n(3, F_r, F_rm,
+         P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+              F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+         {}, S) ->
+    {V1, V2} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S, 3};
+            false ->
+                {S, 2}
+        end,
+    V3 = (V2 * 32 + F_rex_b * 8 + F_rm) band 255,
+    {V3, V1}.
+mr_rmy_operand(3, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+               {}, S) ->
+    {V1, V2} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S, 3};
+            false ->
+                {S, 2}
+        end,
+    V3 = (V2 * 32 + F_rex_b * 8 + F_rm) band 255,
+    {rt_gpr(V3, V1), V1};
+mr_rmy_operand(F_mod, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    0, F_rex_r, F_rex_x, F_rex_b},
+               {F_a_ext},
+               S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd32(V11, V9),
+    {V12, S13};
+mr_rmy_operand(F_mod, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    1, F_rex_r, F_rex_x, F_rex_b},
+               {F_a_ext},
+               S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd64(V11, V9),
+    {V12, S13}.
+mw_rmy_operand(3, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+               {}, V, S) ->
+    {V1, V2} =
+        case F_rex_w =/= 0 of
+            true ->
+                {S, 3};
+            false ->
+                {S, 2}
+        end,
+    V3 = (V2 * 32 + F_rex_b * 8 + F_rm) band 255,
+    S4 = wt_gpr(V3, V, V1),
+    S4;
+mw_rmy_operand(F_mod, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    0, F_rex_r, F_rex_x, F_rex_b},
+               {F_a_ext},
+               V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr32(V11, V, V9),
+    S12;
+mw_rmy_operand(F_mod, F_r, F_rm,
+               P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                    1, F_rex_r, F_rex_x, F_rex_b},
+               {F_a_ext},
+               V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr64(V11, V, V9),
+    S12.
 mr_sib_b(0, 0, 4, 5,
          P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
               F_rex_w, F_rex_r, 0, F_rex_b},
@@ -24381,6 +29911,11933 @@ mr_sib_sg(F_mod, F_ss, F_ix, F_bs,
         end,
     V8 = V7 band 255,
     {V8, V6}.
+mr_xm128_n(3, F_r, F_rm,
+           P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+           {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {V1, S}.
+mr_xm128_operand(3, F_r, F_rm,
+                 P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                      F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                 {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {rt_xmm(V1, S), S};
+mr_xm128_operand(F_mod, F_r, F_rm,
+                 P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                      F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                 {F_a_ext},
+                 S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12} =
+        case V11 band 15 =/= 0 of
+            true ->
+                trap(13),
+                {V9};
+            false ->
+                {V9}
+        end,
+    {V13, S14} = rd128(V11, V12),
+    {V13, S14}.
+mw_xm128_operand(3, F_r, F_rm,
+                 P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                      F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                 {}, V, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    S2 = wt_xmm(V1, V, S),
+    S2;
+mw_xm128_operand(F_mod, F_r, F_rm,
+                 P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                      F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                 {F_a_ext},
+                 V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12} =
+        case V11 band 15 =/= 0 of
+            true ->
+                trap(13),
+                {V9};
+            false ->
+                {V9}
+        end,
+    S13 = wr128(V11, V, V12),
+    S13.
+mr_xm128u_n(3, F_r, F_rm,
+            P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                 F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+            {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {V1, S}.
+mr_xm128u_operand(3, F_r, F_rm,
+                  P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock,
+                       F_rex, F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                  {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {rt_xmm(V1, S), S};
+mr_xm128u_operand(F_mod, F_r, F_rm,
+                  P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock,
+                       F_rex, F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                  {F_a_ext},
+                  S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd128(V11, V9),
+    {V12, S13}.
+mw_xm128u_operand(3, F_r, F_rm,
+                  P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock,
+                       F_rex, F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                  {}, V, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    S2 = wt_xmm(V1, V, S),
+    S2;
+mw_xm128u_operand(F_mod, F_r, F_rm,
+                  P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock,
+                       F_rex, F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                  {F_a_ext},
+                  V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr128(V11, V, V9),
+    S12.
+mr_xm32_n(3, F_r, F_rm,
+          P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+               F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+          {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {V1, S}.
+mr_xm32_operand(3, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {rt_xmm(V1, S), S};
+mr_xm32_operand(F_mod, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {F_a_ext},
+                S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd32(V11, V9),
+    {V12, S13}.
+mw_xm32_operand(3, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {}, V, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    S2 = wt_xmm(V1, V, S),
+    S2;
+mw_xm32_operand(F_mod, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {F_a_ext},
+                V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr32(V11, V, V9),
+    S12.
+mr_xm64_n(3, F_r, F_rm,
+          P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+               F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+          {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {V1, S}.
+mr_xm64_operand(3, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {}, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    {rt_xmm(V1, S), S};
+mr_xm64_operand(F_mod, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {F_a_ext},
+                S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    {V12, S13} = rd64(V11, V9),
+    {V12, S13}.
+mw_xm64_operand(3, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {}, V, S) ->
+    V1 = (F_rex_b * 8 + F_rm) band 255,
+    S2 = wt_xmm(V1, V, S),
+    S2;
+mw_xm64_operand(F_mod, F_r, F_rm,
+                P = {F_seg, F_hint, F_adsize, F_opsize, F_rep, F_lock, F_rex,
+                     F_rex_w, F_rex_r, F_rex_x, F_rex_b},
+                {F_a_ext},
+                V, S)
+    when
+        F_mod =/= 3
+        andalso
+        F_mod =/= 3 ->
+    {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
+    {V3, S4} = mr_memory_ea(F_mod, F_rm, P, F_a_ext, S2),
+    {V5, V6} =
+        case F_adsize =/= 0 of
+            true ->
+                {S4, 2};
+            false ->
+                {S4, 3}
+        end,
+    {V9, V10} =
+        case V1 =:= 4 of
+            true ->
+                {V5, V5#s.fs_base};
+            false ->
+                {V7, V8} =
+                    case V1 =:= 5 of
+                        true ->
+                            {V5, V5#s.gs_base};
+                        false ->
+                            {V5, 0}
+                    end,
+                {V7, V8}
+        end,
+    V11 = (V3 band (1 bsl (8 bsl V6) - 1) + V10) band 18446744073709551615,
+    S12 = wr64(V11, V, V9),
+    S12.
+f_compare_lanes_0(A2, A3, A4) ->
+    {S23, V24, V25, V26, V27, V28, V29} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 128 of
+                    true ->
+                        V9 = (V7 bsr V3) band (1 bsl V5 - 1),
+                        V10 = (V8 bsr V3) band (1 bsl V5 - 1),
+                        V11 = isa_float:compare(x86, V5, V9, V10),
+                        {V16, V17} =
+                            case V4 band 3 =:= 0 of
+                                true ->
+                                    {S2, b2i(V11 =:= 0)};
+                                false ->
+                                    {V14, V15} =
+                                        case V4 band 3 =:= 1 of
+                                            true ->
+                                                {S2, b2i(V11 =:= 1)};
+                                            false ->
+                                                {V12, V13} =
+                                                    case V4 band 3 =:= 2 of
+                                                        true ->
+                                                            {S2, b2i(V11 < 2)};
+                                                        false ->
+                                                            {S2,
+                                                             b2i(V11 =:= 3)}
+                                                    end,
+                                                {V12, V13}
+                                        end,
+                                    {V14, V15}
+                            end,
+                        V18 = b2i(V17 =/= (V4 bsr 2) band 1),
+                        {V19, V20} =
+                            case V18 =/= 0 of
+                                true ->
+                                    {V16, -1};
+                                false ->
+                                    {V16, 0}
+                            end,
+                        V21 = V6 bor (V20 band (1 bsl V5 - 1) bsl V3),
+                        V22 = V3 + V5,
+                        W1(V19, V22, V4, V5, V21, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, A4, 64, 0, A2, A3),
+    V27.
+f_compare_lanes_1(A2, A3, A4) ->
+    {S23, V24, V25, V26, V27, V28, V29} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 128 of
+                    true ->
+                        V9 = (V7 bsr V3) band (1 bsl V5 - 1),
+                        V10 = (V8 bsr V3) band (1 bsl V5 - 1),
+                        V11 = isa_float:compare(x86, V5, V9, V10),
+                        {V16, V17} =
+                            case V4 band 3 =:= 0 of
+                                true ->
+                                    {S2, b2i(V11 =:= 0)};
+                                false ->
+                                    {V14, V15} =
+                                        case V4 band 3 =:= 1 of
+                                            true ->
+                                                {S2, b2i(V11 =:= 1)};
+                                            false ->
+                                                {V12, V13} =
+                                                    case V4 band 3 =:= 2 of
+                                                        true ->
+                                                            {S2, b2i(V11 < 2)};
+                                                        false ->
+                                                            {S2,
+                                                             b2i(V11 =:= 3)}
+                                                    end,
+                                                {V12, V13}
+                                        end,
+                                    {V14, V15}
+                            end,
+                        V18 = b2i(V17 =/= (V4 bsr 2) band 1),
+                        {V19, V20} =
+                            case V18 =/= 0 of
+                                true ->
+                                    {V16, -1};
+                                false ->
+                                    {V16, 0}
+                            end,
+                        V21 = V6 bor (V20 band (1 bsl V5 - 1) bsl V3),
+                        V22 = V3 + V5,
+                        W1(V19, V22, V4, V5, V21, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, A4, 32, 0, A2, A3),
+    V27.
+f_float_lanes_0(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 5, 0, A4, A5),
+    V66.
+f_float_lanes_1(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 5, 0, A4, A5),
+    V66.
+f_float_lanes_10(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 0, 0, A4, A5),
+    V66.
+f_float_lanes_11(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 0, 0, A4, A5),
+    V66.
+f_float_lanes_2(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 3, 0, A4, A5),
+    V66.
+f_float_lanes_3(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 3, 0, A4, A5),
+    V66.
+f_float_lanes_4(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 4, 0, A4, A5),
+    V66.
+f_float_lanes_5(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 4, 0, A4, A5),
+    V66.
+f_float_lanes_6(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 1, 0, A4, A5),
+    V66.
+f_float_lanes_7(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 1, 0, A4, A5),
+    V66.
+f_float_lanes_8(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 2, 0, A4, A5),
+    V66.
+f_float_lanes_9(A4, A5) ->
+    {S61, V62, V63, V64, V65, V66, V67, V68} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V57, V58} =
+                            case V6 of
+                                0 ->
+                                    V12 = isa_float:add(x86, V5, V10, V11),
+                                    {S2, V12};
+                                1 ->
+                                    V13 = isa_float:sub(x86, V5, V10, V11),
+                                    {S2, V13};
+                                2 ->
+                                    V14 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V14};
+                                3 ->
+                                    V15 = isa_float:divide(x86, V5, V10, V11),
+                                    {S2, V15};
+                                4 ->
+                                    V16 = isa_float:compare(x86, V5, V10, V11),
+                                    {V17, V18} =
+                                        case V16 =:= 1 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V17, V18};
+                                5 ->
+                                    V19 = isa_float:compare(x86, V5, V10, V11),
+                                    {V20, V21} =
+                                        case V19 =:= 2 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V20, V21};
+                                6 ->
+                                    V22 = isa_float:min(x86, V5, V10, V11),
+                                    {S2, V22};
+                                7 ->
+                                    V23 = isa_float:max(x86, V5, V10, V11),
+                                    {S2, V23};
+                                8 ->
+                                    V24 = isa_float:minnm(x86, V5, V10, V11),
+                                    {S2, V24};
+                                9 ->
+                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
+                                    {S2, V25};
+                                10 ->
+                                    V26 = isa_float:compare(x86, V5, V10, V11),
+                                    V27 = b2i(V26 =:= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                11 ->
+                                    V30 = isa_float:compare(x86, V5, V10, V11),
+                                    V31 = b2i(V30 band 1 =:= 0),
+                                    {V32, V33} =
+                                        case V31 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V32, V33};
+                                12 ->
+                                    V34 = isa_float:compare(x86, V5, V10, V11),
+                                    V35 = b2i(V34 =:= 2),
+                                    {V36, V37} =
+                                        case V35 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = isa_float:sub(x86, V5, V10, V11),
+                                    V39 = V5 - 1,
+                                    {S2, V38 band (1 bsl V39 - 1)};
+                                14 ->
+                                    V40 = V5 - 1,
+                                    V41 = V10 band (1 bsl V40 - 1),
+                                    V42 = V5 - 1,
+                                    V43 = V11 band (1 bsl V42 - 1),
+                                    V44 = isa_float:compare(x86, V5, V41, V43),
+                                    V45 = b2i(V44 band 1 =:= 0),
+                                    {V46, V47} =
+                                        case V45 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = V5 - 1,
+                                    V49 = V10 band (1 bsl V48 - 1),
+                                    V50 = V5 - 1,
+                                    V51 = V11 band (1 bsl V50 - 1),
+                                    V52 = isa_float:compare(x86, V5, V49, V51),
+                                    V53 = b2i(V52 =:= 2),
+                                    {V54, V55} =
+                                        case V53 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V54, V55};
+                                16 ->
+                                    V56 = isa_float:mul(x86, V5, V10, V11),
+                                    {S2, V56 bxor (1 bsl (V5 - 1))};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
+                        V60 = V4 + V5,
+                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 2, 0, A4, A5),
+    V66.
+f_int_lanes_0(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 26, 0, A4, A5),
+    V84.
+f_int_lanes_1(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 25, 0, A4, A5),
+    V84.
+f_int_lanes_10(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 4, 0, A4, A5),
+    V84.
+f_int_lanes_11(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 4, 0, A4, A5),
+    V84.
+f_int_lanes_12(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 3, 0, A4, A5),
+    V84.
+f_int_lanes_13(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 3, 0, A4, A5),
+    V84.
+f_int_lanes_14(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 3, 0, A4, A5),
+    V84.
+f_int_lanes_15(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 16, 0, A4, A5),
+    V84.
+f_int_lanes_16(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 16, 0, A4, A5),
+    V84.
+f_int_lanes_17(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 15, 0, A4, A5),
+    V84.
+f_int_lanes_18(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 15, 0, A4, A5),
+    V84.
+f_int_lanes_19(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 14, 0, A4, A5),
+    V84.
+f_int_lanes_2(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 2, 0, A4, A5),
+    V84.
+f_int_lanes_20(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 14, 0, A4, A5),
+    V84.
+f_int_lanes_21(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 13, 0, A4, A5),
+    V84.
+f_int_lanes_22(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 13, 0, A4, A5),
+    V84.
+f_int_lanes_23(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 1, 0, A4, A5),
+    V84.
+f_int_lanes_24(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 1, 0, A4, A5),
+    V84.
+f_int_lanes_25(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 1, 0, A4, A5),
+    V84.
+f_int_lanes_26(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 1, 0, A4, A5),
+    V84.
+f_int_lanes_27(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 64, 0, 0, A4, A5),
+    V84.
+f_int_lanes_28(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 0, 0, A4, A5),
+    V84.
+f_int_lanes_29(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 0, 0, A4, A5),
+    V84.
+f_int_lanes_3(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 17, 0, A4, A5),
+    V84.
+f_int_lanes_30(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 0, 0, A4, A5),
+    V84.
+f_int_lanes_4(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 17, 0, A4, A5),
+    V84.
+f_int_lanes_5(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 11, 0, A4, A5),
+    V84.
+f_int_lanes_6(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 16, 9, 0, A4, A5),
+    V84.
+f_int_lanes_7(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 12, 0, A4, A5),
+    V84.
+f_int_lanes_8(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 8, 10, 0, A4, A5),
+    V84.
+f_int_lanes_9(A4, A5) ->
+    {S79, V80, V81, V82, V83, V84, V85, V86} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
+                case V4 < V3 of
+                    true ->
+                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
+                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
+                        {V75, V76} =
+                            case V6 of
+                                0 ->
+                                    {S2, V10 + V11};
+                                1 ->
+                                    {S2, V10 - V11};
+                                2 ->
+                                    {S2, V10 * V11};
+                                3 ->
+                                    V12 = b2i(V10 =:= V11),
+                                    {V13, V14} =
+                                        case V12 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V13, V14};
+                                4 ->
+                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
+                                    {V16, V17} =
+                                        case V15 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V16, V17};
+                                5 ->
+                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
+                                    {V19, V20} =
+                                        case V18 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V19, V20};
+                                6 ->
+                                    V21 = b2i(V10 > V11),
+                                    {V22, V23} =
+                                        case V21 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V22, V23};
+                                7 ->
+                                    V24 = b2i(V10 >= V11),
+                                    {V25, V26} =
+                                        case V24 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V25, V26};
+                                8 ->
+                                    V27 = b2i(V10 band V11 =/= 0),
+                                    {V28, V29} =
+                                        case V27 =/= 0 of
+                                            true ->
+                                                {S2, -1};
+                                            false ->
+                                                {S2, 0}
+                                        end,
+                                    {V28, V29};
+                                9 ->
+                                    {V30, V31} =
+                                        case sext(V10, V5) < sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V30, V31};
+                                10 ->
+                                    {V32, V33} =
+                                        case V10 < V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V32, V33};
+                                11 ->
+                                    {V34, V35} =
+                                        case sext(V10, V5) > sext(V11, V5) of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V34, V35};
+                                12 ->
+                                    {V36, V37} =
+                                        case V10 > V11 of
+                                            true ->
+                                                {S2, V10};
+                                            false ->
+                                                {S2, V11}
+                                        end,
+                                    {V36, V37};
+                                13 ->
+                                    V38 = sext(V10, V5) + sext(V11, V5),
+                                    {V41, V42} =
+                                        case V38 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V39, V40} =
+                                                    case
+                                                        V38 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V38}
+                                                    end,
+                                                {V39, V40}
+                                        end,
+                                    {V41, V42};
+                                14 ->
+                                    V43 = V10 + V11,
+                                    {V46, V47} =
+                                        case V43 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V44, V45} =
+                                                    case V43 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V43}
+                                                    end,
+                                                {V44, V45}
+                                        end,
+                                    {V46, V47};
+                                15 ->
+                                    V48 = sext(V10, V5) - sext(V11, V5),
+                                    {V51, V52} =
+                                        case V48 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V49, V50} =
+                                                    case
+                                                        V48 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V48}
+                                                    end,
+                                                {V49, V50}
+                                        end,
+                                    {V51, V52};
+                                16 ->
+                                    V53 = V10 - V11,
+                                    {V56, V57} =
+                                        case V53 < 0 of
+                                            true ->
+                                                {S2, 0};
+                                            false ->
+                                                {V54, V55} =
+                                                    case V53 > 1 bsl V5 - 1 of
+                                                        true ->
+                                                            {S2, 1 bsl V5 - 1};
+                                                        false ->
+                                                            {S2, V53}
+                                                    end,
+                                                {V54, V55}
+                                        end,
+                                    {V56, V57};
+                                17 ->
+                                    {S2, V10 + V11 + 1 bsr 1};
+                                18 ->
+                                    {S2,
+                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
+                                19 ->
+                                    {S2, V10 + V11 bsr 1};
+                                20 ->
+                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
+                                21 ->
+                                    {S2, V10 - V11 bsr 1};
+                                22 ->
+                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
+                                23 ->
+                                    V58 = V10 - V11,
+                                    {V59, V60} =
+                                        case V58 < 0 of
+                                            true ->
+                                                {S2, -V58};
+                                            false ->
+                                                {S2, V58}
+                                        end,
+                                    {V59, V60};
+                                24 ->
+                                    V61 = sext(V10, V5) - sext(V11, V5),
+                                    {V62, V63} =
+                                        case V61 < 0 of
+                                            true ->
+                                                {S2, -V61};
+                                            false ->
+                                                {S2, V61}
+                                        end,
+                                    {V62, V63};
+                                25 ->
+                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
+                                26 ->
+                                    {S2, V10 * V11 bsr V5};
+                                27 ->
+                                    V64 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        bsr
+                                        V5,
+                                    {V67, V68} =
+                                        case V64 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V65, V66} =
+                                                    case
+                                                        V64 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V64}
+                                                    end,
+                                                {V65, V66}
+                                        end,
+                                    {V67, V68};
+                                28 ->
+                                    V69 =
+                                        2 * sext(V10, V5) * sext(V11, V5)
+                                        +
+                                        (1 bsl (V5 - 1))
+                                        bsr
+                                        V5,
+                                    {V72, V73} =
+                                        case V69 < -(1 bsl (V5 - 1)) of
+                                            true ->
+                                                {S2, -(1 bsl (V5 - 1))};
+                                            false ->
+                                                {V70, V71} =
+                                                    case
+                                                        V69 >= 1 bsl (V5 - 1)
+                                                    of
+                                                        true ->
+                                                            {S2,
+                                                             1 bsl (V5 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S2, V69}
+                                                    end,
+                                                {V70, V71}
+                                        end,
+                                    {V72, V73};
+                                29 ->
+                                    V74 = f_pmul_0(V10, V11, V5),
+                                    {S2, V74};
+                                _ ->
+                                    {S2, 0}
+                            end,
+                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
+                        V78 = V4 + V5,
+                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                end
+        end(none, 128, 0, 32, 4, 0, A4, A5),
+    V84.
+f_pack_lanes_0(A2, A3) ->
+    V1 = A3 bsl 128 bor A2,
+    {S28, V29, V30, V31, V32, V33, V34, V35} =
+        fun W2(S3, V4, V5, V6, V7, V8, V9, V10) ->
+                case V4 < 256 div V5 of
+                    true ->
+                        V11 = (V10 bsr V4 * V5) band (1 bsl V5 - 1),
+                        V12 = sext(V11, V5),
+                        {V23, V24} =
+                            case V7 =/= 0 of
+                                true ->
+                                    V13 = V5 div 2,
+                                    {V16, V17} =
+                                        case V12 < -(1 bsl (V13 - 1)) of
+                                            true ->
+                                                {S3, -(1 bsl (V13 - 1))};
+                                            false ->
+                                                {V14, V15} =
+                                                    case
+                                                        V12 >= 1 bsl (V13 - 1)
+                                                    of
+                                                        true ->
+                                                            {S3,
+                                                             1 bsl (V13 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S3, V12}
+                                                    end,
+                                                {V14, V15}
+                                        end,
+                                    {V16, V17};
+                                false ->
+                                    V18 = V5 div 2,
+                                    {V21, V22} =
+                                        case V12 < 0 of
+                                            true ->
+                                                {S3, 0};
+                                            false ->
+                                                {V19, V20} =
+                                                    case
+                                                        V12 > 1 bsl V18 - 1
+                                                    of
+                                                        true ->
+                                                            {S3,
+                                                             1 bsl V18 - 1};
+                                                        false ->
+                                                            {S3, V12}
+                                                    end,
+                                                {V19, V20}
+                                        end,
+                                    {V21, V22}
+                            end,
+                        V25 = V5 div 2,
+                        V26 =
+                            V6
+                            bor
+                            (V24 band (1 bsl V25 - 1) bsl V4 * (V5 div 2)),
+                        V27 = V4 + 1,
+                        W2(V23, V27, V5, V26, V7, V8, V9, V10);
+                    false ->
+                        {S3, V4, V5, V6, V7, V8, V9, V10}
+                end
+        end(none, 0, 16, 0, 0, A2, A3, V1),
+    V31.
+f_pack_lanes_1(A2, A3) ->
+    V1 = A3 bsl 128 bor A2,
+    {S28, V29, V30, V31, V32, V33, V34, V35} =
+        fun W2(S3, V4, V5, V6, V7, V8, V9, V10) ->
+                case V4 < 256 div V5 of
+                    true ->
+                        V11 = (V10 bsr V4 * V5) band (1 bsl V5 - 1),
+                        V12 = sext(V11, V5),
+                        {V23, V24} =
+                            case V7 =/= 0 of
+                                true ->
+                                    V13 = V5 div 2,
+                                    {V16, V17} =
+                                        case V12 < -(1 bsl (V13 - 1)) of
+                                            true ->
+                                                {S3, -(1 bsl (V13 - 1))};
+                                            false ->
+                                                {V14, V15} =
+                                                    case
+                                                        V12 >= 1 bsl (V13 - 1)
+                                                    of
+                                                        true ->
+                                                            {S3,
+                                                             1 bsl (V13 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S3, V12}
+                                                    end,
+                                                {V14, V15}
+                                        end,
+                                    {V16, V17};
+                                false ->
+                                    V18 = V5 div 2,
+                                    {V21, V22} =
+                                        case V12 < 0 of
+                                            true ->
+                                                {S3, 0};
+                                            false ->
+                                                {V19, V20} =
+                                                    case
+                                                        V12 > 1 bsl V18 - 1
+                                                    of
+                                                        true ->
+                                                            {S3,
+                                                             1 bsl V18 - 1};
+                                                        false ->
+                                                            {S3, V12}
+                                                    end,
+                                                {V19, V20}
+                                        end,
+                                    {V21, V22}
+                            end,
+                        V25 = V5 div 2,
+                        V26 =
+                            V6
+                            bor
+                            (V24 band (1 bsl V25 - 1) bsl V4 * (V5 div 2)),
+                        V27 = V4 + 1,
+                        W2(V23, V27, V5, V26, V7, V8, V9, V10);
+                    false ->
+                        {S3, V4, V5, V6, V7, V8, V9, V10}
+                end
+        end(none, 0, 32, 0, 1, A2, A3, V1),
+    V31.
+f_pack_lanes_2(A2, A3) ->
+    V1 = A3 bsl 128 bor A2,
+    {S28, V29, V30, V31, V32, V33, V34, V35} =
+        fun W2(S3, V4, V5, V6, V7, V8, V9, V10) ->
+                case V4 < 256 div V5 of
+                    true ->
+                        V11 = (V10 bsr V4 * V5) band (1 bsl V5 - 1),
+                        V12 = sext(V11, V5),
+                        {V23, V24} =
+                            case V7 =/= 0 of
+                                true ->
+                                    V13 = V5 div 2,
+                                    {V16, V17} =
+                                        case V12 < -(1 bsl (V13 - 1)) of
+                                            true ->
+                                                {S3, -(1 bsl (V13 - 1))};
+                                            false ->
+                                                {V14, V15} =
+                                                    case
+                                                        V12 >= 1 bsl (V13 - 1)
+                                                    of
+                                                        true ->
+                                                            {S3,
+                                                             1 bsl (V13 - 1)
+                                                             -
+                                                             1};
+                                                        false ->
+                                                            {S3, V12}
+                                                    end,
+                                                {V14, V15}
+                                        end,
+                                    {V16, V17};
+                                false ->
+                                    V18 = V5 div 2,
+                                    {V21, V22} =
+                                        case V12 < 0 of
+                                            true ->
+                                                {S3, 0};
+                                            false ->
+                                                {V19, V20} =
+                                                    case
+                                                        V12 > 1 bsl V18 - 1
+                                                    of
+                                                        true ->
+                                                            {S3,
+                                                             1 bsl V18 - 1};
+                                                        false ->
+                                                            {S3, V12}
+                                                    end,
+                                                {V19, V20}
+                                        end,
+                                    {V21, V22}
+                            end,
+                        V25 = V5 div 2,
+                        V26 =
+                            V6
+                            bor
+                            (V24 band (1 bsl V25 - 1) bsl V4 * (V5 div 2)),
+                        V27 = V4 + 1,
+                        W2(V23, V27, V5, V26, V7, V8, V9, V10);
+                    false ->
+                        {S3, V4, V5, V6, V7, V8, V9, V10}
+                end
+        end(none, 0, 16, 0, 1, A2, A3, V1),
+    V31.
+f_pmul_0(A1, A2, A3) ->
+    {S12, V13, V14, V15, V16, V17} =
+        fun W1(S2, V3, V4, V5, V6, V7) ->
+                case V3 < V4 of
+                    true ->
+                        {V8, V9} =
+                            case (V7 bsr V3) band 1 =/= 0 of
+                                true ->
+                                    {S2, V6 bsl V3};
+                                false ->
+                                    {S2, 0}
+                            end,
+                        V10 = V5 bxor V9,
+                        V11 = V3 + 1,
+                        W1(V8, V11, V4, V10, V6, V7);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7}
+                end
+        end(none, 0, A3, 0, A1, A2),
+    V15.
+f_shift_lanes_0(A3, A4) ->
+    {V1, V2} =
+        case A4 > 31 of
+            true ->
+                {none, 31};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 2, 32, 0, A3),
+    V25.
+f_shift_lanes_1(A3, A4) ->
+    {V1, V2} =
+        case A4 > 15 of
+            true ->
+                {none, 15};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 2, 16, 0, A3),
+    V25.
+f_shift_lanes_2(A3, A4) ->
+    {V1, V2} =
+        case A4 > 64 of
+            true ->
+                {none, 64};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 1, 64, 0, A3),
+    V25.
+f_shift_lanes_3(A3, A4) ->
+    {V1, V2} =
+        case A4 > 32 of
+            true ->
+                {none, 32};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 1, 32, 0, A3),
+    V25.
+f_shift_lanes_4(A3, A4) ->
+    {V1, V2} =
+        case A4 > 16 of
+            true ->
+                {none, 16};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 1, 16, 0, A3),
+    V25.
+f_shift_lanes_5(A3, A4) ->
+    {V1, V2} =
+        case A4 > 64 of
+            true ->
+                {none, 64};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 0, 64, 0, A3),
+    V25.
+f_shift_lanes_6(A3, A4) ->
+    {V1, V2} =
+        case A4 > 32 of
+            true ->
+                {none, 32};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 0, 32, 0, A3),
+    V25.
+f_shift_lanes_7(A3, A4) ->
+    {V1, V2} =
+        case A4 > 16 of
+            true ->
+                {none, 16};
+            false ->
+                {none, A4}
+        end,
+    {S19, V20, V21, V22, V23, V24, V25, V26} =
+        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
+                case V7 < 128 of
+                    true ->
+                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
+                        {V15, V16} =
+                            case V8 =:= 0 of
+                                true ->
+                                    {S4, V12 bsl V5};
+                                false ->
+                                    {V13, V14} =
+                                        case V8 =:= 1 of
+                                            true ->
+                                                {S4, V12 bsr V5};
+                                            false ->
+                                                {S4, sext(V12, V9) bsr V5}
+                                        end,
+                                    {V13, V14}
+                            end,
+                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
+                        V18 = V7 + V9,
+                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                    false ->
+                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                end
+        end(V1, V2, A4, 0, 0, 16, 0, A3),
+    V25.
+f_signs_0(A1) ->
+    {S9, V10, V11, V12, V13} =
+        fun W1(S2, V3, V4, V5, V6) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V7 =
+                            V5 bor ((V6 bsr (V3 * V4 + V4 - 1)) band 1 bsl V3),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V4, V7, V6);
+                    false ->
+                        {S2, V3, V4, V5, V6}
+                end
+        end(none, 0, 8, 0, A1),
+    V12.
+f_signs_1(A1) ->
+    {S9, V10, V11, V12, V13} =
+        fun W1(S2, V3, V4, V5, V6) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V7 =
+                            V5 bor ((V6 bsr (V3 * V4 + V4 - 1)) band 1 bsl V3),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V4, V7, V6);
+                    false ->
+                        {S2, V3, V4, V5, V6}
+                end
+        end(none, 0, 64, 0, A1),
+    V12.
+f_signs_2(A1) ->
+    {S9, V10, V11, V12, V13} =
+        fun W1(S2, V3, V4, V5, V6) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V7 =
+                            V5 bor ((V6 bsr (V3 * V4 + V4 - 1)) band 1 bsl V3),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V4, V7, V6);
+                    false ->
+                        {S2, V3, V4, V5, V6}
+                end
+        end(none, 0, 32, 0, A1),
+    V12.
+f_sqrt_lanes_0(A2) ->
+    {S11, V12, V13, V14, V15} =
+        fun W1(S2, V3, V4, V5, V6) ->
+                case V3 < 128 of
+                    true ->
+                        V7 = (V6 bsr V3) band (1 bsl V4 - 1),
+                        V8 = isa_float:sqrt(x86, V4, V7),
+                        V9 = V5 bor (V8 bsl V3),
+                        V10 = V3 + V4,
+                        W1(S2, V10, V4, V9, V6);
+                    false ->
+                        {S2, V3, V4, V5, V6}
+                end
+        end(none, 0, 64, 0, A2),
+    V14.
+f_sqrt_lanes_1(A2) ->
+    {S11, V12, V13, V14, V15} =
+        fun W1(S2, V3, V4, V5, V6) ->
+                case V3 < 128 of
+                    true ->
+                        V7 = (V6 bsr V3) band (1 bsl V4 - 1),
+                        V8 = isa_float:sqrt(x86, V4, V7),
+                        V9 = V5 bor (V8 bsl V3),
+                        V10 = V3 + V4,
+                        W1(S2, V10, V4, V9, V6);
+                    false ->
+                        {S2, V3, V4, V5, V6}
+                end
+        end(none, 0, 32, 0, A2),
+    V14.
+f_to_int_lanes_0(A2) ->
+    {S12, V13, V14, V15, V16, V17} =
+        fun W1(S2, V3, V4, V5, V6, V7) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
+                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
+                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
+                        V11 = V3 + 1,
+                        W1(S2, V11, V4, V10, V6, V7);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7}
+                end
+        end(none, 0, 64, 0, 0, A2),
+    V15.
+f_to_int_lanes_1(A2) ->
+    {S12, V13, V14, V15, V16, V17} =
+        fun W1(S2, V3, V4, V5, V6, V7) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
+                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
+                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
+                        V11 = V3 + 1,
+                        W1(S2, V11, V4, V10, V6, V7);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7}
+                end
+        end(none, 0, 64, 0, 3, A2),
+    V15.
+f_to_int_lanes_2(A2) ->
+    {S12, V13, V14, V15, V16, V17} =
+        fun W1(S2, V3, V4, V5, V6, V7) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
+                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
+                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
+                        V11 = V3 + 1,
+                        W1(S2, V11, V4, V10, V6, V7);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7}
+                end
+        end(none, 0, 32, 0, 3, A2),
+    V15.
+f_to_int_lanes_3(A2) ->
+    {S12, V13, V14, V15, V16, V17} =
+        fun W1(S2, V3, V4, V5, V6, V7) ->
+                case V3 < 128 div V4 of
+                    true ->
+                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
+                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
+                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
+                        V11 = V3 + 1,
+                        W1(S2, V11, V4, V10, V6, V7);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7}
+                end
+        end(none, 0, 32, 0, 0, A2),
+    V15.
+f_unpack_0(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 1, 64, 0, A3, A4),
+    V17.
+f_unpack_1(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 1, 32, 0, A3, A4),
+    V17.
+f_unpack_2(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 1, 16, 0, A3, A4),
+    V17.
+f_unpack_3(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 1, 8, 0, A3, A4),
+    V17.
+f_unpack_4(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 0, 64, 0, A3, A4),
+    V17.
+f_unpack_5(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 0, 32, 0, A3, A4),
+    V17.
+f_unpack_6(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 0, 16, 0, A3, A4),
+    V17.
+f_unpack_7(A3, A4) ->
+    {S13, V14, V15, V16, V17, V18, V19} =
+        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+                case V3 < 64 div V5 of
+                    true ->
+                        V9 = V4 * (64 div V5) + V3,
+                        V10 = V4 * (64 div V5) + V3,
+                        V11 =
+                            V6
+                            bor
+                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                             bor
+                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             bsl
+                             2 * V3 * V5),
+                        V12 = V3 + 1,
+                        W1(S2, V12, V4, V5, V11, V7, V8);
+                    false ->
+                        {S2, V3, V4, V5, V6, V7, V8}
+                end
+        end(none, 0, 0, 8, 0, A3, A4),
+    V17.
 rd8(A0, S) ->
     A = A0 band 18446744073709551615,
     case S#s.bus of
@@ -24427,3 +41884,9 @@ rd64(A, S) ->
     {H bsl 32 bor L, S2}.
 wr64(A, V, S) ->
     wr32(A + 4, V bsr 32, wr32(A, V, S)).
+rd128(A, S) ->
+    {L, S1} = rd64(A, S),
+    {H, S2} = rd64(A + 8, S1),
+    {H bsl 64 bor L, S2}.
+wr128(A, V, S) ->
+    wr64(A + 8, V bsr 64, wr64(A, V, S)).

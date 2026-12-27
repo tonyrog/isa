@@ -69,15 +69,27 @@ d401	aam 1
 033f	add edi,dword ptr[edi]
 81c62bb50000	add esi,0xb52b
 6681c68ce5	add si,0xe58c
+660f584094	addpd xmm0,xmmword ptr[eax-108]
+660f5801	addpd xmm0,xmmword ptr[ecx]
+660f5802	addpd xmm0,xmmword ptr[edx]
+2e660f583f	addpd xmm7,xmmword ptr cs:[edi]
+0f58c8	addps xmm1,xmm0
+0f58d9	addps xmm3,xmm1
+670f587f02	addps xmm7,xmmword ptr[bx+2]
 671400	addr16 adc al,0
 6762066bff	addr16 bound eax,qword ptr ds:[0xff6b]
+67660f2fc0	addr16 comisd xmm0,xmm0
 67660fa8	addr16 data16 push gs
 67c8ffff00	addr16 enter 0xffff,0
 670fafec	addr16 imul ebp,esp
 67ad	addr16 lodsd
 67e045	addr16 loopne 0x48
 678ed1	addr16 mov ss,cx
+670f12cf	addr16 movhlps xmm1,xmm7
 6708f8	addr16 or al,bh
+67660f56c5	addr16 orpd xmm0,xmm5
+67660f75ca	addr16 pcmpeqw xmm1,xmm2
+67660ff5c2	addr16 pmaddwd xmm0,xmm2
 675b	addr16 pop ebx
 670fa9	addr16 pop gs
 670fa8	addr16 push gs
@@ -89,7 +101,15 @@ d401	aam 1
 670f91c0	addr16 setno al
 67ab	addr16 stosd
 672cd0	addr16 sub al,0xd0
+670f5cfa	addr16 subps xmm7,xmm2
 673403	addr16 xor al,3
+f20f58c7	addsd xmm0,xmm7
+f20f5808	addsd xmm1,qword ptr[eax]
+f20f5838	addsd xmm7,qword ptr[eax]
+f30f5800	addss xmm0,dword ptr[eax]
+f30f58d6	addss xmm2,xmm6
+f30f58e6	addss xmm4,xmm6
+f30f5839	addss xmm7,dword ptr[ecx]
 20fc	and ah,bh
 2400	and al,0
 248b	and al,0x8b
@@ -118,6 +138,19 @@ d401	aam 1
 21ce	and esi,ecx
 26662331	and si,word ptr es:[ecx]
 668363b94c	and word ptr[ebx-71],76
+660f550a	andnpd xmm1,xmmword ptr[edx]
+660f555796	andnpd xmm2,xmmword ptr[edi-106]
+2e660f5538	andnpd xmm7,xmmword ptr cs:[eax]
+660f5539	andnpd xmm7,xmmword ptr[ecx]
+0f5578ff	andnps xmm7,xmmword ptr[eax-1]
+0f55ba53205e92	andnps xmm7,xmmword ptr[edx-1839325101]
+36660f5403	andpd xmm0,xmmword ptr ss:[ebx]
+660f5402	andpd xmm0,xmmword ptr[edx]
+36660f5438	andpd xmm7,xmmword ptr ss:[eax]
+0f54c1	andps xmm0,xmm1
+0f5457ff	andps xmm2,xmmword ptr[edi-1]
+0f54f8	andps xmm7,xmm0
+0f543a	andps xmm7,xmmword ptr[edx]
 666278ff	bound di,dword ptr[eax-1]
 624203	bound eax,qword ptr[edx+3]
 6202	bound eax,qword ptr[edx]
@@ -178,6 +211,10 @@ ff1f	call fword ptr[edi]
 99	cdq
 f8	clc
 fc	cld
+2e0fae38	clflush byte ptr cs:[eax]
+360fae38	clflush byte ptr ss:[eax]
+0fae38	clflush byte ptr[eax]
+0faebf00da0000	clflush byte ptr[edi+55808]
 fa	cli
 0f06	clts
 f5	cmc
@@ -264,8 +301,23 @@ f5	cmc
 3b3a	cmp edi,dword ptr[edx]
 39c7	cmp edi,eax
 83fec8	cmp esi,-56
+660fc2ccfa	cmppd xmm1,xmm4,0xfa
+660fc217a4	cmppd xmm2,xmmword ptr[edi],0xa4
+67660fc2681600	cmppd xmm5,xmmword ptr[bx+si+22],0
+660fc2b88b9c0546ac	cmppd xmm7,xmmword ptr[eax+1174772875],0xac
+0fc2c203	cmpps xmm0,xmm2,3
+0fc2ee9a	cmpps xmm5,xmm6,0x9a
+0fc2ff7f	cmpps xmm7,xmm7,0x7f
 a6	cmpsb
 a7	cmpsd
+f20fc24cff717d	cmpsd xmm1,qword ptr[edi+edi*8+113],0x7d
+f20fc213ff	cmpsd xmm2,qword ptr[ebx],0xff
+f20fc2d6cb	cmpsd xmm2,xmm6,0xcb
+f20fc27ed3ca	cmpsd xmm7,qword ptr[esi-45],0xca
+f30fc247ff29	cmpss xmm0,dword ptr[edi-1],0x29
+f30fc2cf14	cmpss xmm1,xmm7,0x14
+f30fc2750685	cmpss xmm6,dword ptr[ebp+6],0x85
+f30fc271ff00	cmpss xmm6,dword ptr[ecx-1],0
 66a7	cmpsw
 2e0fb0bf002ec305	cmpxchg byte ptr cs:[edi+96677376],bh
 0fb087a6a40500	cmpxchg byte ptr[edi+369830],al
@@ -276,16 +328,84 @@ a7	cmpsd
 660fb138	cmpxchg word ptr[eax],di
 0fc7493a	cmpxchg8b qword ptr[ecx+58]
 0fc709	cmpxchg8b qword ptr[ecx]
+660f2f79ff	comisd xmm7,qword ptr[ecx-1]
+660f2ff8	comisd xmm7,xmm0
+660f2ffa	comisd xmm7,xmm2
+0f2f4a0a	comiss xmm1,dword ptr[edx+10]
+0f2f570f	comiss xmm2,dword ptr[edi+15]
+0f2ffe	comiss xmm7,xmm6
 0fa2	cpuid
 2e11c0	cs adc eax,eax
+2e660f54d0	cs andpd xmm2,xmm0
 2efec9	cs dec cl
+2e660ff7c5	cs maskmovdqu xmm0,xmm5
+2e0f12f9	cs movhlps xmm7,xmm1
 2ef7e5	cs mul ebp
+2e660f67ee	cs packuswb xmm5,xmm6
+2e660fd4f8	cs paddq xmm7,xmm0
+2e660fe4f8	cs pmulhuw xmm7,xmm0
+2e660fe2c0	cs psrad xmm0,xmm0
 2ec1cfff	cs ror edi,0xff
 2ed0f8	cs sar al,1
 2e66d1f8	cs sar ax,1
 2e18f7	cs sbb bh,dh
 2e0f97c7	cs seta bh
 2e660fc1f9	cs xadd cx,di
+f30fe605afffffff	cvtdq2pd xmm0,qword ptr ds:[0xffffffaf]
+f30fe60400	cvtdq2pd xmm0,qword ptr[eax+eax*1]
+f30fe64813	cvtdq2pd xmm1,qword ptr[eax+19]
+f30fe60c0c	cvtdq2pd xmm1,qword ptr[esp+ecx*1]
+360f5b42d1	cvtdq2ps xmm0,xmmword ptr ss:[edx-47]
+0f5b4004	cvtdq2ps xmm0,xmmword ptr[eax+4]
+0f5bd0	cvtdq2ps xmm2,xmm0
+f20fe600	cvtpd2dq xmm0,xmmword ptr[eax]
+f20fe64a99	cvtpd2dq xmm1,xmmword ptr[edx-103]
+f20fe62f	cvtpd2dq xmm5,xmmword ptr[edi]
+660f5a56f3	cvtpd2ps xmm2,xmmword ptr[esi-13]
+660f5a5899	cvtpd2ps xmm3,xmmword ptr[eax-103]
+660f5a7819	cvtpd2ps xmm7,xmmword ptr[eax+25]
+660f5bc7	cvtps2dq xmm0,xmm7
+660f5b2cff	cvtps2dq xmm5,xmmword ptr[edi+edi*8]
+660f5b3f	cvtps2dq xmm7,xmmword ptr[edi]
+0f5a02	cvtps2pd xmm0,qword ptr[edx]
+0f5a155a000000	cvtps2pd xmm2,qword ptr ds:[0x5a]
+0f5ad8	cvtps2pd xmm3,xmm0
+0f5a3f	cvtps2pd xmm7,qword ptr[edi]
+f20f2d01	cvtsd2si eax,qword ptr[ecx]
+f20f2dc0	cvtsd2si eax,xmm0
+f20f2dc7	cvtsd2si eax,xmm7
+f20f2d3b	cvtsd2si edi,qword ptr[ebx]
+f20f5ac0	cvtsd2ss xmm0,xmm0
+f20f5ac7	cvtsd2ss xmm0,xmm7
+f20f5adf	cvtsd2ss xmm3,xmm7
+f20f2ac4	cvtsi2sd xmm0,esp
+f20f2a0f	cvtsi2sd xmm1,dword ptr[edi]
+f20f2a51ff	cvtsi2sd xmm2,dword ptr[ecx-1]
+f20f2a7f34	cvtsi2sd xmm7,dword ptr[edi+52]
+f30f2a059ec50500	cvtsi2ss xmm0,dword ptr ds:[0x5c59e]
+f30f2ad3	cvtsi2ss xmm2,ebx
+f30f2a38	cvtsi2ss xmm7,dword ptr[eax]
+f30f2abe00ffffff	cvtsi2ss xmm7,dword ptr[esi-256]
+f30f5a03	cvtss2sd xmm0,dword ptr[ebx]
+f30f5a08	cvtss2sd xmm1,dword ptr[eax]
+f30f5ad6	cvtss2sd xmm2,xmm6
+f30f2dc0	cvtss2si eax,xmm0
+f30f2dd8	cvtss2si ebx,xmm0
+f30f2d79ff	cvtss2si edi,dword ptr[ecx-1]
+f30f2d7027	cvtss2si esi,dword ptr[eax+39]
+660fe611	cvttpd2dq xmm2,xmmword ptr[ecx]
+660fe6ee	cvttpd2dq xmm5,xmm6
+660fe67065	cvttpd2dq xmm6,xmmword ptr[eax+101]
+660fe63f	cvttpd2dq xmm7,xmmword ptr[edi]
+f30f5b0f	cvttps2dq xmm1,xmmword ptr[edi]
+f30f5b7892	cvttps2dq xmm7,xmmword ptr[eax-110]
+f20f2c01	cvttsd2si eax,qword ptr[ecx]
+f20f2c4797	cvttsd2si eax,qword ptr[edi-105]
+f20f2cc0	cvttsd2si eax,xmm0
+f30f2c00	cvttss2si eax,dword ptr[eax]
+f30f2cc6	cvttss2si eax,xmm6
+f30f2c3f	cvttss2si edi,dword ptr[edi]
+f30f2ca40560050000	cvttss2si esp,dword ptr[ebp+eax*1+1376]
 6699	cwd
 98	cwde
 27	daa
@@ -319,6 +439,19 @@ f632	div byte ptr[edx]
 65f737	div dword ptr gs:[edi]
 f730	div dword ptr[eax]
 f7f6	div esi
+660f5ec0	divpd xmm0,xmm0
+660f5e8841ffffff	divpd xmm1,xmmword ptr[eax-191]
+660f5e10	divpd xmm2,xmmword ptr[eax]
+36660f5e60d9	divpd xmm4,xmmword ptr ss:[eax-39]
+0f5ecf	divps xmm1,xmm7
+360f5e0f	divps xmm1,xmmword ptr ss:[edi]
+0f5e3f	divps xmm7,xmmword ptr[edi]
+f20f5e4257	divsd xmm0,qword ptr[edx+87]
+f20f5eff	divsd xmm7,xmm7
+f30f5e87057c1126	divss xmm0,dword ptr[edi+638680069]
+f30f5e4407aa	divss xmm0,dword ptr[edi+eax*1-86]
+f30f5e06	divss xmm0,dword ptr[esi]
+f30f5eea	divss xmm5,xmm2
 3e11c7	ds adc edi,eax
 3e0fabc7	ds bts edi,eax
 3e0f4fc0	ds cmovg eax,eax
@@ -326,10 +459,15 @@ f7f6	div esi
 3e0f4bd7	ds cmovnp edx,edi
 3e83fdb7	ds cmp ebp,-73
 3ead	ds lodsd
+3e660f6fc8	ds movdqa xmm1,xmm0
 3ef7e0	ds mul eax
 3ef7de	ds neg esi
+3e660f74c2	ds pcmpeqb xmm0,xmm2
+3e660ffbd7	ds psubq xmm2,xmm7
+3e660f6cf1	ds punpcklqdq xmm6,xmm1
 3e66d3c7	ds rol di,cl
 3e0f9cc1	ds setl cl
+3e0f2eff	ds ucomiss xmm7,xmm7
 3e30f8	ds xor al,bh
 f30f1efb	endbr32
 f30f1efa	endbr64
@@ -338,23 +476,34 @@ c83f0c0c	enter 0xc3f,0xc
 2680d700	es adc bh,0
 260fbaef01	es bts edi,1
 26ffd7	es call edi
+260f5bc6	es cvtdq2ps xmm0,xmm6
 2688c0	es mov al,al
 266e	es outsb
+26660fddd6	es paddusw xmm2,xmm6
+26660ff4d2	es pmuludq xmm2,xmm2
+26660fe8fb	es psubsb xmm7,xmm3
+26660f68e8	es punpckhbw xmm5,xmm0
+26660f60c0	es punpcklbw xmm0,xmm0
 26d0c0	es rol al,1
 2618e8	es sbb al,ch
+260f15ed	es unpckhps xmm5,xmm5
 646601f8	fs add ax,di
 646621fe	fs and si,di
 640f40f8	fs cmovo edi,eax
 640f4afb	fs cmovp edi,ebx
 64a4	fs movsb
 64a5	fs movsd
+64660f63c5	fs packsswb xmm0,xmm5
+64660ff1c8	fs psllw xmm1,xmm0
 6419c1	fs sbb ecx,eax
 640f00c7	fs sldt edi
+64660f15c0	fs unpckhpd xmm0,xmm0
 9b	fwait
 6520f0	gs and al,dh
 65fece	gs dec dh
 65f6f8	gs idiv al
 656f	gs outsd
+65660f69c7	gs punpckhwd xmm0,xmm7
 65d2c8	gs ror al,cl
 65d0fa	gs sar dl,1
 650f96c0	gs setbe al
@@ -561,6 +710,10 @@ ff29	jmp fword ptr[ecx]
 7800	js 2
 7803	js 5
 9f	lahf
+2e0fae17	ldmxcsr dword ptr cs:[edi]
+0fae90ff8a0000	ldmxcsr dword ptr[eax+35583]
+0fae10	ldmxcsr dword ptr[eax]
+0fae17	ldmxcsr dword ptr[edi]
 66c509	lds cx,dword ptr[ecx]
 66c57f72	lds di,dword ptr[edi+114]
 66c57aff	lds di,dword ptr[edx-1]
@@ -580,6 +733,7 @@ c440ff	les eax,fword ptr[eax-1]
 c4413d	les eax,fword ptr[ecx+61]
 c40f	les ecx,fword ptr[edi]
 c420	les esp,fword ptr[eax]
+0faee8	lfence
 67660fb4bf3f03	lfs di,dword ptr[bx+831]
 0fb480f4000000	lfs eax,fword ptr[eax+244]
 650fb40a	lfs ecx,fword ptr gs:[edx]
@@ -629,6 +783,36 @@ e0ff	loopne 1
 0f00d9	ltr cx
 360f009800aded03	ltr word ptr ss:[eax+65907968]
 0f001b	ltr word ptr[ebx]
+660ff7c0	maskmovdqu xmm0,xmm0
+660f5fc3	maxpd xmm0,xmm3
+660f5f8085000000	maxpd xmm0,xmmword ptr[eax+133]
+660f5f81411b0400	maxpd xmm0,xmmword ptr[ecx+269121]
+2e660f5f10	maxpd xmm2,xmmword ptr cs:[eax]
+670f5f668b	maxps xmm4,xmmword ptr[bp-117]
+0f5fe8	maxps xmm5,xmm0
+2e0f5f3b	maxps xmm7,xmmword ptr cs:[ebx]
+360f5f7eff	maxps xmm7,xmmword ptr ss:[esi-1]
+f20f5f02	maxsd xmm0,qword ptr[edx]
+f20f5f38	maxsd xmm7,qword ptr[eax]
+f20f5fba072cb105	maxsd xmm7,qword ptr[edx+95497223]
+f30f5fc6	maxss xmm0,xmm6
+f30f5f708c	maxss xmm6,dword ptr[eax-116]
+f30f5f3a	maxss xmm7,dword ptr[edx]
+f30f5f7e0e	maxss xmm7,dword ptr[esi+14]
+0faef0	mfence
+64660f5d03	minpd xmm0,xmmword ptr fs:[ebx]
+660f5d406e	minpd xmm0,xmmword ptr[eax+110]
+660f5d44bb03	minpd xmm0,xmmword ptr[ebx+edi*4+3]
+660f5db903114f1a	minpd xmm7,xmmword ptr[ecx+441389315]
+0f5d07	minps xmm0,xmmword ptr[edi]
+0f5d02	minps xmm0,xmmword ptr[edx]
+0f5de0	minps xmm4,xmm0
+f20f5d03	minsd xmm0,qword ptr[ebx]
+f20f5dd0	minsd xmm2,xmm0
+f30f5dc7	minss xmm0,xmm7
+f30f5db09b000000	minss xmm6,dword ptr[eax+155]
+f30f5d30	minss xmm6,dword ptr[eax]
+f30f5db8b7a7ffff	minss xmm7,dword ptr[eax-22601]
 b400	mov ah,0
 b000	mov al,0
 b0e5	mov al,0xe5
@@ -696,8 +880,123 @@ be07000000	mov esi,7
 8ed3	mov ss,bx
 8c0400	mov word ptr[eax+eax*1],es
 668900	mov word ptr[eax],ax
+660f28c0	movapd xmm0,xmm0
+660f28c5	movapd xmm0,xmm5
+660f2800	movapd xmm0,xmmword ptr[eax]
+660f2828	movapd xmm5,xmmword ptr[eax]
+660f28f8	movapd xmm7,xmm0
+660f2903	movapd xmmword ptr[ebx],xmm0
+0f2801	movaps xmm0,xmmword ptr[ecx]
+360f284f40	movaps xmm1,xmmword ptr ss:[edi+64]
+360f281506000000	movaps xmm2,xmmword ptr ss:[6]
+0f2828	movaps xmm5,xmmword ptr[eax]
+0f28f8	movaps xmm7,xmm0
+0f2907	movaps xmmword ptr[edi],xmm0
+0f290f	movaps xmmword ptr[edi],xmm1
+0f293f	movaps xmmword ptr[edi],xmm7
+660f7e32	movd dword ptr[edx],xmm6
+660f7e3a	movd dword ptr[edx],xmm7
+660f7ee8	movd eax,xmm5
+660f7ec7	movd edi,xmm0
+64660f6e418b	movd xmm0,dword ptr fs:[ecx-117]
+2e660f6e15ffffffff	movd xmm2,dword ptr cs:[0xffffffff]
+660f6e22	movd xmm4,dword ptr[edx]
+67660f6e3a	movd xmm7,dword ptr[bp+si]
+660f6fcb	movdqa xmm1,xmm3
+2e660f6f17	movdqa xmm2,xmmword ptr cs:[edi]
+660f6f906d5a0500	movdqa xmm2,xmmword ptr[eax+350829]
+660f6f7304	movdqa xmm6,xmmword ptr[ebx+4]
+65660f6f3f	movdqa xmm7,xmmword ptr gs:[edi]
+660f7f88a2470400	movdqa xmmword ptr[eax+280482],xmm1
+660f7f07	movdqa xmmword ptr[edi],xmm0
+f30f6fc0	movdqu xmm0,xmm0
+f30f6fc7	movdqu xmm0,xmm7
+f30f6fd1	movdqu xmm2,xmm1
+f30f6fe8	movdqu xmm5,xmm0
+f30f6ff2	movdqu xmm6,xmm2
+f30f7f00	movdqu xmmword ptr[eax],xmm0
+f30f7f06	movdqu xmmword ptr[esi],xmm0
+0f12e7	movhlps xmm4,xmm7
+0f12fb	movhlps xmm7,xmm3
+67660f1738	movhpd qword ptr[bx+si],xmm7
+660f1738	movhpd qword ptr[eax],xmm7
+660f1727	movhpd qword ptr[edi],xmm4
+660f172f	movhpd qword ptr[edi],xmm5
+660f1600	movhpd xmm0,qword ptr[eax]
+660f160f	movhpd xmm1,qword ptr[edi]
+660f1632	movhpd xmm6,qword ptr[edx]
+0f1790e9f26f03	movhps qword ptr[eax+57668329],xmm2
+0f1720	movhps qword ptr[eax],xmm4
+0f1738	movhps qword ptr[eax],xmm7
+0f1712	movhps qword ptr[edx],xmm2
+0f1607	movhps xmm0,qword ptr[edi]
+0f165500	movhps xmm2,qword ptr[ebp+0]
+0f1613	movhps xmm2,qword ptr[ebx]
+0f1630	movhps xmm6,qword ptr[eax]
+0f16cb	movlhps xmm1,xmm3
+0f16d0	movlhps xmm2,xmm0
+0f16d6	movlhps xmm2,xmm6
+0f16f5	movlhps xmm6,xmm5
+26660f130f	movlpd qword ptr es:[edi],xmm1
+660f1328	movlpd qword ptr[eax],xmm5
+660f13b943eb0500	movlpd qword ptr[ecx+387907],xmm7
+660f133f	movlpd qword ptr[edi],xmm7
+660f1200	movlpd xmm0,qword ptr[eax]
+660f1238	movlpd xmm7,qword ptr[eax]
+660f123b	movlpd xmm7,qword ptr[ebx]
+660f123f	movlpd xmm7,qword ptr[edi]
+360f1325ffffffff	movlps qword ptr ss:[0xffffffff],xmm4
+0f135332	movlps qword ptr[ebx+50],xmm2
+0f134fff	movlps qword ptr[edi-1],xmm1
+0f133a	movlps qword ptr[edx],xmm7
+0f120400	movlps xmm0,qword ptr[eax+eax*1]
+0f126213	movlps xmm4,qword ptr[edx+19]
+670f1228	movlps xmm5,qword ptr[bx+si]
+260f1238	movlps xmm7,qword ptr es:[eax]
+660f50e9	movmskpd ebp,xmm1
+660f50ca	movmskpd ecx,xmm2
+660f50f8	movmskpd edi,xmm0
+660f50ff	movmskpd edi,xmm7
+0f50c1	movmskps eax,xmm1
+0f50c7	movmskps eax,xmm7
+0f50cf	movmskps ecx,xmm7
+0f50e0	movmskps esp,xmm0
+64660fe739	movntdq xmmword ptr fs:[ecx],xmm7
+36660fe740b2	movntdq xmmword ptr ss:[eax-78],xmm0
+660fe7ac06648e0300	movntdq xmmword ptr[esi+eax*1+233060],xmm5
+640fc30413	movnti dword ptr fs:[ebx+edx*1],eax
+0fc310	movnti dword ptr[eax],edx
+0fc38200890000	movnti dword ptr[edx+35072],eax
+0fc302	movnti dword ptr[edx],eax
+660f2b00	movntpd xmmword ptr[eax],xmm0
+660f2b28	movntpd xmmword ptr[eax],xmm5
+660f2b3b	movntpd xmmword ptr[ebx],xmm7
+660f2b02	movntpd xmmword ptr[edx],xmm0
+0f2b7031	movntps xmmword ptr[eax+49],xmm6
+0f2b3c4e	movntps xmmword ptr[esi+ecx*2],xmm7
+0f2b06	movntps xmmword ptr[esi],xmm0
+660fd640ff	movq qword ptr[eax-1],xmm0
+660fd600	movq qword ptr[eax],xmm0
+660fd61a	movq qword ptr[edx],xmm3
+f30f7ed1	movq xmm2,xmm1
+f30f7e2a	movq xmm5,qword ptr[edx]
+f30f7e38	movq xmm7,qword ptr[eax]
 a4	movsb
 a5	movsd
+f20f1104ff	movsd qword ptr[edi+edi*8],xmm0
+f20f10c0	movsd xmm0,xmm0
+f20f10c2	movsd xmm0,xmm2
+f20f10da	movsd xmm3,xmm2
+f20f10e7	movsd xmm4,xmm7
+f20f10ff	movsd xmm7,xmm7
+f30f117818	movss dword ptr[eax+24],xmm7
+f30f11515d	movss dword ptr[ecx+93],xmm2
+f30f1101	movss dword ptr[ecx],xmm0
+f30f1102	movss dword ptr[edx],xmm0
+f30f1047ff	movss xmm0,dword ptr[edi-1]
+f30f10a30150f54d	movss xmm4,dword ptr[ebx+1307922433]
+f30f102f	movss xmm5,dword ptr[edi]
+f30f1030	movss xmm6,dword ptr[eax]
 66a5	movsw
 660fbe87ffbb7c03	movsx ax,byte ptr[edi+58506239]
 0fbe18	movsx ebx,byte ptr[eax]
@@ -705,6 +1004,22 @@ a5	movsd
 0fbed7	movsx edx,bh
 0fbfd2	movsx edx,dx
 2e660fbfa055dfffff	movsx sp,word ptr cs:[eax-8363]
+660f1001	movupd xmm0,xmmword ptr[ecx]
+660f10d3	movupd xmm2,xmm3
+660f1021	movupd xmm4,xmmword ptr[ecx]
+660f10fa	movupd xmm7,xmm2
+65660f1142ff	movupd xmmword ptr gs:[edx-1],xmm0
+660f11640569	movupd xmmword ptr[ebp+eax*1+105],xmm4
+660f1139	movupd xmmword ptr[ecx],xmm7
+660f1112	movupd xmmword ptr[edx],xmm2
+0f10c7	movups xmm0,xmm7
+0f1005573fffff	movups xmm0,xmmword ptr ds:[0xffff3f57]
+0f100500c2ffff	movups xmm0,xmmword ptr ds:[0xffffc200]
+0f1044ff3f	movups xmm0,xmmword ptr[edi+edi*8+63]
+0f1044ffff	movups xmm0,xmmword ptr[edi+edi*8-1]
+0f11049b	movups xmmword ptr[ebx+ebx*4],xmm0
+0f1101	movups xmmword ptr[ecx],xmm0
+0f116fe7	movups xmmword ptr[edi-25],xmm5
 660fb6bbd17f0300	movzx di,byte ptr[ebx+229329]
 0fb64063	movzx eax,byte ptr[eax+99]
 0fb707	movzx eax,word ptr[edi]
@@ -719,6 +1034,20 @@ f627	mul byte ptr[edi]
 f622	mul byte ptr[edx]
 f7627a	mul dword ptr[edx+122]
 f722	mul dword ptr[edx]
+660f59c0	mulpd xmm0,xmm0
+36660f594005	mulpd xmm0,xmmword ptr ss:[eax+5]
+660f59f6	mulpd xmm6,xmm6
+0f5907	mulps xmm0,xmmword ptr[edi]
+0f59d7	mulps xmm2,xmm7
+0f5950db	mulps xmm2,xmmword ptr[eax-37]
+f20f5902	mulsd xmm0,qword ptr[edx]
+f20f5906	mulsd xmm0,qword ptr[esi]
+f20f594f07	mulsd xmm1,qword ptr[edi+7]
+f20f593f	mulsd xmm7,qword ptr[edi]
+f30f5902	mulss xmm0,dword ptr[edx]
+f30f590b	mulss xmm1,dword ptr[ebx]
+f30f597a72	mulss xmm7,dword ptr[edx+114]
+f30f59ff	mulss xmm7,xmm7
 f61dc108d504	neg byte ptr ds:[0x4d508c1]
 67f61f	neg byte ptr[bx]
 f61a	neg byte ptr[edx]
@@ -765,6 +1094,13 @@ f7d7	not edi
 09c4	or esp,eax
 6681089fe4	or word ptr[eax],0xe49f
 66810bfff3	or word ptr[ebx],0xf3ff
+660f5610	orpd xmm2,xmmword ptr[eax]
+660f5659a1	orpd xmm3,xmmword ptr[ecx-95]
+660f563f	orpd xmm7,xmmword ptr[edi]
+0f5619	orps xmm3,xmmword ptr[ecx]
+0f56e7	orps xmm4,xmm7
+260f566094	orps xmm4,xmmword ptr es:[eax-108]
+0f563f	orps xmm7,xmmword ptr[edi]
 66e700	out 0,ax
 e614	out 0x14,al
 e736	out 0x36,eax
@@ -778,7 +1114,124 @@ ef	out dx,eax
 6e	outsb
 6f	outsd
 666f	outsw
+660f6b13	packssdw xmm2,xmmword ptr[ebx]
+660f6b5725	packssdw xmm2,xmmword ptr[edi+37]
+36660f6b28	packssdw xmm5,xmmword ptr ss:[eax]
+660f6bf8	packssdw xmm7,xmm0
+660f63c6	packsswb xmm0,xmm6
+660f63d9	packsswb xmm3,xmm1
+660f67f9	packuswb xmm7,xmm1
+660f673b	packuswb xmm7,xmmword ptr[ebx]
+660f6739	packuswb xmm7,xmmword ptr[ecx]
+660ffcc3	paddb xmm0,xmm3
+660ffc428a	paddb xmm0,xmmword ptr[edx-118]
+660ffccb	paddb xmm1,xmm3
+660ffc5007	paddb xmm2,xmmword ptr[eax+7]
+67660ffe00	paddd xmm0,xmmword ptr[bx+si]
+660ffe02	paddd xmm0,xmmword ptr[edx]
+660ffe09	paddd xmm1,xmmword ptr[ecx]
+36660ffe37	paddd xmm6,xmmword ptr ss:[edi]
+660fd4c7	paddq xmm0,xmm7
+660fd417	paddq xmm2,xmmword ptr[edi]
+660fd420	paddq xmm4,xmmword ptr[eax]
+660fec03	paddsb xmm0,xmmword ptr[ebx]
+36660fec21	paddsb xmm4,xmmword ptr ss:[ecx]
+660fec76f6	paddsb xmm6,xmmword ptr[esi-10]
+660fec7a81	paddsb xmm7,xmmword ptr[edx-127]
+660fedc1	paddsw xmm0,xmm1
+660fedd0	paddsw xmm2,xmm0
+660feda051c51690	paddsw xmm4,xmmword ptr[eax-1877555887]
+660fede8	paddsw xmm5,xmm0
+64660fdc0463	paddusb xmm0,xmmword ptr fs:[ebx+eiz*2]
+660fdce7	paddusb xmm4,xmm7
+65660fdca2ff4c0000	paddusb xmm4,xmmword ptr gs:[edx+19711]
+660fdc7bff	paddusb xmm7,xmmword ptr[ebx-1]
+660fdd87ff320000	paddusw xmm0,xmmword ptr[edi+13055]
+660fdd02	paddusw xmm0,xmmword ptr[edx]
+660fdd4bff	paddusw xmm1,xmmword ptr[ebx-1]
+660ffd07	paddw xmm0,xmmword ptr[edi]
+660ffd571f	paddw xmm2,xmmword ptr[edi+31]
+660ffd57e5	paddw xmm2,xmmword ptr[edi-27]
+660ffdff	paddw xmm7,xmm7
+2e660fdb57bc	pand xmm2,xmmword ptr cs:[edi-68]
+660fdb21	pand xmm4,xmmword ptr[ecx]
+660fdbafee510300	pand xmm5,xmmword ptr[edi+217582]
+660fdf02	pandn xmm0,xmmword ptr[edx]
+660fdff0	pandn xmm6,xmm0
+660fdf79c4	pandn xmm7,xmmword ptr[ecx-60]
 f390	pause
+660fe05456bb	pavgb xmm2,xmmword ptr[esi+edx*2-69]
+660fe020	pavgb xmm4,xmmword ptr[eax]
+660fe0f0	pavgb xmm6,xmm0
+660fe3c7	pavgw xmm0,xmm7
+660fe303	pavgw xmm0,xmmword ptr[ebx]
+660fe301	pavgw xmm0,xmmword ptr[ecx]
+660fe348ff	pavgw xmm1,xmmword ptr[eax-1]
+660f74d7	pcmpeqb xmm2,xmm7
+26660f747f05	pcmpeqb xmm7,xmmword ptr es:[edi+5]
+660f74bc8effffff00	pcmpeqb xmm7,xmmword ptr[esi+ecx*4+16777215]
+65660f7603	pcmpeqd xmm0,xmmword ptr gs:[ebx]
+660f764052	pcmpeqd xmm0,xmmword ptr[eax+82]
+660f768895000000	pcmpeqd xmm1,xmmword ptr[eax+149]
+660f76b8ffef828e	pcmpeqd xmm7,xmmword ptr[eax-1904021505]
+36660f7540e3	pcmpeqw xmm0,xmmword ptr ss:[eax-29]
+660f7500	pcmpeqw xmm0,xmmword ptr[eax]
+660f7587053381e2	pcmpeqw xmm0,xmmword ptr[edi-494849275]
+660f64c3	pcmpgtb xmm0,xmm3
+660f6400	pcmpgtb xmm0,xmmword ptr[eax]
+660f640a	pcmpgtb xmm1,xmmword ptr[edx]
+67660f6450b8	pcmpgtb xmm2,xmmword ptr[bx+si-72]
+660f664500	pcmpgtd xmm0,xmmword ptr[ebp+0]
+660f66c8	pcmpgtd xmm1,xmm0
+660f660f	pcmpgtd xmm1,xmmword ptr[edi]
+67660f6630	pcmpgtd xmm6,xmmword ptr[bx+si]
+660f6501	pcmpgtw xmm0,xmmword ptr[ecx]
+660f654766	pcmpgtw xmm0,xmmword ptr[edi+102]
+660f655003	pcmpgtw xmm2,xmmword ptr[eax+3]
+660f653f	pcmpgtw xmm7,xmmword ptr[edi]
+660fc5ea00	pextrw ebp,xmm2,0
+660fc5f8ff	pextrw edi,xmm0,0xff
+660fc5ff07	pextrw edi,xmm7,7
+660fc5f70e	pextrw esi,xmm7,0xe
+660fc4c145	pinsrw xmm0,ecx,0x45
+660fc4d61f	pinsrw xmm2,esi,0x1f
+660fc4557200	pinsrw xmm2,word ptr[ebp+114],0
+660fc47f02ff	pinsrw xmm7,word ptr[edi+2],0xff
+36660ff540df	pmaddwd xmm0,xmmword ptr ss:[eax-33]
+660ff58391000000	pmaddwd xmm0,xmmword ptr[ebx+145]
+67660ff527	pmaddwd xmm4,xmmword ptr[bx]
+660fee50f8	pmaxsw xmm2,xmmword ptr[eax-8]
+660feee0	pmaxsw xmm4,xmm0
+660feee1	pmaxsw xmm4,xmm1
+67660fee38	pmaxsw xmm7,xmmword ptr[bx+si]
+660fdec0	pmaxub xmm0,xmm0
+660fde09	pmaxub xmm1,xmmword ptr[ecx]
+660fdeff	pmaxub xmm7,xmm7
+660fde38	pmaxub xmm7,xmmword ptr[eax]
+660feac0	pminsw xmm0,xmm0
+660fea05fffb0000	pminsw xmm0,xmmword ptr ds:[0xfbff]
+660fea4237	pminsw xmm0,xmmword ptr[edx+55]
+660feaf8	pminsw xmm7,xmm0
+660fdac0	pminub xmm0,xmm0
+660fda42ff	pminub xmm0,xmmword ptr[edx-1]
+660fdae0	pminub xmm4,xmm0
+660fda3b	pminub xmm7,xmmword ptr[ebx]
+660fd7c2	pmovmskb eax,xmm2
+660fd7c7	pmovmskb eax,xmm7
+660fd7fa	pmovmskb edi,xmm2
+660fd7d4	pmovmskb edx,xmm4
+660fe401	pmulhuw xmm0,xmmword ptr[ecx]
+660fe4cf	pmulhuw xmm1,xmm7
+660fe43b	pmulhuw xmm7,xmmword ptr[ebx]
+660fe5c2	pmulhw xmm0,xmm2
+660fe507	pmulhw xmm0,xmmword ptr[edi]
+660fe5d1	pmulhw xmm2,xmm1
+660fd589529d0400	pmullw xmm1,xmmword ptr[ecx+302418]
+660fd56006	pmullw xmm4,xmmword ptr[eax+6]
+660fd56101	pmullw xmm4,xmmword ptr[ecx+1]
+660fd5ba00a7ffff	pmullw xmm7,xmmword ptr[edx-22784]
+660ff402	pmuludq xmm0,xmmword ptr[edx]
+660ff439	pmuludq xmm7,xmmword ptr[ecx]
 665f	pop di
 1f	pop ds
 8f00	pop dword ptr[eax]
@@ -791,6 +1244,162 @@ f390	pause
 668f4761	pop word ptr[edi+97]
 61	popa
 9d	popf
+660feb00	por xmm0,xmmword ptr[eax]
+660feb07	por xmm0,xmmword ptr[edi]
+660febfc	por xmm7,xmm4
+660febbf4f5d0400	por xmm7,xmmword ptr[edi+286031]
+640f1801	prefetchnta byte ptr fs:[ecx]
+0f1801	prefetchnta byte ptr[ecx]
+0f1807	prefetchnta byte ptr[edi]
+0f1808	prefetcht0 byte ptr[eax]
+0f1809	prefetcht0 byte ptr[ecx]
+0f188fff442003	prefetcht0 byte ptr[edi+52446463]
+0f188e74a00400	prefetcht0 byte ptr[esi+303220]
+260f18900076fb04	prefetcht1 byte ptr es:[eax+83588608]
+0f185706	prefetcht1 byte ptr[edi+6]
+0f1817	prefetcht1 byte ptr[edi]
+0f1818	prefetcht2 byte ptr[eax]
+0f1819	prefetcht2 byte ptr[ecx]
+0f181f	prefetcht2 byte ptr[edi]
+36660ff608	psadbw xmm1,xmmword ptr ss:[eax]
+660ff6e8	psadbw xmm5,xmm0
+660ff6f8	psadbw xmm7,xmm0
+660ff67f41	psadbw xmm7,xmmword ptr[edi+65]
+660f70d0bb	pshufd xmm2,xmm0,0xbb
+660f705126ff	pshufd xmm2,xmmword ptr[ecx+38],0xff
+660f70176f	pshufd xmm2,xmmword ptr[edi],0x6f
+36660f703900	pshufd xmm7,xmmword ptr ss:[ecx],0
+f30f700706	pshufhw xmm0,xmmword ptr[edi],6
+f30f70f9d5	pshufhw xmm7,xmm1,0xd5
+f30f707b0100	pshufhw xmm7,xmmword ptr[ebx+1],0
+f20f7000e5	pshuflw xmm0,xmmword ptr[eax],0xe5
+f20f70cb00	pshuflw xmm1,xmm3,0
+f20f70fbff	pshuflw xmm7,xmm3,0xff
+f20f703e31	pshuflw xmm7,xmmword ptr[esi],0x31
+660ff20551ffffff	pslld xmm0,xmmword ptr ds:[0xffffff51]
+660ff200	pslld xmm0,xmmword ptr[eax]
+660f72f1ff	pslld xmm1,0xff
+660ff208	pslld xmm1,xmmword ptr[eax]
+660f72f200	pslld xmm2,0
+660f72f29e	pslld xmm2,0x9e
+660ff2a800756a04	pslld xmm5,xmmword ptr[eax+74085632]
+660f72f7ff	pslld xmm7,0xff
+660f73fa07	pslldq xmm2,7
+660f73fb00	pslldq xmm3,0
+660f73ffff	pslldq xmm7,0xff
+660f73ff07	pslldq xmm7,7
+660f73f060	psllq xmm0,0x60
+660f73f0fb	psllq xmm0,0xfb
+660ff306	psllq xmm0,xmmword ptr[esi]
+660f73f100	psllq xmm1,0
+660ff3d0	psllq xmm2,xmm0
+660f73f64c	psllq xmm6,0x4c
+660ff3f8	psllq xmm7,xmm0
+660ff339	psllq xmm7,xmmword ptr[ecx]
+660ff101	psllw xmm0,xmmword ptr[ecx]
+660ff1151a040000	psllw xmm2,xmmword ptr ds:[0x41a]
+660f71f300	psllw xmm3,0
+660f71f398	psllw xmm3,0x98
+660f71f5f3	psllw xmm5,0xf3
+65660ff16d06	psllw xmm5,xmmword ptr gs:[ebp+6]
+660f71f700	psllw xmm7,0
+660fe20a	psrad xmm1,xmmword ptr[edx]
+660f72e26b	psrad xmm2,0x6b
+660f72e500	psrad xmm5,0
+660fe2eb	psrad xmm5,xmm3
+660fe22f	psrad xmm5,xmmword ptr[edi]
+660f72e700	psrad xmm7,0
+660f72e7ee	psrad xmm7,0xee
+660f71e0ff	psraw xmm0,0xff
+660f71e006	psraw xmm0,6
+660f71e10a	psraw xmm1,0xa
+660f71e1c6	psraw xmm1,0xc6
+26660fe1582e	psraw xmm3,xmmword ptr es:[eax+46]
+660fe1af026a1305	psraw xmm5,xmmword ptr[edi+85158402]
+660fe138	psraw xmm7,xmmword ptr[eax]
+660fe17952	psraw xmm7,xmmword ptr[ecx+82]
+660f72d000	psrld xmm0,0
+660f72d0ff	psrld xmm0,0xff
+660fd2c1	psrld xmm0,xmm1
+660fd2c6	psrld xmm0,xmm6
+660f72d6b0	psrld xmm6,0xb0
+660f72d701	psrld xmm7,1
+660fd2fb	psrld xmm7,xmm3
+660fd23f	psrld xmm7,xmmword ptr[edi]
+660f73d967	psrldq xmm1,0x67
+660f73d90f	psrldq xmm1,0xf
+660f73da02	psrldq xmm2,2
+660f73df7d	psrldq xmm7,0x7d
+660fd3c1	psrlq xmm0,xmm1
+26660fd301	psrlq xmm0,xmmword ptr es:[ecx]
+660fd301	psrlq xmm0,xmmword ptr[ecx]
+660fd307	psrlq xmm0,xmmword ptr[edi]
+660f73d403	psrlq xmm4,3
+660f73d700	psrlq xmm7,0
+660f73d75d	psrlq xmm7,0x5d
+660f73d7ff	psrlq xmm7,0xff
+660f71d000	psrlw xmm0,0
+660fd1d2	psrlw xmm2,xmm2
+660fd11f	psrlw xmm3,xmmword ptr[edi]
+660f71d4d4	psrlw xmm4,0xd4
+660f71d700	psrlw xmm7,0
+660f71d717	psrlw xmm7,0x17
+660fd1f8	psrlw xmm7,xmm0
+660fd1b865240300	psrlw xmm7,xmmword ptr[eax+205925]
+660ff8c7	psubb xmm0,xmm7
+660ff84512	psubb xmm0,xmmword ptr[ebp+18]
+660ff812	psubb xmm2,xmmword ptr[edx]
+660ff87822	psubb xmm7,xmmword ptr[eax+34]
+660ffa03	psubd xmm0,xmmword ptr[ebx]
+660ffa07	psubd xmm0,xmmword ptr[edi]
+660ffae7	psubd xmm4,xmm7
+660ffa32	psubd xmm6,xmmword ptr[edx]
+65660ffb419e	psubq xmm0,xmmword ptr gs:[ecx-98]
+26660ffb4fff	psubq xmm1,xmmword ptr es:[edi-1]
+660ffbeb	psubq xmm5,xmm3
+660fe806	psubsb xmm0,xmmword ptr[esi]
+26660fe82a	psubsb xmm5,xmmword ptr es:[edx]
+660fe83b	psubsb xmm7,xmmword ptr[ebx]
+660fe906	psubsw xmm0,xmmword ptr[esi]
+2e660fe90f	psubsw xmm1,xmmword ptr cs:[edi]
+660fe937	psubsw xmm6,xmmword ptr[edi]
+660fe938	psubsw xmm7,xmmword ptr[eax]
+660fd8c5	psubusb xmm0,xmm5
+660fd800	psubusb xmm0,xmmword ptr[eax]
+660fd808	psubusb xmm1,xmmword ptr[eax]
+660fd8a7ffacbe05	psubusb xmm4,xmmword ptr[edi+96382207]
+660fd9c0	psubusw xmm0,xmm0
+660fd9d0	psubusw xmm2,xmm0
+660fd9da	psubusw xmm3,xmm2
+660fd97803	psubusw xmm7,xmmword ptr[eax+3]
+660ff908	psubw xmm1,xmmword ptr[eax]
+660ff99affff3203	psubw xmm3,xmmword ptr[edx+53673983]
+660f688f1e57c004	punpckhbw xmm1,xmmword ptr[edi+79714078]
+660f68ff	punpckhbw xmm7,xmm7
+660f683b	punpckhbw xmm7,xmmword ptr[ebx]
+660f6a4601	punpckhdq xmm0,xmmword ptr[esi+1]
+660f6a7601	punpckhdq xmm6,xmmword ptr[esi+1]
+660f6a39	punpckhdq xmm7,xmmword ptr[ecx]
+660f6d00	punpckhqdq xmm0,xmmword ptr[eax]
+660f6d17	punpckhqdq xmm2,xmmword ptr[edi]
+660f6df9	punpckhqdq xmm7,xmm1
+660f6900	punpckhwd xmm0,xmmword ptr[eax]
+67660f6915	punpckhwd xmm2,xmmword ptr[di]
+660f69fd	punpckhwd xmm7,xmm5
+660f6000	punpcklbw xmm0,xmmword ptr[eax]
+660f60d2	punpcklbw xmm2,xmm2
+660f60d4	punpcklbw xmm2,xmm4
+660f62cf	punpckldq xmm1,xmm7
+660f622a	punpckldq xmm5,xmmword ptr[edx]
+660f62f4	punpckldq xmm6,xmm4
+660f627fff	punpckldq xmm7,xmmword ptr[edi-1]
+660f6c00	punpcklqdq xmm0,xmmword ptr[eax]
+660f6c01	punpcklqdq xmm0,xmmword ptr[ecx]
+660f6c5688	punpcklqdq xmm2,xmmword ptr[esi-120]
+660f61c5	punpcklwd xmm0,xmm5
+64660f6142a4	punpcklwd xmm0,xmmword ptr fs:[edx-92]
+36660f619e2e8e8a86	punpcklwd xmm3,xmmword ptr ss:[esi-2037739986]
+67660f613f	punpcklwd xmm7,xmmword ptr[bx]
 6a99	push -103
 6a00	push 0
 68ffc70000	push 0xc7ff
@@ -810,6 +1419,9 @@ f390	pause
 6466ffb1ccb74c05	push word ptr fs:[ecx+88913868]
 60	pusha
 9c	pushf
+660fef8218450300	pxor xmm0,xmmword ptr[edx+214296]
+64660fef5a9e	pxor xmm3,xmmword ptr fs:[edx-98]
+660fef39	pxor xmm7,xmmword ptr[ecx]
 c0d0bb	rcl al,0xbb
 c0d0c0	rcl al,0xc0
 d0d0	rcl al,1
@@ -832,6 +1444,13 @@ d3d2	rcl edx,cl
 d1d4	rcl esp,1
 66d11597646904	rcl word ptr ds:[0x4696497],1
 6566c11006	rcl word ptr gs:[eax],6
+0f538895b75604	rcpps xmm1,xmmword ptr[eax+72791957]
+0f53d0	rcpps xmm2,xmm0
+0f533f	rcpps xmm7,xmmword ptr[edi]
+f30f53cf	rcpss xmm1,xmm7
+f30f53508d	rcpss xmm2,dword ptr[eax-115]
+f30f5397e7260300	rcpss xmm2,dword ptr[edi+206567]
+f30f5337	rcpss xmm6,dword ptr[edi]
 c0df82	rcr bh,0x82
 d2db	rcr bl,cl
 67d01d	rcr byte ptr[di],1
@@ -904,6 +1523,13 @@ d108	ror dword ptr[eax],1
 d38f01efec05	ror dword ptr[edi+99413761],cl
 2e66d108	ror word ptr cs:[eax],1
 66c10ab8	ror word ptr[edx],0xb8
+0f52c6	rsqrtps xmm0,xmm6
+0f5206	rsqrtps xmm0,xmmword ptr[esi]
+0f5210	rsqrtps xmm2,xmmword ptr[eax]
+0f5238	rsqrtps xmm7,xmmword ptr[eax]
+f30f5209	rsqrtss xmm1,dword ptr[ecx]
+f30f52c8	rsqrtss xmm1,xmm0
+f30f52d8	rsqrtss xmm3,xmm0
 9e	sahf
 64d03f	sar byte ptr fs:[edi],1
 36d238	sar byte ptr ss:[eax],cl
@@ -1072,6 +1698,14 @@ d3e9	shr ecx,cl
 0fad0400	shrd dword ptr[eax+eax*1],eax,cl
 0fac0206	shrd dword ptr[edx],eax,6
 660fad3f	shrd word ptr[edi],di,cl
+660fc6c024	shufpd xmm0,xmm0,0x24
+660fc60893	shufpd xmm1,xmmword ptr[eax],0x93
+660fc60bc4	shufpd xmm1,xmmword ptr[ebx],0xc4
+660fc63200	shufpd xmm6,xmmword ptr[edx],0
+0fc6058c89d8ec00	shufps xmm0,xmmword ptr ds:[0xecd8898c],0
+0fc6091e	shufps xmm1,xmmword ptr[ecx],0x1e
+0fc62101	shufps xmm4,xmmword ptr[ecx],1
+0fc6791777	shufps xmm7,xmmword ptr[ecx+23],0x77
 0f0108	sidt [eax]
 0f010d4eca0400	sidt ds:[0x4ca4e]
 0f000569af0400	sldt word ptr ds:[0x4af69]
@@ -1079,8 +1713,24 @@ d3e9	shr ecx,cl
 360f0000	sldt word ptr ss:[eax]
 360f016203	smsw word ptr ss:[edx+3]
 0f0120	smsw word ptr[eax]
+660f514096	sqrtpd xmm0,xmmword ptr[eax-106]
+36660f513dffaaffff	sqrtpd xmm7,xmmword ptr ss:[0xffffaaff]
+660f513f	sqrtpd xmm7,xmmword ptr[edi]
+0f518070378d82	sqrtps xmm0,xmmword ptr[eax-2104674448]
+0f51d0	sqrtps xmm2,xmm0
+0f5120	sqrtps xmm4,xmmword ptr[eax]
+0f513c00	sqrtps xmm7,xmmword ptr[eax+eax*1]
+f20f5107	sqrtsd xmm0,qword ptr[edi]
+f20f5131	sqrtsd xmm6,qword ptr[ecx]
+f20f51bb65ffffff	sqrtsd xmm7,qword ptr[ebx-155]
+f30f5148ff	sqrtss xmm1,dword ptr[eax-1]
+f30f516fff	sqrtss xmm5,dword ptr[edi-1]
+f30f5137	sqrtss xmm6,dword ptr[edi]
+360f58fd	ss addps xmm7,xmm5
 3639d2	ss cmp edx,edx
+36660ff7c0	ss maskmovdqu xmm0,xmm0
 3683cef3	ss or esi,-13
+36660fdfc7	ss pandn xmm0,xmm7
 36c1d722	ss rcl edi,0x22
 36c1dd44	ss rcr ebp,0x44
 36d3dc	ss rcr esp,cl
@@ -1092,6 +1742,10 @@ d3e9	shr ecx,cl
 f9	stc
 fd	std
 fb	sti
+0fae1d048e3005	stmxcsr dword ptr ds:[0x5308e04]
+260fae594b	stmxcsr dword ptr es:[ecx+75]
+640fae5fff	stmxcsr dword ptr fs:[edi-1]
+0fae9fec000000	stmxcsr dword ptr[edi+236]
 aa	stosb
 ab	stosd
 66ab	stosw
@@ -1127,6 +1781,18 @@ ab	stosd
 2e6629810dffffff	sub word ptr cs:[ecx-243],ax
 66832d0000000000	sub word ptr ds:[0],0
 662920	sub word ptr[eax],sp
+660f5cc0	subpd xmm0,xmm0
+660f5c03	subpd xmm0,xmmword ptr[ebx]
+660f5cf0	subpd xmm6,xmm0
+660f5c3cc9	subpd xmm7,xmmword ptr[ecx+ecx*8]
+0f5c44d882	subps xmm0,xmmword ptr[eax+ebx*8-126]
+0f5ccf	subps xmm1,xmm7
+360f5c38	subps xmm7,xmmword ptr ss:[eax]
+f20f5c458c	subsd xmm0,qword ptr[ebp-116]
+f30f5c0403	subss xmm0,dword ptr[ebx+eax*1]
+f30f5c41bb	subss xmm0,dword ptr[ecx-69]
+f30f5cc0	subss xmm0,xmm0
+f30f5cc1	subss xmm0,xmm1
 a819	test al,0x19
 a855	test al,0x55
 a8a2	test al,0xa2
@@ -1149,7 +1815,25 @@ a980ffffff	test eax,0xffffff80
 f7c1ff0ffb03	test ecx,0x3fb0fff
 85fc	test esp,edi
 66852d36000000	test word ptr ds:[0x36],bp
+660f2e8000302005	ucomisd xmm0,qword ptr[eax+85995520]
+660f2e0c82	ucomisd xmm1,qword ptr[edx+eax*4]
+64660f2e2f	ucomisd xmm5,qword ptr fs:[edi]
+0f2edf	ucomiss xmm3,xmm7
+0f2e21	ucomiss xmm4,dword ptr[ecx]
+0f2e38	ucomiss xmm7,dword ptr[eax]
 0f0b	ud2
+660f1520	unpckhpd xmm4,xmmword ptr[eax]
+660f157912	unpckhpd xmm7,xmmword ptr[ecx+18]
+660f153f	unpckhpd xmm7,xmmword ptr[edi]
+0f15c5	unpckhps xmm0,xmm5
+0f15ef	unpckhps xmm5,xmm7
+0f156bff	unpckhps xmm5,xmmword ptr[ebx-1]
+660f1402	unpcklpd xmm0,xmmword ptr[edx]
+660f14c8	unpcklpd xmm1,xmm0
+660f144faa	unpcklpd xmm1,xmmword ptr[edi-86]
+660f1497ffadcbe2	unpcklpd xmm2,xmmword ptr[edi-489968129]
+640f140400	unpcklps xmm0,xmmword ptr fs:[eax+eax*1]
+2e0f1411	unpcklps xmm2,xmmword ptr cs:[ecx]
 360f0027	verr word ptr ss:[edi]
 0f0021	verr word ptr[ecx]
 0f0027	verr word ptr[edi]
@@ -1204,3 +1888,9 @@ d7	xlatb
 31c7	xor edi,eax
 6681b3ffcaffffff00	xor word ptr[ebx-13569],0xff
 668333cd	xor word ptr[ebx],-51
+660f57c8	xorpd xmm1,xmm0
+660f57b905030000	xorpd xmm7,xmmword ptr[ecx+773]
+660f577a44	xorpd xmm7,xmmword ptr[edx+68]
+0f570f	xorps xmm1,xmmword ptr[edi]
+640f57b239900500	xorps xmm6,xmmword ptr fs:[edx+364601]
+0f577f02	xorps xmm7,xmmword ptr[edi+2]
