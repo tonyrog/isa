@@ -15,6 +15,10 @@ info() ->
                 [{1, "fflags"},
                  {2, "frm"},
                  {3, "fcsr"},
+                 {8, "vstart"},
+                 {9, "vxsat"},
+                 {10, "vxrm"},
+                 {15, "vcsr"},
                  {256, "sstatus"},
                  {260, "sie"},
                  {261, "stvec"},
@@ -34,7 +38,10 @@ info() ->
                  {836, "mip"},
                  {3072, "cycle"},
                  {3073, "time"},
-                 {3074, "instret"}],
+                 {3074, "instret"},
+                 {3104, "vl"},
+                 {3105, "vtype"},
+                 {3106, "vlenb"}],
             "fence_set" =>
                 [{1, "w"},
                  {2, "r"},
@@ -116,6 +123,23 @@ info() ->
                  {30, "ft10"},
                  {31, "f31"},
                  {31, "ft11"}],
+            "fregc" =>
+                [{0, "f8"},
+                 {0, "fs0"},
+                 {1, "f9"},
+                 {1, "fs1"},
+                 {2, "f10"},
+                 {2, "fa0"},
+                 {3, "f11"},
+                 {3, "fa1"},
+                 {4, "f12"},
+                 {4, "fa2"},
+                 {5, "f13"},
+                 {5, "fa3"},
+                 {6, "f14"},
+                 {6, "fa4"},
+                 {7, "f15"},
+                 {7, "fa5"}],
             "gpr" =>
                 [{0, "x0"},
                  {0, "zero"},
@@ -182,8 +206,149 @@ info() ->
                  {30, "t5"},
                  {31, "x31"},
                  {31, "t6"}],
+            "gprc" =>
+                [{0, "x8"},
+                 {0, "s0"},
+                 {0, "fp"},
+                 {1, "x9"},
+                 {1, "s1"},
+                 {2, "x10"},
+                 {2, "a0"},
+                 {3, "x11"},
+                 {3, "a1"},
+                 {4, "x12"},
+                 {4, "a2"},
+                 {5, "x13"},
+                 {5, "a3"},
+                 {6, "x14"},
+                 {6, "a4"},
+                 {7, "x15"},
+                 {7, "a5"}],
             "rounding" =>
-                [{0, "rne"}, {1, "rtz"}, {2, "rdn"}, {3, "rup"}, {4, "rmm"}]},
+                [{0, "rne"}, {1, "rtz"}, {2, "rdn"}, {3, "rup"}, {4, "rmm"}],
+            "vmask" => [{0, ",v0.t"}, {1, []}],
+            "vreg" =>
+                [{0, "v0"},
+                 {1, "v1"},
+                 {2, "v2"},
+                 {3, "v3"},
+                 {4, "v4"},
+                 {5, "v5"},
+                 {6, "v6"},
+                 {7, "v7"},
+                 {8, "v8"},
+                 {9, "v9"},
+                 {10, "v10"},
+                 {11, "v11"},
+                 {12, "v12"},
+                 {13, "v13"},
+                 {14, "v14"},
+                 {15, "v15"},
+                 {16, "v16"},
+                 {17, "v17"},
+                 {18, "v18"},
+                 {19, "v19"},
+                 {20, "v20"},
+                 {21, "v21"},
+                 {22, "v22"},
+                 {23, "v23"},
+                 {24, "v24"},
+                 {25, "v25"},
+                 {26, "v26"},
+                 {27, "v27"},
+                 {28, "v28"},
+                 {29, "v29"},
+                 {30, "v30"},
+                 {31, "v31"}],
+            "vtypes" =>
+                [{0, "e8,m1,tu,mu"},
+                 {1, "e8,m2,tu,mu"},
+                 {2, "e8,m4,tu,mu"},
+                 {3, "e8,m8,tu,mu"},
+                 {5, "e8,mf8,tu,mu"},
+                 {6, "e8,mf4,tu,mu"},
+                 {7, "e8,mf2,tu,mu"},
+                 {8, "e16,m1,tu,mu"},
+                 {9, "e16,m2,tu,mu"},
+                 {10, "e16,m4,tu,mu"},
+                 {11, "e16,m8,tu,mu"},
+                 {14, "e16,mf4,tu,mu"},
+                 {15, "e16,mf2,tu,mu"},
+                 {16, "e32,m1,tu,mu"},
+                 {17, "e32,m2,tu,mu"},
+                 {18, "e32,m4,tu,mu"},
+                 {19, "e32,m8,tu,mu"},
+                 {23, "e32,mf2,tu,mu"},
+                 {24, "e64,m1,tu,mu"},
+                 {25, "e64,m2,tu,mu"},
+                 {26, "e64,m4,tu,mu"},
+                 {27, "e64,m8,tu,mu"},
+                 {64, "e8,m1,ta,mu"},
+                 {65, "e8,m2,ta,mu"},
+                 {66, "e8,m4,ta,mu"},
+                 {67, "e8,m8,ta,mu"},
+                 {69, "e8,mf8,ta,mu"},
+                 {70, "e8,mf4,ta,mu"},
+                 {71, "e8,mf2,ta,mu"},
+                 {72, "e16,m1,ta,mu"},
+                 {73, "e16,m2,ta,mu"},
+                 {74, "e16,m4,ta,mu"},
+                 {75, "e16,m8,ta,mu"},
+                 {78, "e16,mf4,ta,mu"},
+                 {79, "e16,mf2,ta,mu"},
+                 {80, "e32,m1,ta,mu"},
+                 {81, "e32,m2,ta,mu"},
+                 {82, "e32,m4,ta,mu"},
+                 {83, "e32,m8,ta,mu"},
+                 {87, "e32,mf2,ta,mu"},
+                 {88, "e64,m1,ta,mu"},
+                 {89, "e64,m2,ta,mu"},
+                 {90, "e64,m4,ta,mu"},
+                 {91, "e64,m8,ta,mu"},
+                 {128, "e8,m1,tu,ma"},
+                 {129, "e8,m2,tu,ma"},
+                 {130, "e8,m4,tu,ma"},
+                 {131, "e8,m8,tu,ma"},
+                 {133, "e8,mf8,tu,ma"},
+                 {134, "e8,mf4,tu,ma"},
+                 {135, "e8,mf2,tu,ma"},
+                 {136, "e16,m1,tu,ma"},
+                 {137, "e16,m2,tu,ma"},
+                 {138, "e16,m4,tu,ma"},
+                 {139, "e16,m8,tu,ma"},
+                 {142, "e16,mf4,tu,ma"},
+                 {143, "e16,mf2,tu,ma"},
+                 {144, "e32,m1,tu,ma"},
+                 {145, "e32,m2,tu,ma"},
+                 {146, "e32,m4,tu,ma"},
+                 {147, "e32,m8,tu,ma"},
+                 {151, "e32,mf2,tu,ma"},
+                 {152, "e64,m1,tu,ma"},
+                 {153, "e64,m2,tu,ma"},
+                 {154, "e64,m4,tu,ma"},
+                 {155, "e64,m8,tu,ma"},
+                 {192, "e8,m1,ta,ma"},
+                 {193, "e8,m2,ta,ma"},
+                 {194, "e8,m4,ta,ma"},
+                 {195, "e8,m8,ta,ma"},
+                 {197, "e8,mf8,ta,ma"},
+                 {198, "e8,mf4,ta,ma"},
+                 {199, "e8,mf2,ta,ma"},
+                 {200, "e16,m1,ta,ma"},
+                 {201, "e16,m2,ta,ma"},
+                 {202, "e16,m4,ta,ma"},
+                 {203, "e16,m8,ta,ma"},
+                 {206, "e16,mf4,ta,ma"},
+                 {207, "e16,mf2,ta,ma"},
+                 {208, "e32,m1,ta,ma"},
+                 {209, "e32,m2,ta,ma"},
+                 {210, "e32,m4,ta,ma"},
+                 {211, "e32,m8,ta,ma"},
+                 {215, "e32,mf2,ta,ma"},
+                 {216, "e64,m1,ta,ma"},
+                 {217, "e64,m2,ta,ma"},
+                 {218, "e64,m4,ta,ma"},
+                 {219, "e64,m8,ta,ma"}]},
       pseudos =>
           [{"j", ["offset"], [], [{"jal", [{id, "x0"}, {id, "offset"}]}]},
            {"jal", ["offset"], [], [{"jal", [{id, "ra"}, {id, "offset"}]}]},
@@ -191,11 +356,11 @@ info() ->
             ["rs1"],
             [],
             [{"jalr",
-              [{id, "x0"}, {call, 444, {num, 0, 10, "0"}, [{id, "rs1"}]}]}]},
+              [{id, "x0"}, {call, 447, {num, 0, 10, "0"}, [{id, "rs1"}]}]}]},
            {"ret",
             [], [],
             [{"jalr",
-              [{id, "x0"}, {call, 449, {num, 0, 10, "0"}, [{id, "ra"}]}]}]},
+              [{id, "x0"}, {call, 452, {num, 0, 10, "0"}, [{id, "ra"}]}]}]},
            {"beqz",
             ["rs1", "offset"],
             [],
@@ -242,10 +407,10 @@ info() ->
             [{"addi", [{id, "rd"}, {id, "rs1"}, {num, 0, 10, "0"}]}]},
            {"li",
             ["rd", "imm"],
-            {op, 686, '&&',
-             [{op, 686, '>=',
-               [{id, "imm"}, {op, 686, '-', [{num, 2048, 10, "2048"}]}]},
-              {op, 686, '<', [{id, "imm"}, {num, 2048, 10, "2048"}]}]},
+            {op, 689, '&&',
+             [{op, 689, '>=',
+               [{id, "imm"}, {op, 689, '-', [{num, 2048, 10, "2048"}]}]},
+              {op, 689, '<', [{id, "imm"}, {num, 2048, 10, "2048"}]}]},
             [{"addi", [{id, "rd"}, {id, "x0"}, {id, "imm"}]}]},
            {"nop",
             [], [],
@@ -262,7 +427,7 @@ info() ->
             ["rd", "rs1"],
             [],
             [{"xori",
-              [{id, "rd"}, {id, "rs1"}, {op, 741, '-', [{num, 1, 10, "1"}]}]}]},
+              [{id, "rd"}, {id, "rs1"}, {op, 744, '-', [{num, 1, 10, "1"}]}]}]},
            {"neg",
             ["rd", "rs1"],
             [],
@@ -384,34 +549,34 @@ info() ->
             [],
             [{"lui",
               [{id, "rd"},
-               {op, 2173, '&',
-                [{op, 2173, '>>',
-                  [{op, 2173, '+', [{id, "imm"}, {num, 2048, 16, "800"}]},
+               {op, 2188, '&',
+                [{op, 2188, '>>',
+                  [{op, 2188, '+', [{id, "imm"}, {num, 2048, 16, "800"}]},
                    {num, 12, 10, "12"}]},
                  {num, 1048575, 16, "FFFFF"}]}]},
              {"addi",
               [{id, "rd"},
                {id, "rd"},
-               {call, 2174, {id, "sext"}, [{id, "imm"}, {num, 12, 10, "12"}]}]}]},
+               {call, 2189, {id, "sext"}, [{id, "imm"}, {num, 12, 10, "12"}]}]}]},
            {"la",
             ["rd", "symbol"],
             [],
             [{"auipc",
               [{id, "rd"},
-               {op, 2181, '&',
-                [{op, 2181, '>>',
-                  [{op, 2181, '+',
-                    [{op, 2181, '-', [{id, "symbol"}, {id, "pc"}]},
+               {op, 2196, '&',
+                [{op, 2196, '>>',
+                  [{op, 2196, '+',
+                    [{op, 2196, '-', [{id, "symbol"}, {id, "pc"}]},
                      {num, 2048, 16, "800"}]},
                    {num, 12, 10, "12"}]},
                  {num, 1048575, 16, "FFFFF"}]}]},
              {"addi",
               [{id, "rd"},
                {id, "rd"},
-               {call, 2182,
+               {call, 2197,
                 {id, "sext"},
-                [{op, 2182, '+',
-                  [{op, 2182, '-', [{id, "symbol"}, {id, "pc"}]},
+                [{op, 2197, '+',
+                  [{op, 2197, '-', [{id, "symbol"}, {id, "pc"}]},
                    {num, 4, 10, "4"}]},
                  {num, 12, 10, "12"}]}]}]},
            {"call",
@@ -419,20 +584,20 @@ info() ->
             [],
             [{"auipc",
               [{id, "ra"},
-               {op, 2189, '&',
-                [{op, 2189, '>>',
-                  [{op, 2189, '+',
-                    [{op, 2189, '-', [{id, "symbol"}, {id, "pc"}]},
+               {op, 2204, '&',
+                [{op, 2204, '>>',
+                  [{op, 2204, '+',
+                    [{op, 2204, '-', [{id, "symbol"}, {id, "pc"}]},
                      {num, 2048, 16, "800"}]},
                    {num, 12, 10, "12"}]},
                  {num, 1048575, 16, "FFFFF"}]}]},
              {"jalr",
               [{id, "ra"},
-               {call, 2190,
-                {call, 2190,
+               {call, 2205,
+                {call, 2205,
                  {id, "sext"},
-                 [{op, 2190, '+',
-                   [{op, 2190, '-', [{id, "symbol"}, {id, "pc"}]},
+                 [{op, 2205, '+',
+                   [{op, 2205, '-', [{id, "symbol"}, {id, "pc"}]},
                     {num, 4, 10, "4"}]},
                   {num, 12, 10, "12"}]},
                 [{id, "ra"}]}]}]},
@@ -441,23 +606,148 @@ info() ->
             [],
             [{"auipc",
               [{id, "t1"},
-               {op, 2197, '&',
-                [{op, 2197, '>>',
-                  [{op, 2197, '+',
-                    [{op, 2197, '-', [{id, "symbol"}, {id, "pc"}]},
+               {op, 2212, '&',
+                [{op, 2212, '>>',
+                  [{op, 2212, '+',
+                    [{op, 2212, '-', [{id, "symbol"}, {id, "pc"}]},
                      {num, 2048, 16, "800"}]},
                    {num, 12, 10, "12"}]},
                  {num, 1048575, 16, "FFFFF"}]}]},
              {"jalr",
               [{id, "x0"},
-               {call, 2198,
-                {call, 2198,
+               {call, 2213,
+                {call, 2213,
                  {id, "sext"},
-                 [{op, 2198, '+',
-                   [{op, 2198, '-', [{id, "symbol"}, {id, "pc"}]},
+                 [{op, 2213, '+',
+                   [{op, 2213, '-', [{id, "symbol"}, {id, "pc"}]},
                     {num, 4, 10, "4"}]},
                   {num, 12, 10, "12"}]},
-                [{id, "t1"}]}]}]}],
+                [{id, "t1"}]}]}]},
+           {"vneg.v",
+            ["vd", "vs"],
+            [],
+            [{"vrsub.vx", [{id, "vd"}, {id, "vs"}, {id, "x0"}]}]},
+           {"vneg.v",
+            ["vd", "vs", "m"],
+            [],
+            [{"vrsub.vx", [{id, "vd"}, {id, "vs"}, {id, "x0"}, {id, "m"}]}]},
+           {"vnot.v",
+            ["vd", "vs"],
+            [],
+            [{"vxor.vi",
+              [{id, "vd"}, {id, "vs"}, {op, 7875, '-', [{num, 1, 10, "1"}]}]}]},
+           {"vnot.v",
+            ["vd", "vs", "m"],
+            [],
+            [{"vxor.vi",
+              [{id, "vd"},
+               {id, "vs"},
+               {op, 7879, '-', [{num, 1, 10, "1"}]},
+               {id, "m"}]}]},
+           {"vfneg.v",
+            ["vd", "vs"],
+            [],
+            [{"vfsgnjn.vv", [{id, "vd"}, {id, "vs"}, {id, "vs"}]}]},
+           {"vfneg.v",
+            ["vd", "vs", "m"],
+            [],
+            [{"vfsgnjn.vv", [{id, "vd"}, {id, "vs"}, {id, "vs"}, {id, "m"}]}]},
+           {"vfabs.v",
+            ["vd", "vs"],
+            [],
+            [{"vfsgnjx.vv", [{id, "vd"}, {id, "vs"}, {id, "vs"}]}]},
+           {"vfabs.v",
+            ["vd", "vs", "m"],
+            [],
+            [{"vfsgnjx.vv", [{id, "vd"}, {id, "vs"}, {id, "vs"}, {id, "m"}]}]},
+           {"vwcvt.x.x.v",
+            ["vd", "vs"],
+            [],
+            [{"vwadd.vx", [{id, "vd"}, {id, "vs"}, {id, "x0"}]}]},
+           {"vwcvt.x.x.v",
+            ["vd", "vs", "m"],
+            [],
+            [{"vwadd.vx", [{id, "vd"}, {id, "vs"}, {id, "x0"}, {id, "m"}]}]},
+           {"vwcvtu.x.x.v",
+            ["vd", "vs"],
+            [],
+            [{"vwaddu.vx", [{id, "vd"}, {id, "vs"}, {id, "x0"}]}]},
+           {"vwcvtu.x.x.v",
+            ["vd", "vs", "m"],
+            [],
+            [{"vwaddu.vx", [{id, "vd"}, {id, "vs"}, {id, "x0"}, {id, "m"}]}]},
+           {"vncvt.x.x.w",
+            ["vd", "vs"],
+            [],
+            [{"vnsrl.wx", [{id, "vd"}, {id, "vs"}, {id, "x0"}]}]},
+           {"vncvt.x.x.w",
+            ["vd", "vs", "m"],
+            [],
+            [{"vnsrl.wx", [{id, "vd"}, {id, "vs"}, {id, "x0"}, {id, "m"}]}]},
+           {"vmsgt.vv",
+            ["vd", "va", "vb"],
+            [],
+            [{"vmslt.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}]}]},
+           {"vmsgt.vv",
+            ["vd", "va", "vb", "m"],
+            [],
+            [{"vmslt.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}, {id, "m"}]}]},
+           {"vmsgtu.vv",
+            ["vd", "va", "vb"],
+            [],
+            [{"vmsltu.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}]}]},
+           {"vmsgtu.vv",
+            ["vd", "va", "vb", "m"],
+            [],
+            [{"vmsltu.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}, {id, "m"}]}]},
+           {"vmsge.vv",
+            ["vd", "va", "vb"],
+            [],
+            [{"vmsle.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}]}]},
+           {"vmsge.vv",
+            ["vd", "va", "vb", "m"],
+            [],
+            [{"vmsle.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}, {id, "m"}]}]},
+           {"vmsgeu.vv",
+            ["vd", "va", "vb"],
+            [],
+            [{"vmsleu.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}]}]},
+           {"vmsgeu.vv",
+            ["vd", "va", "vb", "m"],
+            [],
+            [{"vmsleu.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}, {id, "m"}]}]},
+           {"vmfgt.vv",
+            ["vd", "va", "vb"],
+            [],
+            [{"vmflt.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}]}]},
+           {"vmfgt.vv",
+            ["vd", "va", "vb", "m"],
+            [],
+            [{"vmflt.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}, {id, "m"}]}]},
+           {"vmfge.vv",
+            ["vd", "va", "vb"],
+            [],
+            [{"vmfle.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}]}]},
+           {"vmfge.vv",
+            ["vd", "va", "vb", "m"],
+            [],
+            [{"vmfle.vv", [{id, "vd"}, {id, "vb"}, {id, "va"}, {id, "m"}]}]},
+           {"vmmv.m",
+            ["vd", "vs"],
+            [],
+            [{"vmand.mm", [{id, "vd"}, {id, "vs"}, {id, "vs"}]}]},
+           {"vmnot.m",
+            ["vd", "vs"],
+            [],
+            [{"vmnand.mm", [{id, "vd"}, {id, "vs"}, {id, "vs"}]}]},
+           {"vmclr.m",
+            ["vd"],
+            [],
+            [{"vmxor.mm", [{id, "vd"}, {id, "vd"}, {id, "vd"}]}]},
+           {"vmset.m",
+            ["vd"],
+            [],
+            [{"vmxnor.mm", [{id, "vd"}, {id, "vd"}, {id, "vd"}]}]}],
       word => 32}.
 encode({lui, [{gpr, F_rd}, {imm_31_12, F_imm_31_12}]})
     when F_imm_31_12 >= 0, F_imm_31_12 =< 1048575, F_rd >= 0, F_rd =< 31 ->
@@ -2015,10 +2305,6242 @@ encode({wfi, []}) ->
 encode({'sfence.vma', [{gpr, F_rs1}, {gpr, F_rs2}]})
     when F_rs2 >= 0, F_rs2 =< 31, F_rs1 >= 0, F_rs1 =< 31 ->
     swap(<<9:7,F_rs2:5,F_rs1:5,0:3,0:5,115:7>>);
+encode({'c.fld', [{fregc, F_rd}, {offset, {F_i5_3, F_i7_6}}, {gprc, F_rs1}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_rd >= 0,
+        F_rd =< 7 ->
+    swap(<<1:3,F_i5_3:3,F_rs1:3,F_i7_6:2,F_rd:3,0:2>>);
+encode({'c.lw', [{gprc, F_rd}, {offset, {F_i2, F_i5_3, F_i6}}, {gprc, F_rs1}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i2 >= 0,
+        F_i2 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_rd >= 0,
+        F_rd =< 7 ->
+    swap(<<2:3,F_i5_3:3,F_rs1:3,F_i2:1,F_i6:1,F_rd:3,0:2>>);
+encode({'c.flw',
+        [{fregc, F_rd}, {offset, {F_i2, F_i5_3, F_i6}}, {gprc, F_rs1}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i2 >= 0,
+        F_i2 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_rd >= 0,
+        F_rd =< 7 ->
+    swap(<<3:3,F_i5_3:3,F_rs1:3,F_i2:1,F_i6:1,F_rd:3,0:2>>);
+encode({'c.fsd', [{fregc, F_rs2}, {offset, {F_i5_3, F_i7_6}}, {gprc, F_rs1}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_rs2 >= 0,
+        F_rs2 =< 7 ->
+    swap(<<5:3,F_i5_3:3,F_rs1:3,F_i7_6:2,F_rs2:3,0:2>>);
+encode({'c.sw',
+        [{gprc, F_rs2}, {offset, {F_i2, F_i5_3, F_i6}}, {gprc, F_rs1}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i2 >= 0,
+        F_i2 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 7 ->
+    swap(<<6:3,F_i5_3:3,F_rs1:3,F_i2:1,F_i6:1,F_rs2:3,0:2>>);
+encode({'c.fsw',
+        [{fregc, F_rs2}, {offset, {F_i2, F_i5_3, F_i6}}, {gprc, F_rs1}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i2 >= 0,
+        F_i2 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 7 ->
+    swap(<<7:3,F_i5_3:3,F_rs1:3,F_i2:1,F_i6:1,F_rs2:3,0:2>>);
+encode({'c.fldsp', [{freg, F_rd}, {offset, {F_i4_3, F_i5, F_i8_6}}, {gpr, 2}]})
+    when
+        F_i5 >= 0,
+        F_i5 =< 1,
+        F_rd >= 0,
+        F_rd =< 31,
+        F_i4_3 >= 0,
+        F_i4_3 =< 3,
+        F_i8_6 >= 0,
+        F_i8_6 =< 7 ->
+    swap(<<1:3,F_i5:1,F_rd:5,F_i4_3:2,F_i8_6:3,2:2>>);
+encode({'c.lwsp', [{gpr, F_rd}, {offset, {F_i4_2, F_i5, F_i7_6}}, {gpr, 2}]})
+    when
+        F_i5 >= 0,
+        F_i5 =< 1,
+        F_rd >= 0,
+        F_rd =< 31,
+        F_i4_2 >= 0,
+        F_i4_2 =< 7,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_rd =/= 0 ->
+    swap(<<2:3,F_i5:1,F_rd:5,F_i4_2:3,F_i7_6:2,2:2>>);
+encode({'c.flwsp', [{freg, F_rd}, {offset, {F_i4_2, F_i5, F_i7_6}}, {gpr, 2}]})
+    when
+        F_i5 >= 0,
+        F_i5 =< 1,
+        F_rd >= 0,
+        F_rd =< 31,
+        F_i4_2 >= 0,
+        F_i4_2 =< 7,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3 ->
+    swap(<<3:3,F_i5:1,F_rd:5,F_i4_2:3,F_i7_6:2,2:2>>);
+encode({'c.fsdsp', [{freg, F_rs2}, {offset, {F_i5_3, F_i8_6}}, {gpr, 2}]})
+    when
+        F_i5_3 >= 0,
+        F_i5_3 =< 7,
+        F_i8_6 >= 0,
+        F_i8_6 =< 7,
+        F_rs2 >= 0,
+        F_rs2 =< 31 ->
+    swap(<<5:3,F_i5_3:3,F_i8_6:3,F_rs2:5,2:2>>);
+encode({'c.swsp', [{gpr, F_rs2}, {offset, {F_i5_2, F_i7_6}}, {gpr, 2}]})
+    when
+        F_i5_2 >= 0,
+        F_i5_2 =< 15,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_rs2 >= 0,
+        F_rs2 =< 31 ->
+    swap(<<6:3,F_i5_2:4,F_i7_6:2,F_rs2:5,2:2>>);
+encode({'c.fswsp', [{freg, F_rs2}, {offset, {F_i5_2, F_i7_6}}, {gpr, 2}]})
+    when
+        F_i5_2 >= 0,
+        F_i5_2 =< 15,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_rs2 >= 0,
+        F_rs2 =< 31 ->
+    swap(<<7:3,F_i5_2:4,F_i7_6:2,F_rs2:5,2:2>>);
+encode({'c.nop', []}) ->
+    swap(<<1:16>>);
+encode({'c.addi', [{gpr, F_rd}, {imm, {F_i4_0, F_i5}}]})
+    when
+        F_i5 >= 0,
+        F_i5 =< 1,
+        F_rd >= 0,
+        F_rd =< 31,
+        F_i4_0 >= 0,
+        F_i4_0 =< 31,
+        F_rd =/= 0 ->
+    swap(<<0:3,F_i5:1,F_rd:5,F_i4_0:5,1:2>>);
+encode({'c.li', [{gpr, F_rd}, {imm, {F_i4_0, F_i5}}]})
+    when
+        F_i5 >= 0, F_i5 =< 1, F_rd >= 0, F_rd =< 31, F_i4_0 >= 0, F_i4_0 =< 31 ->
+    swap(<<2:3,F_i5:1,F_rd:5,F_i4_0:5,1:2>>);
+encode({'c.addi16sp', [{gpr, 2}, {imm, {F_i4, F_i5, F_i6, F_i8_7, F_i9}}]})
+    when
+        F_i9 >= 0,
+        F_i9 =< 1,
+        F_i4 >= 0,
+        F_i4 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_i8_7 >= 0,
+        F_i8_7 =< 3,
+        F_i5 >= 0,
+        F_i5 =< 1,
+        (((F_i9 =/= 0
+           orelse
+           F_i4 =/= 0)
+          orelse
+          F_i6 =/= 0)
+         orelse
+         F_i8_7 =/= 0)
+        orelse
+        F_i5 =/= 0 ->
+    swap(<<3:3,F_i9:1,2:5,F_i4:1,F_i6:1,F_i8_7:2,F_i5:1,1:2>>);
+encode({'c.lui', [{gpr, F_rd}, {imm, {F_i16_12, F_i17}}]})
+    when
+        F_i17 >= 0,
+        F_i17 =< 1,
+        F_rd >= 0,
+        F_rd =< 31,
+        F_i16_12 >= 0,
+        F_i16_12 =< 31,
+        F_rd =/= 2
+        andalso
+        (F_i17 =/= 0
+         orelse
+         F_i16_12 =/= 0) ->
+    swap(<<3:3,F_i17:1,F_rd:5,F_i16_12:5,1:2>>);
+encode({'c.addi4spn',
+        [{gprc, F_rd}, {gpr, 2}, {imm, {F_i2, F_i3, F_i5_4, F_i9_6}}]})
+    when
+        F_i5_4 >= 0,
+        F_i5_4 =< 3,
+        F_i9_6 >= 0,
+        F_i9_6 =< 15,
+        F_i2 >= 0,
+        F_i2 =< 1,
+        F_i3 >= 0,
+        F_i3 =< 1,
+        F_rd >= 0,
+        F_rd =< 7,
+        ((F_i5_4 =/= 0
+          orelse
+          F_i9_6 =/= 0)
+         orelse
+         F_i2 =/= 0)
+        orelse
+        F_i3 =/= 0 ->
+    swap(<<0:3,F_i5_4:2,F_i9_6:4,F_i2:1,F_i3:1,F_rd:3,0:2>>);
+encode({'c.slli', [{gpr, F_rd}, {i4_0, F_i4_0}]})
+    when F_rd >= 0, F_rd =< 31, F_i4_0 >= 0, F_i4_0 =< 31, F_rd =/= 0 ->
+    swap(<<0:3,0:1,F_rd:5,F_i4_0:5,2:2>>);
+encode({'c.srli', [{gprc, F_rd}, {i4_0, F_i4_0}]})
+    when F_rd >= 0, F_rd =< 7, F_i4_0 >= 0, F_i4_0 =< 31 ->
+    swap(<<4:3,0:1,0:2,F_rd:3,F_i4_0:5,1:2>>);
+encode({'c.srai', [{gprc, F_rd}, {i4_0, F_i4_0}]})
+    when F_rd >= 0, F_rd =< 7, F_i4_0 >= 0, F_i4_0 =< 31 ->
+    swap(<<4:3,0:1,1:2,F_rd:3,F_i4_0:5,1:2>>);
+encode({'c.andi', [{gprc, F_rd}, {imm, {F_i4_0, F_i5}}]})
+    when F_i5 >= 0, F_i5 =< 1, F_rd >= 0, F_rd =< 7, F_i4_0 >= 0, F_i4_0 =< 31 ->
+    swap(<<4:3,F_i5:1,2:2,F_rd:3,F_i4_0:5,1:2>>);
+encode({'c.sub', [{gprc, F_rd}, {gprc, F_rs2}]})
+    when F_rd >= 0, F_rd =< 7, F_rs2 >= 0, F_rs2 =< 7 ->
+    swap(<<4:3,0:1,3:2,F_rd:3,0:2,F_rs2:3,1:2>>);
+encode({'c.xor', [{gprc, F_rd}, {gprc, F_rs2}]})
+    when F_rd >= 0, F_rd =< 7, F_rs2 >= 0, F_rs2 =< 7 ->
+    swap(<<4:3,0:1,3:2,F_rd:3,1:2,F_rs2:3,1:2>>);
+encode({'c.or', [{gprc, F_rd}, {gprc, F_rs2}]})
+    when F_rd >= 0, F_rd =< 7, F_rs2 >= 0, F_rs2 =< 7 ->
+    swap(<<4:3,0:1,3:2,F_rd:3,2:2,F_rs2:3,1:2>>);
+encode({'c.and', [{gprc, F_rd}, {gprc, F_rs2}]})
+    when F_rd >= 0, F_rd =< 7, F_rs2 >= 0, F_rs2 =< 7 ->
+    swap(<<4:3,0:1,3:2,F_rd:3,3:2,F_rs2:3,1:2>>);
+encode({'c.mv', [{gpr, F_rd}, {gpr, F_rs2}]})
+    when F_rd >= 0, F_rd =< 31, F_rs2 >= 0, F_rs2 =< 31, F_rs2 =/= 0 ->
+    swap(<<8:4,F_rd:5,F_rs2:5,2:2>>);
+encode({'c.add', [{gpr, F_rd}, {gpr, F_rs2}]})
+    when F_rd >= 0, F_rd =< 31, F_rs2 >= 0, F_rs2 =< 31, F_rs2 =/= 0 ->
+    swap(<<9:4,F_rd:5,F_rs2:5,2:2>>);
+encode({'c.j',
+        {target, {F_i10, F_i11, F_i3_1, F_i4, F_i5, F_i6, F_i7, F_i9_8}}})
+    when
+        F_i11 >= 0,
+        F_i11 =< 1,
+        F_i4 >= 0,
+        F_i4 =< 1,
+        F_i9_8 >= 0,
+        F_i9_8 =< 3,
+        F_i10 >= 0,
+        F_i10 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_i7 >= 0,
+        F_i7 =< 1,
+        F_i3_1 >= 0,
+        F_i3_1 =< 7,
+        F_i5 >= 0,
+        F_i5 =< 1 ->
+    swap(<<5:3,
+           F_i11:1,
+           F_i4:1,
+           F_i9_8:2,
+           F_i10:1,
+           F_i6:1,
+           F_i7:1,
+           F_i3_1:3,
+           F_i5:1,
+           1:2>>);
+encode({'c.jal',
+        {target, {F_i10, F_i11, F_i3_1, F_i4, F_i5, F_i6, F_i7, F_i9_8}}})
+    when
+        F_i11 >= 0,
+        F_i11 =< 1,
+        F_i4 >= 0,
+        F_i4 =< 1,
+        F_i9_8 >= 0,
+        F_i9_8 =< 3,
+        F_i10 >= 0,
+        F_i10 =< 1,
+        F_i6 >= 0,
+        F_i6 =< 1,
+        F_i7 >= 0,
+        F_i7 =< 1,
+        F_i3_1 >= 0,
+        F_i3_1 =< 7,
+        F_i5 >= 0,
+        F_i5 =< 1 ->
+    swap(<<1:3,
+           F_i11:1,
+           F_i4:1,
+           F_i9_8:2,
+           F_i10:1,
+           F_i6:1,
+           F_i7:1,
+           F_i3_1:3,
+           F_i5:1,
+           1:2>>);
+encode({'c.beqz',
+        [{gprc, F_rs1}, {target, {F_i2_1, F_i4_3, F_i5, F_i7_6, F_i8}}]})
+    when
+        F_i8 >= 0,
+        F_i8 =< 1,
+        F_i4_3 >= 0,
+        F_i4_3 =< 3,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_i2_1 >= 0,
+        F_i2_1 =< 3,
+        F_i5 >= 0,
+        F_i5 =< 1 ->
+    swap(<<6:3,F_i8:1,F_i4_3:2,F_rs1:3,F_i7_6:2,F_i2_1:2,F_i5:1,1:2>>);
+encode({'c.bnez',
+        [{gprc, F_rs1}, {target, {F_i2_1, F_i4_3, F_i5, F_i7_6, F_i8}}]})
+    when
+        F_i8 >= 0,
+        F_i8 =< 1,
+        F_i4_3 >= 0,
+        F_i4_3 =< 3,
+        F_rs1 >= 0,
+        F_rs1 =< 7,
+        F_i7_6 >= 0,
+        F_i7_6 =< 3,
+        F_i2_1 >= 0,
+        F_i2_1 =< 3,
+        F_i5 >= 0,
+        F_i5 =< 1 ->
+    swap(<<7:3,F_i8:1,F_i4_3:2,F_rs1:3,F_i7_6:2,F_i2_1:2,F_i5:1,1:2>>);
+encode({'c.jr', {gpr, F_rs1}}) when F_rs1 >= 0, F_rs1 =< 31, F_rs1 =/= 0 ->
+    swap(<<8:4,F_rs1:5,0:5,2:2>>);
+encode({'c.jalr', {gpr, F_rs1}}) when F_rs1 >= 0, F_rs1 =< 31, F_rs1 =/= 0 ->
+    swap(<<9:4,F_rs1:5,0:5,2:2>>);
+encode({'c.ebreak', []}) ->
+    swap(<<36866:16>>);
+encode({vsetvli, [{gpr, F_rd}, {gpr, F_rs1}, {vtypes, F_type}]})
+    when
+        F_type >= 0,
+        F_type =< 2047,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_rd >= 0,
+        F_rd =< 31 ->
+    swap(<<0:1,F_type:11,F_rs1:5,7:3,F_rd:5,87:7>>);
+encode({vsetivli, [{gpr, F_rd}, {avl, F_avl}, {vtypes, F_type}]})
+    when
+        F_type >= 0,
+        F_type =< 1023,
+        F_avl >= 0,
+        F_avl =< 31,
+        F_rd >= 0,
+        F_rd =< 31 ->
+    swap(<<3:2,F_type:10,F_avl:5,7:3,F_rd:5,87:7>>);
+encode({vsetvl, [{gpr, F_rd}, {gpr, F_rs1}, {gpr, F_rs2}]})
+    when
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_rd >= 0,
+        F_rd =< 31 ->
+    swap(<<64:7,F_rs2:5,F_rs1:5,7:3,F_rd:5,87:7>>);
+encode({'vadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vadd.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vadd.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsub.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vrsub.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vrsub.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vminu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vminu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmin.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmin.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmaxu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmaxu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmax.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmax.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vand.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vand.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vand.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vor.vv', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vor.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vor.vi', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vxor.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<11:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vxor.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<11:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vxor.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<11:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vsll.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<37:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsll.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<37:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vsll.vi', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<37:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vsrl.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<40:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsrl.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<40:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vsrl.vi', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<40:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vsra.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsra.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vsra.vi', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vssrl.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<42:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vssrl.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<42:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vssrl.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<42:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vssra.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vssra.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vssra.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vsaddu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsaddu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vsaddu.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vsadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<33:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsadd.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<33:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vsadd.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<33:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vssubu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<34:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vssubu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<34:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vssub.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<35:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vssub.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<35:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vsmul.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<39:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsmul.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<39:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vaaddu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<8:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vaaddu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<8:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vaadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vaadd.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vasubu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vasubu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vasub.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<11:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vasub.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<11:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vdivu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vdivu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vdiv.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<33:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vdiv.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<33:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vremu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<34:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vremu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<34:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vrem.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<35:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vrem.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<35:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vmulhu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<36:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmulhu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<36:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vmul.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<37:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmul.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<37:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vmulhsu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<38:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmulhsu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<38:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vmulh.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<39:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmulh.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<39:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vmadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmadd.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vnmsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vnmsub.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vmacc.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmacc.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vnmsac.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vnmsac.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vadc.vvm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<16:6,0:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vadc.vxm', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<16:6,0:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vadc.vim', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<16:6,0:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vsbc.vvm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<18:6,0:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vsbc.vxm', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<18:6,0:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmerge.vvm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<23:6,0:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmerge.vxm', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<23:6,0:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmerge.vim', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<23:6,0:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmadc.vvm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<17:6,0:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmadc.vxm', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<17:6,0:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmadc.vim', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<17:6,0:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmadc.vv', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<17:6,1:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmadc.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<17:6,1:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmadc.vi', [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<17:6,1:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmsbc.vvm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<19:6,0:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmsbc.vxm', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<19:6,0:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsbc.vv', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<19:6,1:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmsbc.vx', [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<19:6,1:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmv.v.v', [{vreg, F_vd}, {vreg, F_vs1}]})
+    when F_vs1 >= 0, F_vs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<23:6,1:1,0:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmv.v.x', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<23:6,1:1,0:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmv.v.i', [{vreg, F_vd}, {imm, F_imm5}]})
+    when F_imm5 >= 0, F_imm5 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<23:6,1:1,0:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmseq.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<24:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmseq.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<24:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmseq.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<24:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmsne.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<25:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmsne.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<25:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsne.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<25:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmsltu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<26:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmsltu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<26:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmslt.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<27:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmslt.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<27:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsleu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<28:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmsleu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<28:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsleu.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<28:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmsle.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<29:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vmsle.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<29:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsle.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<29:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmsgtu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<30:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsgtu.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<30:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vmsgt.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<31:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vmsgt.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm5}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm5 >= 0,
+        F_imm5 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<31:6,F_vm:1,F_vs2:5,F_imm5:5,3:3,F_vd:5,87:7>>);
+encode({'vwaddu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<48:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwaddu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<48:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<49:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwadd.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<49:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwsubu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<50:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwsubu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<50:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<51:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwsub.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<51:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwaddu.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<52:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwaddu.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<52:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwadd.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<53:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwadd.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<53:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwsubu.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<54:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwsubu.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<54:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwsub.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<55:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwsub.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<55:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmulu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<56:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwmulu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<56:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmulsu.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<58:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwmulsu.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<58:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmul.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<59:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwmul.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<59:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmaccu.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<60:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwmaccu.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<60:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmacc.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<61:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwmacc.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<61:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmaccus.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<62:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vwmaccsu.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<63:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwmaccsu.vx',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<63:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vnsrl.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<44:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vnsrl.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<44:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vnsrl.wi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<44:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vnsra.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vnsra.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vnsra.wi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vnclipu.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<46:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vnclipu.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<46:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vnclipu.wi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<46:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vnclip.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vnclip.wx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vnclip.wi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vzext.vf8', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,2:5,2:3,F_vd:5,87:7>>);
+encode({'vsext.vf8', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,3:5,2:3,F_vd:5,87:7>>);
+encode({'vzext.vf4', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,4:5,2:3,F_vd:5,87:7>>);
+encode({'vsext.vf4', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,5:5,2:3,F_vd:5,87:7>>);
+encode({'vzext.vf2', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,6:5,2:3,F_vd:5,87:7>>);
+encode({'vsext.vf2', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,7:5,2:3,F_vd:5,87:7>>);
+encode({'vredsum.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredand.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredor.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredxor.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredminu.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredmin.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredmaxu.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vredmax.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:6,F_vm:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vwredsumu.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<48:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vwredsum.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<49:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vfadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfadd.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfsub.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfrsub.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<39:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmul.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<36:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmul.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<36:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfdiv.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfdiv.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<32:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfrdiv.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<33:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmin.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmin.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmax.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmax.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfsgnj.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<8:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfsgnj.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<8:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfsgnjn.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfsgnjn.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<9:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfsgnjx.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfsgnjx.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<10:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<40:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmadd.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<40:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfnmadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfnmadd.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<41:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<42:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmsub.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<42:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfnmsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfnmsub.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<43:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmacc.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<44:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmacc.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<44:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfnmacc.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfnmacc.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<45:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmsac.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<46:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfmsac.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<46:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfnmsac.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfnmsac.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<47:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwadd.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<48:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwadd.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<48:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwsub.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<50:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwsub.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<50:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwadd.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<52:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwadd.wf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<52:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwsub.wv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<54:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwsub.wf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<54:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwmul.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<56:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwmul.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<56:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwmacc.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<60:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwmacc.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<60:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwnmacc.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<61:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwnmacc.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<61:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwmsac.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<62:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwmsac.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<62:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfwnmsac.vv',
+        [{vreg, F_vd}, {vreg, F_vs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<63:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwnmsac.vf',
+        [{vreg, F_vd}, {freg, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<63:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfredusum.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfredosum.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfredmin.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfredmax.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwredusum.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<49:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vfwredosum.vs',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<51:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vmfeq.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<24:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vmfeq.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<24:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmfle.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<25:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vmfle.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<25:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmflt.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<27:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vmflt.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<27:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmfne.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<28:6,F_vm:1,F_vs2:5,F_vs1:5,1:3,F_vd:5,87:7>>);
+encode({'vmfne.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<28:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmfgt.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<29:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmfge.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<31:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfsqrt.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<19:6,F_vm:1,F_vs2:5,0:5,1:3,F_vd:5,87:7>>);
+encode({'vfrsqrt7.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<19:6,F_vm:1,F_vs2:5,4:5,1:3,F_vd:5,87:7>>);
+encode({'vfrec7.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<19:6,F_vm:1,F_vs2:5,5:5,1:3,F_vd:5,87:7>>);
+encode({'vfclass.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<19:6,F_vm:1,F_vs2:5,16:5,1:3,F_vd:5,87:7>>);
+encode({'vfcvt.xu.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,0:5,1:3,F_vd:5,87:7>>);
+encode({'vfcvt.x.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,1:5,1:3,F_vd:5,87:7>>);
+encode({'vfcvt.f.xu.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,2:5,1:3,F_vd:5,87:7>>);
+encode({'vfcvt.f.x.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,3:5,1:3,F_vd:5,87:7>>);
+encode({'vfcvt.rtz.xu.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,6:5,1:3,F_vd:5,87:7>>);
+encode({'vfcvt.rtz.x.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,7:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.xu.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,8:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.x.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,9:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.f.xu.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,10:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.f.x.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,11:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.rtz.xu.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,14:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.rtz.x.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,15:5,1:3,F_vd:5,87:7>>);
+encode({'vfwcvt.f.f.v', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,12:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.xu.f.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,16:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.x.f.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,17:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.f.xu.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,18:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.f.x.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,19:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.rtz.xu.f.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,22:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.rtz.x.f.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,23:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.f.f.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,20:5,1:3,F_vd:5,87:7>>);
+encode({'vfncvt.rod.f.f.w', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<18:6,F_vm:1,F_vs2:5,21:5,1:3,F_vd:5,87:7>>);
+encode({'vfmerge.vfm', [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, v0]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<23:6,0:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vfmv.v.f', [{vreg, F_vd}, {freg, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<23:6,1:1,0:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmandn.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<24:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmand.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<25:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmor.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<26:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmxor.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<27:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmorn.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<28:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmnand.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<29:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmnor.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<30:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmxnor.mm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<31:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vcpop.m', [{gpr, F_rd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_rd >= 0, F_rd =< 31 ->
+    swap(<<16:6,F_vm:1,F_vs2:5,16:5,2:3,F_rd:5,87:7>>);
+encode({'vfirst.m', [{gpr, F_rd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_rd >= 0, F_rd =< 31 ->
+    swap(<<16:6,F_vm:1,F_vs2:5,17:5,2:3,F_rd:5,87:7>>);
+encode({'vmsbf.m', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<20:6,F_vm:1,F_vs2:5,1:5,2:3,F_vd:5,87:7>>);
+encode({'vmsof.m', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<20:6,F_vm:1,F_vs2:5,2:5,2:3,F_vd:5,87:7>>);
+encode({'vmsif.m', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<20:6,F_vm:1,F_vs2:5,3:5,2:3,F_vd:5,87:7>>);
+encode({'viota.m', [{vreg, F_vd}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<20:6,F_vm:1,F_vs2:5,16:5,2:3,F_vd:5,87:7>>);
+encode({'vid.v', [{vreg, F_vd}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_vd >= 0, F_vd =< 31 ->
+    swap(<<20:6,F_vm:1,0:5,17:5,2:3,F_vd:5,87:7>>);
+encode({'vslideup.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<14:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vslidedown.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<15:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vrgather.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<12:6,F_vm:1,F_vs2:5,F_rs1:5,4:3,F_vd:5,87:7>>);
+encode({'vslideup.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<14:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vslidedown.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<15:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vrgather.vi',
+        [{vreg, F_vd}, {vreg, F_vs2}, {imm, F_imm}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_imm >= 0,
+        F_imm =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<12:6,F_vm:1,F_vs2:5,F_imm:5,3:3,F_vd:5,87:7>>);
+encode({'vrgather.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<12:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vrgatherei16.vv',
+        [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<14:6,F_vm:1,F_vs2:5,F_vs1:5,0:3,F_vd:5,87:7>>);
+encode({'vslide1up.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<14:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vfslide1up.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<14:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vslide1down.vx',
+        [{vreg, F_vd}, {vreg, F_vs2}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<15:6,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vfslide1down.vf',
+        [{vreg, F_vd}, {vreg, F_vs2}, {freg, F_rs1}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<15:6,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vcompress.vm', [{vreg, F_vd}, {vreg, F_vs2}, {vreg, F_vs1}]})
+    when
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_vs1 >= 0,
+        F_vs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<23:6,1:1,F_vs2:5,F_vs1:5,2:3,F_vd:5,87:7>>);
+encode({'vmv.x.s', [{gpr, F_rd}, {vreg, F_vs2}]})
+    when F_vs2 >= 0, F_vs2 =< 31, F_rd >= 0, F_rd =< 31 ->
+    swap(<<16:6,1:1,F_vs2:5,0:5,2:3,F_rd:5,87:7>>);
+encode({'vmv.s.x', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<16:6,1:1,0:5,F_rs1:5,6:3,F_vd:5,87:7>>);
+encode({'vfmv.f.s', [{freg, F_rd}, {vreg, F_vs2}]})
+    when F_vs2 >= 0, F_vs2 =< 31, F_rd >= 0, F_rd =< 31 ->
+    swap(<<16:6,1:1,F_vs2:5,0:5,1:3,F_rd:5,87:7>>);
+encode({'vfmv.s.f', [{vreg, F_vd}, {freg, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<16:6,1:1,0:5,F_rs1:5,5:3,F_vd:5,87:7>>);
+encode({'vmv1r.v', [{vreg, F_vd}, {vreg, F_vs2}]})
+    when F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<39:6,1:1,F_vs2:5,0:5,3:3,F_vd:5,87:7>>);
+encode({'vmv2r.v', [{vreg, F_vd}, {vreg, F_vs2}]})
+    when F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<39:6,1:1,F_vs2:5,1:5,3:3,F_vd:5,87:7>>);
+encode({'vmv4r.v', [{vreg, F_vd}, {vreg, F_vs2}]})
+    when F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<39:6,1:1,F_vs2:5,3:5,3:3,F_vd:5,87:7>>);
+encode({'vmv8r.v', [{vreg, F_vd}, {vreg, F_vs2}]})
+    when F_vs2 >= 0, F_vs2 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<39:6,1:1,F_vs2:5,7:5,3:3,F_vd:5,87:7>>);
+encode({'vle8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg2e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg3e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg4e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg5e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg6e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg7e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg8e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vle8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg2e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg3e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg4e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg5e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg6e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg7e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlseg8e8ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlse8.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg2e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg3e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg4e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg5e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg6e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg7e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vlsseg8e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg2ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg3ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg4ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg5ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg6ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg7ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vluxseg8ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg2ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg3ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg4ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg5ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg6ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg7ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vloxseg8ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vse8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg2e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg3e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg4e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg5e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg6e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg7e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsseg8e8.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsse8.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg2e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg3e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg4e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg5e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg6e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg7e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vssseg8e8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg2ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg3ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg4ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg5ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg6ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg7ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsuxseg8ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg2ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg3ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg4ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg5ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg6ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg7ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vsoxseg8ei8.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vle16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg2e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg3e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg4e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg5e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg6e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg7e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg8e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vle16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg2e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg3e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg4e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg5e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg6e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg7e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlseg8e16ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlse16.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg2e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg3e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg4e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg5e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg6e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg7e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vlsseg8e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg2ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg3ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg4ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg5ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg6ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg7ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vluxseg8ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg2ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg3ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg4ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg5ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg6ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg7ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vloxseg8ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vse16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg2e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg3e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg4e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg5e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg6e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg7e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsseg8e16.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsse16.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg2e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg3e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg4e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg5e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg6e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg7e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vssseg8e16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg2ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg3ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg4ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg5ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg6ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg7ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsuxseg8ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg2ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg3ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg4ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg5ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg6ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg7ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vsoxseg8ei16.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,5:3,F_vd:5,39:7>>);
+encode({'vle32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg2e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg3e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg4e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg5e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg6e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg7e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg8e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vle32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg2e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg3e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg4e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg5e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg6e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg7e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlseg8e32ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlse32.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg2e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg3e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg4e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg5e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg6e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg7e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vlsseg8e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg2ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg3ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg4ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg5ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg6ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg7ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vluxseg8ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg2ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg3ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg4ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg5ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg6ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg7ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vloxseg8ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vse32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg2e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg3e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg4e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg5e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg6e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg7e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsseg8e32.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsse32.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg2e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg3e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg4e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg5e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg6e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg7e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vssseg8e32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg2ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg3ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg4ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg5ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg6ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg7ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsuxseg8ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg2ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg3ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg4ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg5ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg6ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg7ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vsoxseg8ei32.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,6:3,F_vd:5,39:7>>);
+encode({'vle64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg2e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg3e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg4e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg5e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg6e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg7e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg8e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vle64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg2e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg3e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg4e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg5e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg6e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg7e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlseg8e64ff.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,16:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlse64.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg2e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg3e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg4e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg5e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg6e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg7e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vlsseg8e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg2ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg3ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg4ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg5ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg6ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg7ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vluxseg8ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg2ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg3ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg4ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg5ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg6ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg7ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vloxseg8ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vse64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg2e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg3e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<2:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg4e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg5e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<4:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg6e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<5:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg7e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<6:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsseg8e64.v', [{vreg, F_vd}, {gpr, F_rs1}, {vmask, F_vm}]})
+    when F_vm >= 0, F_vm =< 1, F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:1,0:2,F_vm:1,0:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsse64.v', [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg2e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg3e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg4e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg5e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg6e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg7e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vssseg8e64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {gpr, F_rs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_rs2 >= 0,
+        F_rs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,2:2,F_vm:1,F_rs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg2ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg3ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg4ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg5ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg6ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg7ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsuxseg8ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,1:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<0:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg2ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<1:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg3ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<2:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg4ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<3:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg5ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<4:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg6ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<5:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg7ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<6:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vsoxseg8ei64.v',
+        [{vreg, F_vd}, {gpr, F_rs1}, {vreg, F_vs2}, {vmask, F_vm}]})
+    when
+        F_vm >= 0,
+        F_vm =< 1,
+        F_vs2 >= 0,
+        F_vs2 =< 31,
+        F_rs1 >= 0,
+        F_rs1 =< 31,
+        F_vd >= 0,
+        F_vd =< 31 ->
+    swap(<<7:3,0:1,3:2,F_vm:1,F_vs2:5,F_rs1:5,7:3,F_vd:5,39:7>>);
+encode({'vlm.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:6,1:1,11:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vsm.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:6,1:1,11:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vl1re8.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vl1re16.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:3,1:1,8:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vl1re32.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:3,1:1,8:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vl1re64.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:3,1:1,8:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vs1r.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<0:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vl2re8.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vl2re16.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:3,1:1,8:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vl2re32.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:3,1:1,8:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vl2re64.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:3,1:1,8:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vs2r.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<1:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vl4re8.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vl4re16.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:3,1:1,8:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vl4re32.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:3,1:1,8:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vl4re64.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:3,1:1,8:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vs4r.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<3:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,39:7>>);
+encode({'vl8re8.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,7:7>>);
+encode({'vl8re16.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:3,1:1,8:5,F_rs1:5,5:3,F_vd:5,7:7>>);
+encode({'vl8re32.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:3,1:1,8:5,F_rs1:5,6:3,F_vd:5,7:7>>);
+encode({'vl8re64.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:3,1:1,8:5,F_rs1:5,7:3,F_vd:5,7:7>>);
+encode({'vs8r.v', [{vreg, F_vd}, {gpr, F_rs1}]})
+    when F_rs1 >= 0, F_rs1 =< 31, F_vd >= 0, F_vd =< 31 ->
+    swap(<<7:3,0:3,1:1,8:5,F_rs1:5,0:3,F_vd:5,39:7>>);
 encode(Insn) ->
     error({no_such_instruction, Insn}).
 swap(<<W:32,R/binary>>) ->
     <<W:32/little,(swap(R))/binary>>;
+swap(<<W:16>>) ->
+    <<W:16/little>>;
 swap(R) ->
     R.
 syntax() ->
@@ -3187,4 +9709,4949 @@ syntax() ->
      {wfi, 4, [], [], []},
      {'sfence.vma', 4, [],
       [{gpr, [1]}, {gpr, [2]}],
-      [{arg, {name, 1, "gpr"}}, 44, {arg, {name, 2, "gpr"}}]}].
+      [{arg, {name, 1, "gpr"}}, 44, {arg, {name, 2, "gpr"}}]},
+     {'c.fld', 2, [],
+      [{fregc, [1]}, {offset, [2, 3]}, {gprc, [4]}],
+      [{arg, {name, 1, "fregc"}},
+       44,
+       {arg, {calc, 8, [{[], 0, 0, 1, [{2, 0, 3, 8}, {3, 0, 2, 64}]}], []}},
+       40,
+       {arg, {name, 4, "gprc"}},
+       41]},
+     {'c.lw', 2, [],
+      [{gprc, [1]}, {offset, [2, 3, 4]}, {gprc, [5]}],
+      [{arg, {name, 1, "gprc"}},
+       44,
+       {arg,
+        {calc, 7,
+         [{[], 0, 0, 1, [{2, 0, 1, 4}, {3, 0, 3, 8}, {4, 0, 1, 64}]}],
+         []}},
+       40,
+       {arg, {name, 5, "gprc"}},
+       41]},
+     {'c.flw', 2, [],
+      [{fregc, [1]}, {offset, [2, 3, 4]}, {gprc, [5]}],
+      [{arg, {name, 1, "fregc"}},
+       44,
+       {arg,
+        {calc, 7,
+         [{[], 0, 0, 1, [{2, 0, 1, 4}, {3, 0, 3, 8}, {4, 0, 1, 64}]}],
+         []}},
+       40,
+       {arg, {name, 5, "gprc"}},
+       41]},
+     {'c.fsd', 2, [],
+      [{fregc, [1]}, {offset, [2, 3]}, {gprc, [4]}],
+      [{arg, {name, 1, "fregc"}},
+       44,
+       {arg, {calc, 8, [{[], 0, 0, 1, [{2, 0, 3, 8}, {3, 0, 2, 64}]}], []}},
+       40,
+       {arg, {name, 4, "gprc"}},
+       41]},
+     {'c.sw', 2, [],
+      [{gprc, [1]}, {offset, [2, 3, 4]}, {gprc, [5]}],
+      [{arg, {name, 1, "gprc"}},
+       44,
+       {arg,
+        {calc, 7,
+         [{[], 0, 0, 1, [{2, 0, 1, 4}, {3, 0, 3, 8}, {4, 0, 1, 64}]}],
+         []}},
+       40,
+       {arg, {name, 5, "gprc"}},
+       41]},
+     {'c.fsw', 2, [],
+      [{fregc, [1]}, {offset, [2, 3, 4]}, {gprc, [5]}],
+      [{arg, {name, 1, "fregc"}},
+       44,
+       {arg,
+        {calc, 7,
+         [{[], 0, 0, 1, [{2, 0, 1, 4}, {3, 0, 3, 8}, {4, 0, 1, 64}]}],
+         []}},
+       40,
+       {arg, {name, 5, "gprc"}},
+       41]},
+     {'c.fldsp', 2, [],
+      [{freg, [1]}, {offset, [2, 3, 4]}, {gpr, [{const, 2}]}],
+      [{arg, {name, 1, "freg"}},
+       44,
+       {arg,
+        {calc, 9,
+         [{[], 0, 0, 1, [{2, 0, 2, 8}, {3, 0, 1, 32}, {4, 0, 3, 64}]}],
+         []}},
+       40,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       41]},
+     {'c.lwsp', 2, [],
+      [{gpr, [1]}, {offset, [2, 3, 4]}, {gpr, [{const, 2}]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg,
+        {calc, 8,
+         [{[], 0, 0, 1, [{2, 0, 3, 4}, {3, 0, 1, 32}, {4, 0, 2, 64}]}],
+         []}},
+       40,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       41]},
+     {'c.flwsp', 2, [],
+      [{freg, [1]}, {offset, [2, 3, 4]}, {gpr, [{const, 2}]}],
+      [{arg, {name, 1, "freg"}},
+       44,
+       {arg,
+        {calc, 8,
+         [{[], 0, 0, 1, [{2, 0, 3, 4}, {3, 0, 1, 32}, {4, 0, 2, 64}]}],
+         []}},
+       40,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       41]},
+     {'c.fsdsp', 2, [],
+      [{freg, [1]}, {offset, [2, 3]}, {gpr, [{const, 2}]}],
+      [{arg, {name, 1, "freg"}},
+       44,
+       {arg, {calc, 9, [{[], 0, 0, 1, [{2, 0, 3, 8}, {3, 0, 3, 64}]}], []}},
+       40,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       41]},
+     {'c.swsp', 2, [],
+      [{gpr, [1]}, {offset, [2, 3]}, {gpr, [{const, 2}]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg, {calc, 8, [{[], 0, 0, 1, [{2, 0, 4, 4}, {3, 0, 2, 64}]}], []}},
+       40,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       41]},
+     {'c.fswsp', 2, [],
+      [{freg, [1]}, {offset, [2, 3]}, {gpr, [{const, 2}]}],
+      [{arg, {name, 1, "freg"}},
+       44,
+       {arg, {calc, 8, [{[], 0, 0, 1, [{2, 0, 4, 4}, {3, 0, 2, 64}]}], []}},
+       40,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       41]},
+     {'c.nop', 2, [], [], []},
+     {'c.addi', 2, [],
+      [{gpr, [1]}, {imm, [2, 3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{2, 0, 5, 1}, {3, 0, 1, -32}]}], []}}]},
+     {'c.li', 2, [],
+      [{gpr, [1]}, {imm, [2, 3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{2, 0, 5, 1}, {3, 0, 1, -32}]}], []}}]},
+     {'c.addi16sp', 2, [],
+      [{gpr, [{const, 2}]}, {imm, [1, 2, 3, 4, 5]}],
+      [{names, [[{id, "x2"}], [{id, "sp"}]]},
+       44,
+       {arg,
+        {calc, signed,
+         [{[], 0, 0, 1,
+           [{1, 0, 1, 16},
+            {2, 0, 1, 32},
+            {3, 0, 1, 64},
+            {4, 0, 2, 128},
+            {5, 0, 1, -512}]}],
+         []}}]},
+     {'c.lui', 2, [],
+      [{gpr, [1]}, {imm, [2, 3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg,
+        {calc, 25,
+         [{[{3, 0}], 0, 0, 1, [{2, 0, 5, 1}]},
+          {[{3, 1}], 0, 1048544, 1, [{2, 0, 5, 1}]}],
+         []}}]},
+     {'c.addi4spn', 2, [],
+      [{gprc, [1]}, {gpr, [{const, 2}]}, {imm, [2, 3, 4, 5]}],
+      [{arg, {name, 1, "gprc"}},
+       44,
+       {names, [[{id, "x2"}], [{id, "sp"}]]},
+       44,
+       {arg,
+        {calc, 10,
+         [{[], 0, 0, 1,
+           [{2, 0, 1, 4}, {3, 0, 1, 8}, {4, 0, 2, 16}, {5, 0, 4, 64}]}],
+         []}}]},
+     {'c.slli', 2, [],
+      [{gpr, [1]}, {i4_0, [2]}],
+      [{arg, {name, 1, "gpr"}}, 44, {arg, {field, 2, 5, unsigned}}]},
+     {'c.srli', 2, [],
+      [{gprc, [1]}, {i4_0, [2]}],
+      [{arg, {name, 1, "gprc"}}, 44, {arg, {field, 2, 5, unsigned}}]},
+     {'c.srai', 2, [],
+      [{gprc, [1]}, {i4_0, [2]}],
+      [{arg, {name, 1, "gprc"}}, 44, {arg, {field, 2, 5, unsigned}}]},
+     {'c.andi', 2, [],
+      [{gprc, [1]}, {imm, [2, 3]}],
+      [{arg, {name, 1, "gprc"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{2, 0, 5, 1}, {3, 0, 1, -32}]}], []}}]},
+     {'c.sub', 2, [],
+      [{gprc, [1]}, {gprc, [2]}],
+      [{arg, {name, 1, "gprc"}}, 44, {arg, {name, 2, "gprc"}}]},
+     {'c.xor', 2, [],
+      [{gprc, [1]}, {gprc, [2]}],
+      [{arg, {name, 1, "gprc"}}, 44, {arg, {name, 2, "gprc"}}]},
+     {'c.or', 2, [],
+      [{gprc, [1]}, {gprc, [2]}],
+      [{arg, {name, 1, "gprc"}}, 44, {arg, {name, 2, "gprc"}}]},
+     {'c.and', 2, [],
+      [{gprc, [1]}, {gprc, [2]}],
+      [{arg, {name, 1, "gprc"}}, 44, {arg, {name, 2, "gprc"}}]},
+     {'c.mv', 2, [],
+      [{gpr, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "gpr"}}, 44, {arg, {name, 2, "gpr"}}]},
+     {'c.add', 2, [],
+      [{gpr, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "gpr"}}, 44, {arg, {name, 2, "gpr"}}]},
+     {'c.j', 2, [],
+      [{target, [1, 2, 3, 4, 5, 6, 7, 8]}],
+      [{arg,
+        {calc,
+         {address, 32},
+         [{[], 1, 0, 1,
+           [{3, 0, 3, 2},
+            {4, 0, 1, 16},
+            {5, 0, 1, 32},
+            {6, 0, 1, 64},
+            {7, 0, 1, 128},
+            {8, 0, 2, 256},
+            {1, 0, 1, 1024},
+            {2, 0, 1, -2048}]}],
+         []}}]},
+     {'c.jal', 2, [],
+      [{target, [1, 2, 3, 4, 5, 6, 7, 8]}],
+      [{arg,
+        {calc,
+         {address, 32},
+         [{[], 1, 0, 1,
+           [{3, 0, 3, 2},
+            {4, 0, 1, 16},
+            {5, 0, 1, 32},
+            {6, 0, 1, 64},
+            {7, 0, 1, 128},
+            {8, 0, 2, 256},
+            {1, 0, 1, 1024},
+            {2, 0, 1, -2048}]}],
+         []}}]},
+     {'c.beqz', 2, [],
+      [{gprc, [1]}, {target, [2, 3, 4, 5, 6]}],
+      [{arg, {name, 1, "gprc"}},
+       44,
+       {arg,
+        {calc,
+         {address, 32},
+         [{[], 1, 0, 1,
+           [{2, 0, 2, 2},
+            {3, 0, 2, 8},
+            {4, 0, 1, 32},
+            {5, 0, 2, 64},
+            {6, 0, 1, -256}]}],
+         []}}]},
+     {'c.bnez', 2, [],
+      [{gprc, [1]}, {target, [2, 3, 4, 5, 6]}],
+      [{arg, {name, 1, "gprc"}},
+       44,
+       {arg,
+        {calc,
+         {address, 32},
+         [{[], 1, 0, 1,
+           [{2, 0, 2, 2},
+            {3, 0, 2, 8},
+            {4, 0, 1, 32},
+            {5, 0, 2, 64},
+            {6, 0, 1, -256}]}],
+         []}}]},
+     {'c.jr', 2, [], [{gpr, [1]}], [{arg, {name, 1, "gpr"}}]},
+     {'c.jalr', 2, [], [{gpr, [1]}], [{arg, {name, 1, "gpr"}}]},
+     {'c.ebreak', 2, [], [], []},
+     {vsetvli, 4, [],
+      [{gpr, [1]}, {gpr, [2]}, {vtypes, [3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {open, 3, "vtypes", 11}}]},
+     {vsetivli, 4, [],
+      [{gpr, [1]}, {avl, [2]}, {vtypes, [3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg, {field, 2, 5, unsigned}},
+       44,
+       {arg, {open, 3, "vtypes", 10}}]},
+     {vsetvl, 4, [],
+      [{gpr, [1]}, {gpr, [2]}, {gpr, [3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "gpr"}}]},
+     {'vadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vadd.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vadd.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsub.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrsub.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrsub.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vminu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vminu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmin.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmin.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmaxu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmaxu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmax.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmax.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vand.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vand.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vand.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vor.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vor.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vor.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vxor.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vxor.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vxor.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsll.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsll.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsll.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsrl.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsrl.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsrl.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsra.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsra.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsra.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssrl.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssrl.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssrl.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssra.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssra.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssra.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsaddu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsaddu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsaddu.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsadd.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsadd.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssubu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssubu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssub.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsmul.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsmul.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vaaddu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vaaddu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vaadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vaadd.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vasubu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vasubu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vasub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vasub.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vdivu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vdivu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vdiv.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vdiv.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vremu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vremu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrem.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrem.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmulhu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmulhu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmul.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmul.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmulhsu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmulhsu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmulh.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmulh.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmadd.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnmsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnmsub.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmacc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmacc.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnmsac.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnmsac.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vadc.vvm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       44,
+       {id, "v0"}]},
+     {'vadc.vxm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       44,
+       {id, "v0"}]},
+     {'vadc.vim', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       44,
+       {id, "v0"}]},
+     {'vsbc.vvm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       44,
+       {id, "v0"}]},
+     {'vsbc.vxm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       44,
+       {id, "v0"}]},
+     {'vmerge.vvm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       44,
+       {id, "v0"}]},
+     {'vmerge.vxm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       44,
+       {id, "v0"}]},
+     {'vmerge.vim', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       44,
+       {id, "v0"}]},
+     {'vmadc.vvm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       44,
+       {id, "v0"}]},
+     {'vmadc.vxm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       44,
+       {id, "v0"}]},
+     {'vmadc.vim', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       44,
+       {id, "v0"}]},
+     {'vmadc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmadc.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}}]},
+     {'vmadc.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}}]},
+     {'vmsbc.vvm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       44,
+       {id, "v0"}]},
+     {'vmsbc.vxm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       44,
+       {id, "v0"}]},
+     {'vmsbc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmsbc.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}}]},
+     {'vmv.v.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vmv.v.x', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "gpr"}}]},
+     {'vmv.v.i', 4, [],
+      [{vreg, [1]}, {imm, [2]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{2, 0, 4, 1}, {2, 4, 1, -16}]}], []}}]},
+     {'vmseq.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmseq.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmseq.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsne.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsne.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsne.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsltu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsltu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmslt.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmslt.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsleu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsleu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsleu.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsle.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsle.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsle.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsgtu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsgtu.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsgt.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmsgt.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg,
+        {calc, signed, [{[], 0, 0, 1, [{3, 0, 4, 1}, {3, 4, 1, -16}]}], []}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwaddu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwaddu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwadd.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsubu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsubu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsub.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwaddu.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwaddu.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwadd.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwadd.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsubu.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsubu.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsub.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwsub.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmulu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmulu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmulsu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmulsu.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmul.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmul.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmaccu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmaccu.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmacc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmacc.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmaccus.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmaccsu.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwmaccsu.vx', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "gpr"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnsrl.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnsrl.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnsrl.wi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnsra.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnsra.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnsra.wi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnclipu.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnclipu.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnclipu.wi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnclip.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnclip.wx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vnclip.wi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vzext.vf8', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vsext.vf8', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vzext.vf4', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vsext.vf4', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vzext.vf2', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vsext.vf2', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vredsum.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredand.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredor.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredxor.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredminu.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredmin.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredmaxu.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vredmax.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwredsumu.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vwredsum.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfadd.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsub.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfrsub.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmul.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmul.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfdiv.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfdiv.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfrdiv.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmin.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmin.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmax.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmax.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsgnj.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsgnj.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsgnjn.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsgnjn.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsgnjx.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsgnjx.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmadd.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmadd.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmsub.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmsub.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmacc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmacc.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmacc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmacc.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmsac.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfmsac.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmsac.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfnmsac.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwadd.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwadd.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwsub.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwsub.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwadd.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwadd.wf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwsub.wv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwsub.wf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwmul.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwmul.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwmacc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwmacc.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwnmacc.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwnmacc.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwmsac.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwmsac.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwnmsac.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwnmsac.vf', 4, [],
+      [{vreg, [1]}, {freg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "freg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfredusum.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfredosum.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfredmin.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfredmax.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwredusum.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfwredosum.vs', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfeq.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfeq.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfle.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfle.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmflt.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmflt.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfne.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfne.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfgt.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vmfge.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfsqrt.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfrsqrt7.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfrec7.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfclass.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfcvt.xu.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfcvt.x.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfcvt.f.xu.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfcvt.f.x.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfcvt.rtz.xu.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfcvt.rtz.x.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.xu.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.x.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.f.xu.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.f.x.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.rtz.xu.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.rtz.x.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfwcvt.f.f.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.xu.f.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.x.f.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.f.xu.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.f.x.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.rtz.xu.f.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.rtz.x.f.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.f.f.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfncvt.rod.f.f.w', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfmerge.vfm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, v0],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       44,
+       {id, "v0"}]},
+     {'vfmv.v.f', 4, [],
+      [{vreg, [1]}, {freg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "freg"}}]},
+     {'vmandn.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmand.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmor.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmxor.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmorn.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmnand.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmnor.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmxnor.mm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vcpop.m', 4, [],
+      [{gpr, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vfirst.m', 4, [],
+      [{gpr, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "gpr"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vmsbf.m', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vmsof.m', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vmsif.m', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'viota.m', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       {arg, {name, 3, "vmask"}}]},
+     {'vid.v', 4, [],
+      [{vreg, [1]}, {vmask, [2]}],
+      [{arg, {name, 1, "vreg"}}, {arg, {name, 2, "vmask"}}]},
+     {'vslideup.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vslidedown.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrgather.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vslideup.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vslidedown.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrgather.vi', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {imm, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {field, 3, 5, unsigned}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrgather.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vrgatherei16.vv', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vslide1up.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfslide1up.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vslide1down.vx', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vfslide1down.vf', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {freg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "freg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vcompress.vm', 4, [],
+      [{vreg, [1]}, {vreg, [2]}, {vreg, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44,
+       {arg, {name, 2, "vreg"}},
+       44,
+       {arg, {name, 3, "vreg"}}]},
+     {'vmv.x.s', 4, [],
+      [{gpr, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "gpr"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vmv.s.x', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "gpr"}}]},
+     {'vfmv.f.s', 4, [],
+      [{freg, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "freg"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vfmv.s.f', 4, [],
+      [{vreg, [1]}, {freg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "freg"}}]},
+     {'vmv1r.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vmv2r.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vmv4r.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vmv8r.v', 4, [],
+      [{vreg, [1]}, {vreg, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, {arg, {name, 2, "vreg"}}]},
+     {'vle8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vle8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e8ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlse8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg2e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg3e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg4e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg5e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg6e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg7e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg8e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg2ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg3ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg4ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg5ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg6ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg7ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg8ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg2ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg3ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg4ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg5ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg6ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg7ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg8ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vse8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg2e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg3e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg4e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg5e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg6e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg7e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg8e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsse8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg2e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg3e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg4e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg5e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg6e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg7e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg8e8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg2ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg3ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg4ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg5ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg6ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg7ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg8ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg2ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg3ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg4ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg5ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg6ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg7ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg8ei8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vle16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vle16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e16ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlse16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg2e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg3e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg4e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg5e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg6e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg7e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg8e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg2ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg3ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg4ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg5ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg6ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg7ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg8ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg2ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg3ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg4ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg5ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg6ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg7ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg8ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vse16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg2e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg3e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg4e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg5e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg6e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg7e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg8e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsse16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg2e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg3e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg4e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg5e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg6e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg7e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg8e16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg2ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg3ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg4ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg5ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg6ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg7ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg8ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg2ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg3ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg4ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg5ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg6ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg7ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg8ei16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vle32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vle32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e32ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlse32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg2e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg3e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg4e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg5e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg6e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg7e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg8e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg2ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg3ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg4ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg5ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg6ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg7ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg8ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg2ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg3ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg4ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg5ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg6ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg7ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg8ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vse32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg2e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg3e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg4e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg5e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg6e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg7e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg8e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsse32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg2e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg3e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg4e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg5e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg6e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg7e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg8e32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg2ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg3ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg4ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg5ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg6ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg7ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg8ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg2ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg3ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg4ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg5ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg6ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg7ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg8ei32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vle64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vle64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg2e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg3e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg4e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg5e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg6e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg7e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlseg8e64ff.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vlse64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg2e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg3e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg4e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg5e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg6e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg7e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlsseg8e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg2ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg3ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg4ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg5ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg6ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg7ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vluxseg8ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg2ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg3ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg4ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg5ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg6ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg7ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vloxseg8ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vse64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg2e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg3e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg4e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg5e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg6e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg7e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsseg8e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vmask, [3]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41,
+       {arg, {name, 3, "vmask"}}]},
+     {'vsse64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg2e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg3e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg4e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg5e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg6e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg7e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vssseg8e64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {gpr, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "gpr"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg2ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg3ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg4ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg5ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg6ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg7ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsuxseg8ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg2ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg3ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg4ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg5ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg6ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg7ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vsoxseg8ei64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}, {vreg, [3]}, {vmask, [4]}],
+      [{arg, {name, 1, "vreg"}},
+       44, 40,
+       {arg, {name, 2, "gpr"}},
+       41, 44,
+       {arg, {name, 3, "vreg"}},
+       {arg, {name, 4, "vmask"}}]},
+     {'vlm.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vsm.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl1re8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl1re16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl1re32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl1re64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vs1r.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl2re8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl2re16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl2re32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl2re64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vs2r.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl4re8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl4re16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl4re32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl4re64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vs4r.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl8re8.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl8re16.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl8re32.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vl8re64.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]},
+     {'vs8r.v', 4, [],
+      [{vreg, [1]}, {gpr, [2]}],
+      [{arg, {name, 1, "vreg"}}, 44, 40, {arg, {name, 2, "gpr"}}, 41]}].

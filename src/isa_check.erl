@@ -84,7 +84,10 @@ defs(Defs) ->
 			   lists:keymember(sem, 1, B)]),
        cycles => length([1 || #insn{cycles=C} <- Insns, C =/= undefined]),
        sim => length([1 || ok <- Sim]),
-       overlap => overlap([X#insn{bits=prefix(X, I) ++ X#insn.bits} || X <- Insns]),
+       overlap => lists:append(
+		    [overlap([X#insn{bits=prefix(X, I) ++ X#insn.bits} ||
+				 X <- Insns, (X#insn.size =:= isa:compact(I)) =:= Compact]) ||
+			Compact <- [true,false]]),
        skipped => why(I#isa.skipped),
        not_sim => why([E || E={_,_} <- Sim]) }.
 

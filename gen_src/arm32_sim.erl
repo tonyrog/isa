@@ -28725,7 +28725,7 @@ i173_ldm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
             _ ->
                 {S, 0}
         end,
-    {V36, V37} =
+    {V30, V31} =
         case not (V2 =/= 0) of
             true ->
                 {V1, 0};
@@ -28767,51 +28767,51 @@ i173_ldm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
                         false ->
                             {V9}
                     end,
-                {S30, V31, V32, V33, V34, V35} =
-                    fun W13(S14, V15, V16, V17, V18, V19) ->
-                            case V18 < 16 of
+                {S27, V28, V29} =
+                    fun W13(S14, V15, V16) ->
+                            case V16 < 16 of
                                 true ->
-                                    {V27, V28} =
+                                    {V24, V25} =
                                         case
-                                            (F_reglist bsr V18) band 1 =/= 0
+                                            (F_reglist bsr V16) band 1 =/= 0
                                         of
                                             true ->
-                                                V20 = V15 band 4294967292,
-                                                {V21, S22} = rd32(V20, S14),
-                                                {V25} =
-                                                    case V18 =:= 15 of
+                                                V17 = V15 band 4294967292,
+                                                {V18, S19} = rd32(V17, S14),
+                                                {V22} =
+                                                    case V16 =:= 15 of
                                                         true ->
-                                                            S23 =
-                                                                S22#s{npc =
-                                                                          V21
+                                                            S20 =
+                                                                S19#s{npc =
+                                                                          V18
                                                                           band
                                                                           4294967292
                                                                           band
                                                                           4294967295},
-                                                            {S23};
+                                                            {S20};
                                                         false ->
-                                                            S24 =
-                                                                wt_gpr(V18,
-                                                                       V21
+                                                            S21 =
+                                                                wt_gpr(V16,
+                                                                       V18
                                                                        band
                                                                        4294967295,
-                                                                       S22),
-                                                            {S24}
+                                                                       S19),
+                                                            {S21}
                                                     end,
-                                                V26 = V15 + 4,
-                                                {V25, V26};
+                                                V23 = V15 + 4,
+                                                {V22, V23};
                                             false ->
                                                 {S14, V15}
                                         end,
-                                    V29 = V18 + 1,
-                                    W13(V27, V28, V16, V17, V29, V19);
+                                    V26 = V16 + 1,
+                                    W13(V24, V25, V26);
                                 false ->
-                                    {S14, V15, V16, V17, V18, V19}
+                                    {S14, V15, V16}
                             end
-                    end(V12, V8, V10, V4, 0, V6),
-                {S30, 0}
+                    end(V12, V8, 0),
+                {S27, 0}
         end,
-    {ok, V36}.
+    {ok, V30}.
 i174_stm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
     S = S0#s{npc = (S0#s.pc + 4) band 4294967295},
     {V1, V2} =
@@ -28865,7 +28865,7 @@ i174_stm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
             _ ->
                 {S, 0}
         end,
-    {V34, V35} =
+    {V28, V29} =
         case not (V2 =/= 0) of
             true ->
                 {V1, 0};
@@ -28899,51 +28899,51 @@ i174_stm(F_cond, F_pu, F_w, F_rn, F_reglist, S0) ->
                         false ->
                             {V7, V4 - V6}
                     end,
-                {S28, V29, V30, V31, V32, V33} =
-                    fun W11(S12, V13, V14, V15, V16, V17) ->
-                            case V16 < 16 of
+                {S25, V26, V27} =
+                    fun W11(S12, V13, V14) ->
+                            case V14 < 16 of
                                 true ->
-                                    {V25, V26} =
+                                    {V22, V23} =
                                         case
-                                            (F_reglist bsr V16) band 1 =/= 0
+                                            (F_reglist bsr V14) band 1 =/= 0
                                         of
                                             true ->
-                                                {V18, V19} =
-                                                    case V16 =:= 15 of
+                                                {V15, V16} =
+                                                    case V14 =:= 15 of
                                                         true ->
                                                             {S12,
                                                              S12#s.pc + 8};
                                                         false ->
                                                             {S12,
-                                                             rt_gpr(V16, S12)}
+                                                             rt_gpr(V14, S12)}
                                                     end,
-                                                V20 = V13 band 4294967292,
-                                                S21 = wr32(V20, V19, V18),
-                                                V22 = V13 + 4,
-                                                {V24} =
+                                                V17 = V13 band 4294967292,
+                                                S18 = wr32(V17, V16, V15),
+                                                V19 = V13 + 4,
+                                                {V21} =
                                                     case F_w =/= 0 of
                                                         true ->
-                                                            S23 =
+                                                            S20 =
                                                                 wt_gpr(F_rn,
-                                                                       V14,
-                                                                       S21),
-                                                            {S23};
+                                                                       V10,
+                                                                       S18),
+                                                            {S20};
                                                         false ->
-                                                            {S21}
+                                                            {S18}
                                                     end,
-                                                {V24, V22};
+                                                {V21, V19};
                                             false ->
                                                 {S12, V13}
                                         end,
-                                    V27 = V16 + 1,
-                                    W11(V25, V26, V14, V15, V27, V17);
+                                    V24 = V14 + 1,
+                                    W11(V22, V23, V24);
                                 false ->
-                                    {S12, V13, V14, V15, V16, V17}
+                                    {S12, V13, V14}
                             end
-                    end(V9, V8, V10, V4, 0, V6),
-                {S28, 0}
+                    end(V9, V8, 0),
+                {S25, 0}
         end,
-    {ok, V34}.
+    {ok, V28}.
 i175_swp(F_cond, F_rn, F_rd, F_rm, S0) ->
     S = S0#s{npc = (S0#s.pc + 4) band 4294967295},
     {V1, V2} =

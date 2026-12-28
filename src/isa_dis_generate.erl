@@ -49,8 +49,12 @@ plain(I) ->
 	       ["-module(",Mod,").\n"
 		"-export([decode/1,disassemble/1,format/1,format/2,list/2]).\n",
 		swapped(I),
-		isa:chain(name(I), [decode(X) || X <- I#isa.insns],
+		isa:chain(name(I), [decode(X) || X <- I#isa.insns,
+						 X#insn.size =/= isa:compact(I)],
 			  {"Bin","{error,{unknown_opcode,Bin}}"}),
+		[isa:chain("decode_compact",
+			   [decode(X) || X <- I#isa.insns, X#insn.size =:= Compact],
+			   {"Bin","{error,Bin}"}) || Compact <- compact(I)],
 		"disassemble(Bin)->disassemble(Bin,[]).\n"
 		"disassemble(<<>>,Acc)->lists:reverse(Acc);"
 		"disassemble(Bin,Acc)->case decode(Bin)of "
@@ -63,7 +67,7 @@ plain(I) ->
 		"list(_,<<>>)->ok;"
 		"list(PC,Bin)->"
 		"{Text,Rest}=case decode(Bin)of "
-		"{error,_}->isa_asm:data(Bin,",integer_to_list(isa:unit(I) div 8),
+		"{error,_}->isa_asm:data(Bin,",integer_to_list(hd(compact(I) ++ [isa:unit(I)]) div 8),
 		",",io_lib:format("~0kp", [isa_asm_generate:info(I)]),");"
 		"{Instr,Rest0}->{format(Instr,PC),Rest0}end,"
 		"N=byte_size(Bin)-byte_size(Rest),"
@@ -88,13 +92,19 @@ name(I) ->
 
 swapped(I) ->
     Unit = integer_to_list(isa:unit(I)),
-    [["decode(Bin)->N=min(byte_size(Bin),",integer_to_list(max_bytes(I)),"),"
+    [[["decode(<<W:",C,"/little,Rest/binary>> =Bin)->"
+       "case decode_compact(<<W:",C,">>)of {error,_}->decode_long(Bin);"
+       "{Instr,_}->{Instr,Rest}end;"
+       "decode(Bin)->decode_long(Bin).\n"] || N <- compact(I), C <- [integer_to_list(N)]],
+     [[case compact(I) of [] -> "decode"; _ -> "decode_long" end,"(Bin)->N=min(byte_size(Bin),",integer_to_list(max_bytes(I)),"),"
       "<<Head:N/binary,Tail/binary>> =Bin,"
       "case decode_unit(swap(Head))of "
       "{error,_}->{error,{unknown_opcode,Bin}};"
       "{Instr,Rest}->{Instr,<<(swap(Rest))/binary,Tail/binary>>}end.\n"
       "swap(<<W:",Unit,"/little,R/binary>>)-><<W:",Unit,",(swap(R))/binary>>;"
-      "swap(R)->R.\n"] || isa:swapped(I)].
+      "swap(R)->R.\n"] || isa:swapped(I)]].
+
+compact(I) -> [N || N <- [isa:compact(I)], N =/= false].
 
 decode(X) ->
     {["<<",isa:bin_pattern(X#insn.bits),",Rest/binary>>"],

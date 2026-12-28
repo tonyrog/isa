@@ -15,7 +15,7 @@
 -include_lib("eunit/include/eunit.hrl").
 
 %% for priv/test/x86.escript
--export([numbers/1,run/2, same/3, changed/2, start/1, less/4]).
+-export([numbers/1,program/4,run/2, same/3, changed/2, start/1, less/4]).
 %% the bus in run/2
 -export([read/3, write/3]).
 
@@ -37,7 +37,7 @@ binutils_test_() ->
 binutils(Dis, Asm, List) ->
     [begin
 	 [W,Text] = binary:split(Line, <<"\t">>),
-	 Bin = <<(binary_to_integer(W, 16)):32/little>>,
+	 Bin = <<(binary_to_integer(W, 16)):(4*byte_size(W))/little>>,
 	 {Instr,<<>>} = Dis:decode(Bin),
 	 ?assertEqual({W,Bin}, {W,Asm:encode(Instr)}),
 	 ?assertEqual({W,binary_to_list(Text)}, {W,Dis:format(Instr, 0)}),
@@ -51,6 +51,8 @@ program_test_() ->
 		       {riscv32_sim,"riscv32-O2.bin"},
 		       {riscv64_sim,"riscv64-O0.bin"},
 		       {riscv64_sim,"riscv64-O2.bin"},
+		       {riscv32_sim,"riscv32c-O2.bin"},
+		       {riscv64_sim,"riscv64c-O2.bin"},
 		       {x86_32_sim,"x86_32-O0.bin"},
 		       {x86_32_sim,"x86_32-O2.bin"},
 		       {arm64_sim,"arm64-O0.bin"},
@@ -88,7 +90,9 @@ float_test_() ->
 		       {riscv32_sim,"float_riscv32-O0.bin"},
 		       {riscv32_sim,"float_riscv32-O2.bin"},
 		       {riscv64_sim,"float_riscv64-O0.bin"},
-		       {riscv64_sim,"float_riscv64-O2.bin"}]].
+		       {riscv64_sim,"float_riscv64-O2.bin"},
+		       {riscv32_sim,"float_riscv32v-O3.bin"},
+		       {riscv64_sim,"float_riscv64v-O3.bin"}]].
 
 program(Sim, File, Output, Steps) ->
     {ok,Bin} = file:read_file(file(File)),
@@ -184,7 +188,8 @@ vectors(Name, N) -> [list_to_atom(Name++integer_to_list(K)) || K <- lists:seq(0,
 arm64_regs() ->
     [list_to_atom("x"++integer_to_list(N)) || N <- lists:seq(0, 30)] ++ [sp|vectors("v", 32)].
 
-riscv_regs() -> tl(vectors("x", 32)) ++ vectors("f", 32).
+riscv_regs() ->
+    tl(vectors("x", 32)) ++ vectors("f", 32) ++ vectors("v", 32) ++ [vl,vtype,vstart,vcsr].
 
 start(16) -> 0;
 start(arm64) -> 16#28000;

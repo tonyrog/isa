@@ -2563,29 +2563,29 @@ i30_push(F_i, P = {0, 0, F_lock}, NPC, S0) ->
 i31_pusha(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = S#s.sp,
-    {S14, V15, V16} =
-        fun W2(S3, V4, V5) ->
+    {S13, V14} =
+        fun W2(S3, V4) ->
                 case V4 < 8 of
                     true ->
-                        {V7, V8} =
+                        {V6, V7} =
                             case V4 =:= 4 of
                                 true ->
-                                    {S3, V5};
+                                    {S3, V1};
                                 false ->
-                                    V6 = 32 + V4,
-                                    {S3, rt_gpr(V6, S3)}
+                                    V5 = 32 + V4,
+                                    {S3, rt_gpr(V5, S3)}
                             end,
-                        V9 = (V7#s.sp - 2) band 65535,
-                        V10 = V7#s.ss bsl 4 + V9 band 65535,
-                        S11 = wr16(V10, V8, V7),
-                        S12 = S11#s{sp = V9 band 65535},
-                        V13 = V4 + 1,
-                        W2(S12, V13, V5);
+                        V8 = (V6#s.sp - 2) band 65535,
+                        V9 = V6#s.ss bsl 4 + V8 band 65535,
+                        S10 = wr16(V9, V7, V6),
+                        S11 = S10#s{sp = V8 band 65535},
+                        V12 = V4 + 1,
+                        W2(S11, V12);
                     false ->
-                        {S3, V4, V5}
+                        {S3, V4}
                 end
-        end(S, 0, V1),
-    {ok, S14}.
+        end(S, 0),
+    {ok, S13}.
 i32_popa(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     {S13, V14} =
@@ -2637,38 +2637,38 @@ i35_enter(F_n, F_level, P = {0, 0, F_lock}, NPC, S0) ->
     S5 = S4#s{sp = V2 band 65535},
     V6 = S5#s.sp,
     V7 = F_level band 31,
-    {V31, V32, V33} =
+    {V27} =
         case V7 > 0 of
             true ->
-                {S23, V24, V25, V26} =
-                    fun W8(S9, V10, V11, V12) ->
-                            case V11 < V12 of
+                {S21, V22} =
+                    fun W8(S9, V10) ->
+                            case V10 < V7 of
                                 true ->
-                                    V13 = (S9#s.bp - 2) band 65535,
-                                    S14 = S9#s{bp = V13 band 65535},
-                                    V15 = S14#s.ss bsl 4 + V13 band 65535,
-                                    {V16, S17} = rd16(V15, S14),
-                                    V18 = (S17#s.sp - 2) band 65535,
-                                    V19 = S17#s.ss bsl 4 + V18 band 65535,
-                                    S20 = wr16(V19, V16, S17),
-                                    S21 = S20#s{sp = V18 band 65535},
-                                    V22 = V11 + 1,
-                                    W8(S21, V10, V22, V12);
+                                    V11 = (S9#s.bp - 2) band 65535,
+                                    S12 = S9#s{bp = V11 band 65535},
+                                    V13 = S12#s.ss bsl 4 + V11 band 65535,
+                                    {V14, S15} = rd16(V13, S12),
+                                    V16 = (S15#s.sp - 2) band 65535,
+                                    V17 = S15#s.ss bsl 4 + V16 band 65535,
+                                    S18 = wr16(V17, V14, S15),
+                                    S19 = S18#s{sp = V16 band 65535},
+                                    V20 = V10 + 1,
+                                    W8(S19, V20);
                                 false ->
-                                    {S9, V10, V11, V12}
+                                    {S9, V10}
                             end
-                    end(S5, V6, 1, V7),
-                V27 = (S23#s.sp - 2) band 65535,
-                V28 = S23#s.ss bsl 4 + V27 band 65535,
-                S29 = wr16(V28, V24, S23),
-                S30 = S29#s{sp = V27 band 65535},
-                {S30, V24, V26};
+                    end(S5, 1),
+                V23 = (S21#s.sp - 2) band 65535,
+                V24 = S21#s.ss bsl 4 + V23 band 65535,
+                S25 = wr16(V24, V6, S21),
+                S26 = S25#s{sp = V23 band 65535},
+                {S26};
             false ->
-                {S5, V6, V7}
+                {S5}
         end,
-    S34 = V31#s{bp = V32 band 65535},
-    S35 = S34#s{sp = (S34#s.sp - F_n) band 65535},
-    {ok, S35}.
+    S28 = V27#s{bp = V6 band 65535},
+    S29 = S28#s{sp = (S28#s.sp - F_n) band 65535},
+    {ok, S29}.
 i36_leave(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     S1 = S#s{sp = S#s.bp band 65535},
@@ -7642,7 +7642,7 @@ i194_scasw(P = {0, F_rep, F_lock}, NPC, S0) ->
     {ok, V27}.
 i195_insb(P = {0, F_rep, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V31} =
+    {V15} =
         case
             not (b2i(F_rep =/= 0
                      andalso
@@ -7654,54 +7654,41 @@ i195_insb(P = {0, F_rep, F_lock}, NPC, S0) ->
                 V1 = S#s.di,
                 V2 = S#s.es bsl 4 + V1 band 65535,
                 V3 = S#s.dx,
-                {V4, S5} = in8(V3, S),
-                {S17, V18, V19, V20, V21} =
-                    fun W6(S7, V8, V9, V10, V11) ->
-                            case V8 < 1 bsl V10 of
-                                true ->
-                                    V12 = V9 + V8,
-                                    {V13, S14} = in8(V12, S7),
-                                    V15 = V11 bor (V13 bsl 8 * V8),
-                                    V16 = V8 + 1,
-                                    W6(S14, V16, V9, V10, V15);
-                                false ->
-                                    {S7, V8, V9, V10, V11}
-                            end
-                    end(S5, 1, V3, 0, V4),
-                S22 = wr8(V2, V21, S17),
-                {V23, V24} =
-                    case (S22#s.flags bsr 10) band 1 =/= 0 of
+                {V4, S5} = f_port_in_1(V3, S),
+                S6 = wr8(V2, V4, S5),
+                {V7, V8} =
+                    case (S6#s.flags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S22, -1};
+                            {S6, -1};
                         false ->
-                            {S22, 1}
+                            {S6, 1}
                     end,
-                S25 = V23#s{di = (V23#s.di + V24) band 65535},
-                {V30} =
+                S9 = V7#s{di = (V7#s.di + V8) band 65535},
+                {V14} =
                     case F_rep =/= 0 of
                         true ->
-                            V26 = (S25#s.cx - 1) band 65535,
-                            S27 = S25#s{cx = V26 band 65535},
-                            {V29} =
-                                case V26 =/= 0 of
+                            V10 = (S9#s.cx - 1) band 65535,
+                            S11 = S9#s{cx = V10 band 65535},
+                            {V13} =
+                                case V10 =/= 0 of
                                     true ->
-                                        S28 = S27#s{npc = S27#s.pc band 65535},
-                                        {S28};
+                                        S12 = S11#s{npc = S11#s.pc band 65535},
+                                        {S12};
                                     false ->
-                                        {S27}
+                                        {S11}
                                 end,
-                            {V29};
+                            {V13};
                         false ->
-                            {S25}
+                            {S9}
                     end,
-                {V30};
+                {V14};
             false ->
                 {S}
         end,
-    {ok, V31}.
+    {ok, V15}.
 i196_insw(P = {0, F_rep, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V31} =
+    {V15} =
         case
             not (b2i(F_rep =/= 0
                      andalso
@@ -7713,54 +7700,41 @@ i196_insw(P = {0, F_rep, F_lock}, NPC, S0) ->
                 V1 = S#s.di,
                 V2 = S#s.es bsl 4 + V1 band 65535,
                 V3 = S#s.dx,
-                {V4, S5} = in8(V3, S),
-                {S17, V18, V19, V20, V21} =
-                    fun W6(S7, V8, V9, V10, V11) ->
-                            case V8 < 1 bsl V10 of
-                                true ->
-                                    V12 = V9 + V8,
-                                    {V13, S14} = in8(V12, S7),
-                                    V15 = V11 bor (V13 bsl 8 * V8),
-                                    V16 = V8 + 1,
-                                    W6(S14, V16, V9, V10, V15);
-                                false ->
-                                    {S7, V8, V9, V10, V11}
-                            end
-                    end(S5, 1, V3, 1, V4),
-                S22 = wr16(V2, V21, S17),
-                {V23, V24} =
-                    case (S22#s.flags bsr 10) band 1 =/= 0 of
+                {V4, S5} = f_port_in_0(V3, S),
+                S6 = wr16(V2, V4, S5),
+                {V7, V8} =
+                    case (S6#s.flags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S22, -2};
+                            {S6, -2};
                         false ->
-                            {S22, 2}
+                            {S6, 2}
                     end,
-                S25 = V23#s{di = (V23#s.di + V24) band 65535},
-                {V30} =
+                S9 = V7#s{di = (V7#s.di + V8) band 65535},
+                {V14} =
                     case F_rep =/= 0 of
                         true ->
-                            V26 = (S25#s.cx - 1) band 65535,
-                            S27 = S25#s{cx = V26 band 65535},
-                            {V29} =
-                                case V26 =/= 0 of
+                            V10 = (S9#s.cx - 1) band 65535,
+                            S11 = S9#s{cx = V10 band 65535},
+                            {V13} =
+                                case V10 =/= 0 of
                                     true ->
-                                        S28 = S27#s{npc = S27#s.pc band 65535},
-                                        {S28};
+                                        S12 = S11#s{npc = S11#s.pc band 65535},
+                                        {S12};
                                     false ->
-                                        {S27}
+                                        {S11}
                                 end,
-                            {V29};
+                            {V13};
                         false ->
-                            {S25}
+                            {S9}
                     end,
-                {V30};
+                {V14};
             false ->
                 {S}
         end,
-    {ok, V31}.
+    {ok, V15}.
 i197_outsb(P = {F_seg, F_rep, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V31} =
+    {V18} =
         case
             not (b2i(F_rep =/= 0
                      andalso
@@ -7780,52 +7754,40 @@ i197_outsb(P = {F_seg, F_rep, F_lock}, NPC, S0) ->
                 V4 = V2#s.si,
                 V5 = rt_sreg(V3, V2) bsl 4 + V4 band 65535,
                 {V6, S7} = rd8(V5, V2),
-                {S18, V19, V20, V21, V22} =
-                    fun W8(S9, V10, V11, V12, V13) ->
-                            case V10 < 1 bsl V12 of
-                                true ->
-                                    V14 = V11 + V10,
-                                    V15 = V13 bsr 8 * V10,
-                                    S16 = out8(V14, V15, S9),
-                                    V17 = V10 + 1,
-                                    W8(S16, V17, V11, V12, V13);
-                                false ->
-                                    {S9, V10, V11, V12, V13}
-                            end
-                    end(S7, 0, V1, 0, V6),
-                {V23, V24} =
-                    case (S18#s.flags bsr 10) band 1 =/= 0 of
+                {V8, S9} = f_port_out_1(V1, V6, S7),
+                {V10, V11} =
+                    case (S9#s.flags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S18, -1};
+                            {S9, -1};
                         false ->
-                            {S18, 1}
+                            {S9, 1}
                     end,
-                S25 = V23#s{si = (V23#s.si + V24) band 65535},
-                {V30} =
+                S12 = V10#s{si = (V10#s.si + V11) band 65535},
+                {V17} =
                     case F_rep =/= 0 of
                         true ->
-                            V26 = (S25#s.cx - 1) band 65535,
-                            S27 = S25#s{cx = V26 band 65535},
-                            {V29} =
-                                case V26 =/= 0 of
+                            V13 = (S12#s.cx - 1) band 65535,
+                            S14 = S12#s{cx = V13 band 65535},
+                            {V16} =
+                                case V13 =/= 0 of
                                     true ->
-                                        S28 = S27#s{npc = S27#s.pc band 65535},
-                                        {S28};
+                                        S15 = S14#s{npc = S14#s.pc band 65535},
+                                        {S15};
                                     false ->
-                                        {S27}
+                                        {S14}
                                 end,
-                            {V29};
+                            {V16};
                         false ->
-                            {S25}
+                            {S12}
                     end,
-                {V30};
+                {V17};
             false ->
                 {S}
         end,
-    {ok, V31}.
+    {ok, V18}.
 i198_outsw(P = {F_seg, F_rep, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V31} =
+    {V18} =
         case
             not (b2i(F_rep =/= 0
                      andalso
@@ -7845,49 +7807,37 @@ i198_outsw(P = {F_seg, F_rep, F_lock}, NPC, S0) ->
                 V4 = V2#s.si,
                 V5 = rt_sreg(V3, V2) bsl 4 + V4 band 65535,
                 {V6, S7} = rd16(V5, V2),
-                {S18, V19, V20, V21, V22} =
-                    fun W8(S9, V10, V11, V12, V13) ->
-                            case V10 < 1 bsl V12 of
-                                true ->
-                                    V14 = V11 + V10,
-                                    V15 = V13 bsr 8 * V10,
-                                    S16 = out8(V14, V15, S9),
-                                    V17 = V10 + 1,
-                                    W8(S16, V17, V11, V12, V13);
-                                false ->
-                                    {S9, V10, V11, V12, V13}
-                            end
-                    end(S7, 0, V1, 1, V6),
-                {V23, V24} =
-                    case (S18#s.flags bsr 10) band 1 =/= 0 of
+                {V8, S9} = f_port_out_0(V1, V6, S7),
+                {V10, V11} =
+                    case (S9#s.flags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S18, -2};
+                            {S9, -2};
                         false ->
-                            {S18, 2}
+                            {S9, 2}
                     end,
-                S25 = V23#s{si = (V23#s.si + V24) band 65535},
-                {V30} =
+                S12 = V10#s{si = (V10#s.si + V11) band 65535},
+                {V17} =
                     case F_rep =/= 0 of
                         true ->
-                            V26 = (S25#s.cx - 1) band 65535,
-                            S27 = S25#s{cx = V26 band 65535},
-                            {V29} =
-                                case V26 =/= 0 of
+                            V13 = (S12#s.cx - 1) band 65535,
+                            S14 = S12#s{cx = V13 band 65535},
+                            {V16} =
+                                case V13 =/= 0 of
                                     true ->
-                                        S28 = S27#s{npc = S27#s.pc band 65535},
-                                        {S28};
+                                        S15 = S14#s{npc = S14#s.pc band 65535},
+                                        {S15};
                                     false ->
-                                        {S27}
+                                        {S14}
                                 end,
-                            {V29};
+                            {V16};
                         false ->
-                            {S25}
+                            {S12}
                     end,
-                {V30};
+                {V17};
             false ->
                 {S}
         end,
-    {ok, V31}.
+    {ok, V18}.
 i199_jo(F_d, P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (NPC + F_d) band 18446744073709551615,
@@ -8454,148 +8404,48 @@ i236_bound(F_m_mod, F_m_r, F_m_rm, F_m_ext, P = {F_seg, 0, F_lock}, NPC, S0) ->
     {ok, V58}.
 i237_in(F_n, P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V1, S2} = in8(F_n, S),
-    {S14, V15, V16, V17, V18} =
-        fun W3(S4, V5, V6, V7, V8) ->
-                case V5 < 1 bsl V7 of
-                    true ->
-                        V9 = V6 + V5,
-                        {V10, S11} = in8(V9, S4),
-                        V12 = V8 bor (V10 bsl 8 * V5),
-                        V13 = V5 + 1,
-                        W3(S11, V13, V6, V7, V12);
-                    false ->
-                        {S4, V5, V6, V7, V8}
-                end
-        end(S2, 1, F_n, 0, V1),
-    S19 = S14#s{ax = S14#s.ax band 65280 bor (V18 band 255 bsl 0)},
-    {ok, S19}.
+    {V1, S2} = f_port_in_1(F_n, S),
+    S3 = S2#s{ax = S2#s.ax band 65280 bor (V1 band 255 bsl 0)},
+    {ok, S3}.
 i238_in(F_n, P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V1, S2} = in8(F_n, S),
-    {S14, V15, V16, V17, V18} =
-        fun W3(S4, V5, V6, V7, V8) ->
-                case V5 < 1 bsl V7 of
-                    true ->
-                        V9 = V6 + V5,
-                        {V10, S11} = in8(V9, S4),
-                        V12 = V8 bor (V10 bsl 8 * V5),
-                        V13 = V5 + 1,
-                        W3(S11, V13, V6, V7, V12);
-                    false ->
-                        {S4, V5, V6, V7, V8}
-                end
-        end(S2, 1, F_n, 1, V1),
-    S19 = S14#s{ax = V18 band 65535},
-    {ok, S19}.
+    {V1, S2} = f_port_in_0(F_n, S),
+    S3 = S2#s{ax = V1 band 65535},
+    {ok, S3}.
 i239_out(F_n, P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (S#s.ax bsr 0) band 255,
-    {S12, V13, V14, V15, V16} =
-        fun W2(S3, V4, V5, V6, V7) ->
-                case V4 < 1 bsl V6 of
-                    true ->
-                        V8 = V5 + V4,
-                        V9 = V7 bsr 8 * V4,
-                        S10 = out8(V8, V9, S3),
-                        V11 = V4 + 1,
-                        W2(S10, V11, V5, V6, V7);
-                    false ->
-                        {S3, V4, V5, V6, V7}
-                end
-        end(S, 0, F_n, 0, V1),
-    {ok, S12}.
+    {V2, S3} = f_port_out_1(F_n, V1, S),
+    {ok, S3}.
 i240_out(F_n, P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = S#s.ax,
-    {S12, V13, V14, V15, V16} =
-        fun W2(S3, V4, V5, V6, V7) ->
-                case V4 < 1 bsl V6 of
-                    true ->
-                        V8 = V5 + V4,
-                        V9 = V7 bsr 8 * V4,
-                        S10 = out8(V8, V9, S3),
-                        V11 = V4 + 1,
-                        W2(S10, V11, V5, V6, V7);
-                    false ->
-                        {S3, V4, V5, V6, V7}
-                end
-        end(S, 0, F_n, 1, V1),
-    {ok, S12}.
+    {V2, S3} = f_port_out_0(F_n, V1, S),
+    {ok, S3}.
 i241_in(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = S#s.dx,
-    {V2, S3} = in8(V1, S),
-    {S15, V16, V17, V18, V19} =
-        fun W4(S5, V6, V7, V8, V9) ->
-                case V6 < 1 bsl V8 of
-                    true ->
-                        V10 = V7 + V6,
-                        {V11, S12} = in8(V10, S5),
-                        V13 = V9 bor (V11 bsl 8 * V6),
-                        V14 = V6 + 1,
-                        W4(S12, V14, V7, V8, V13);
-                    false ->
-                        {S5, V6, V7, V8, V9}
-                end
-        end(S3, 1, V1, 0, V2),
-    S20 = S15#s{ax = S15#s.ax band 65280 bor (V19 band 255 bsl 0)},
-    {ok, S20}.
+    {V2, S3} = f_port_in_1(V1, S),
+    S4 = S3#s{ax = S3#s.ax band 65280 bor (V2 band 255 bsl 0)},
+    {ok, S4}.
 i242_in(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = S#s.dx,
-    {V2, S3} = in8(V1, S),
-    {S15, V16, V17, V18, V19} =
-        fun W4(S5, V6, V7, V8, V9) ->
-                case V6 < 1 bsl V8 of
-                    true ->
-                        V10 = V7 + V6,
-                        {V11, S12} = in8(V10, S5),
-                        V13 = V9 bor (V11 bsl 8 * V6),
-                        V14 = V6 + 1,
-                        W4(S12, V14, V7, V8, V13);
-                    false ->
-                        {S5, V6, V7, V8, V9}
-                end
-        end(S3, 1, V1, 1, V2),
-    S20 = S15#s{ax = V19 band 65535},
-    {ok, S20}.
+    {V2, S3} = f_port_in_0(V1, S),
+    S4 = S3#s{ax = V2 band 65535},
+    {ok, S4}.
 i243_out(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = S#s.dx,
     V2 = (S#s.ax bsr 0) band 255,
-    {S13, V14, V15, V16, V17} =
-        fun W3(S4, V5, V6, V7, V8) ->
-                case V5 < 1 bsl V7 of
-                    true ->
-                        V9 = V6 + V5,
-                        V10 = V8 bsr 8 * V5,
-                        S11 = out8(V9, V10, S4),
-                        V12 = V5 + 1,
-                        W3(S11, V12, V6, V7, V8);
-                    false ->
-                        {S4, V5, V6, V7, V8}
-                end
-        end(S, 0, V1, 0, V2),
-    {ok, S13}.
+    {V3, S4} = f_port_out_1(V1, V2, S),
+    {ok, S4}.
 i244_out(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = S#s.dx,
     V2 = S#s.ax,
-    {S13, V14, V15, V16, V17} =
-        fun W3(S4, V5, V6, V7, V8) ->
-                case V5 < 1 bsl V7 of
-                    true ->
-                        V9 = V6 + V5,
-                        V10 = V8 bsr 8 * V5,
-                        S11 = out8(V9, V10, S4),
-                        V12 = V5 + 1,
-                        W3(S11, V12, V6, V7, V8);
-                    false ->
-                        {S4, V5, V6, V7, V8}
-                end
-        end(S, 0, V1, 1, V2),
-    {ok, S13}.
+    {V3, S4} = f_port_out_0(V1, V2, S),
+    {ok, S4}.
 i245_sahf(P = {0, 0, F_lock}, NPC, S0) ->
     S = S0#s{npc = NPC},
     S1 =
@@ -9175,6 +9025,68 @@ mr_rmw_sg(F_mod, F_r, F_rm, P = {F_seg, F_rep, F_lock}, {F_a_ext}, S)
     {V1, S2} = mr_memory_sg(F_mod, F_rm, P, F_a_ext, S),
     V3 = V1 band 255,
     {V3, S2}.
+f_port_in_0(A2, SArg) ->
+    {V1, S2} = in8(A2, SArg),
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 2 of
+                    true ->
+                        V7 = A2 + V5,
+                        {V8, S9} = in8(V7, S4),
+                        V10 = V6 bor (V8 bsl 8 * V5),
+                        V11 = V5 + 1,
+                        W3(S9, V11, V10);
+                    false ->
+                        {S4, V5, V6}
+                end
+        end(S2, 1, V1),
+    {V14, S12}.
+f_port_in_1(A2, SArg) ->
+    {V1, S2} = in8(A2, SArg),
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 1 of
+                    true ->
+                        V7 = A2 + V5,
+                        {V8, S9} = in8(V7, S4),
+                        V10 = V6 bor (V8 bsl 8 * V5),
+                        V11 = V5 + 1,
+                        W3(S9, V11, V10);
+                    false ->
+                        {S4, V5, V6}
+                end
+        end(S2, 1, V1),
+    {V14, S12}.
+f_port_out_0(A2, A3, SArg) ->
+    {S8, V9} =
+        fun W1(S2, V3) ->
+                case V3 < 2 of
+                    true ->
+                        V4 = A2 + V3,
+                        V5 = A3 bsr 8 * V3,
+                        S6 = out8(V4, V5, S2),
+                        V7 = V3 + 1,
+                        W1(S6, V7);
+                    false ->
+                        {S2, V3}
+                end
+        end(SArg, 0),
+    {0, S8}.
+f_port_out_1(A2, A3, SArg) ->
+    {S8, V9} =
+        fun W1(S2, V3) ->
+                case V3 < 1 of
+                    true ->
+                        V4 = A2 + V3,
+                        V5 = A3 bsr 8 * V3,
+                        S6 = out8(V4, V5, S2),
+                        V7 = V3 + 1,
+                        W1(S6, V7);
+                    false ->
+                        {S2, V3}
+                end
+        end(SArg, 0),
+    {0, S8}.
 rd8(A0, S) ->
     A = A0 band 1048575,
     case S#s.bus of

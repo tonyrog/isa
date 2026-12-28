@@ -901,11 +901,49 @@ is not allowed.
 
 - `insnsize = 32;` instructions are read as 32-bit units, in the byte order of
   `endian`. Patterns are written with the highest bit first.
+- `compact = 16;` some instructions have this size instead of `insnsize`, as in
+  RISC-V with C. They are written as the others, with 16 bits in the pattern,
+  and are tried first.
 - `hex = "0x";` how the disassembler writes hexadecimal, `$` if not given.
 
 Write a space around `:` in `a ? b : c`; `m:operand` without is a mode operand.
 
+A number in `fmt`, `$gpr[2]`, is always that register. All its names are
+accepted by the assembler, `x2` and `sp`.
+
+### Macros and functions
+
+A `macro` is expanded where it is used, and is made for the arguments that are
+constant there. With a loop it becomes a function in the simulator, one for each
+set of constants. `function` instead of `macro` is always one function. Use it
+for what is large and used by many instructions. Both can read and write
+registers and memory. `riscv_v.isa` has examples of both.
+
 ## Tools
+
+### With a file
+
+```erlang
+isa:dis("prog.elf").               %% [{Address,Instruction}]
+isa:dis("prog.bin", riscv64).      %% the machine is not in the file
+isa:dis("prog.elf", undefined, "main").     %% from a symbol, or an address
+isa:list("prog.elf").              %% as text on the screen, with labels
+isa:asm("prog.s", z80).            %% {ok,#{code,symbols}}
+{ok,Sim,S0} = isa:sim("prog.elf"),
+{ok,S1} = Sim:run(100, S0).
+```
+
+`dis`, `list` and `sim` have the same arguments: `File[, Machine[, Start]]`. The
+machine is taken from the file when it is there, as in ELF and Mach-O. ihex, S19
+and binary files do not have it, and a binary file is at address 0. A file `.s`
+or `.asm` is assembled first. In an object file the executable sections are
+disassembled, or the segments when there are no sections. What is not an
+instruction is `{data,Binary}`. An error is `{error,Reason}`.
+
+Object files are read by `obj`, an application of its own that has to be in the
+code path. Files with assembler source do not need it.
+
+### With the modules
 
 ```erlang
 isa:write("priv/v1/6502.isa", "src").      %% m6502_dis, m6502_asm, m6502_sim
@@ -928,6 +966,7 @@ eunit:test(isa_lang_tests).    %% the language, with a small machine
 eunit:test(isa_m6502_tests).
 eunit:test(isa_float_tests).   %% against the floating point in Erlang
 eunit:test(isa_cpu_tests).     %% the other machines
+eunit:test(isa_file_tests).    %% isa:dis and the others, more with obj
 ```
 
 `priv/test` has instructions with the bytes from the GNU assembler, and two C

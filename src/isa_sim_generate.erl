@@ -35,9 +35,9 @@ plain(I) ->
     Size = lists:max([8] ++ [Bits || #insn{size=Bits} <- I#isa.insns]) div 8,
     %% only what is used
     Uses = fun(Text) -> string:find(unicode:characters_to_list(
-				      [F || {_,F} <- Clauses]), Text) =/= nomatch end,
+				      [F || {_,_,F} <- Clauses]), Text) =/= nomatch end,
     Wide = [64 || Uses("rd64(") orelse Uses("wr64(")],
-    source(Mod, I, Skipped, [head(Mod, I, Size, Uses("trap(")), exec(Clauses),
+    source(Mod, I, Skipped, [head(Mod, I, Size, Uses("trap(")), exec(Clauses, I),
 			     isa_sem:functions(), memory(I, [16,32|Wide])]).
 
 source(Mod, I, Skipped, Code) ->
@@ -61,6 +61,7 @@ clauses(I) ->
 			      "(",[[isa:var(F),","] || F <- isa:free(X)],"S0)"],
 		      {[{{["<<",isa:bin_pattern(X#insn.bits),",_/binary>>,S0"],
 			  [isa:guards(X),"->",Call]},
+			 X#insn.size,
 			 [Call,"->S=S0#s{npc=(S0#s.pc+",
 			  integer_to_list(X#insn.size div 8),") band ",
 			  mask(pc_bits(I)),"},",Code,"{ok,",S,"}.\n"]}|Cs], Ss}
@@ -73,9 +74,16 @@ is_id(C) ->
     C >= $a andalso C =< $z orelse C >= $A andalso C =< $Z orelse
 	C >= $0 andalso C =< $9.
 
-exec(Clauses) ->
-    [isa:chain("exec", [C || {C,_} <- Clauses], {"B,S","illegal"}),
-     [F || {_,F} <- Clauses]].
+exec(Clauses, I) ->
+    Compact = isa:compact(I),
+    [isa:chain("exec", [C || {C,Size,_} <- Clauses, Size =/= Compact], {"B,S","illegal"}),
+     [[isa:chain("exec_compact", [C || {C,Size,_} <- Clauses, Size =:= Compact],
+		 {"B,S","illegal"}),
+       "exec_any(<<W:",N,"/little,_/binary>> =Code,S)->"
+       "case exec_compact(<<W:",N,">>,S)of "
+       "illegal->exec(swap(Code),S);Done->Done end.\n"] ||
+	 Compact =/= false, N <- [integer_to_list(Compact)]],
+     [F || {_,_,F} <- Clauses]].
 
 pc_bits(I) -> proplists:get_value("pc", I#isa.regs, I#isa.addrsize).
 
@@ -104,7 +112,11 @@ head(Mod, I, Size, Trap) ->
      "maps:fold(fun(R,V,S)->set(R,V,S)end,"
      "#s{mem=Mem,bus=maps:get(bus,Opts,none)},maps:get(regs,Opts,#{})).\n",
      [["step(S=#s{pc=PC})->", ["try " || Trap],
-     "case exec(",isa:swap("code(PC,"++integer_to_list(Size)++",S)", I),",S#s{writes=[]})of "
+     "case ",
+       case isa:compact(I) of
+	   false -> ["exec(",isa:swap("code(PC,"++integer_to_list(Size)++",S)", I)];
+	   _ -> ["exec_any(code(PC,",integer_to_list(Size),",S)"]
+       end,",S#s{writes=[]})of "
      "{ok,S1}->{ok,S1#s{pc=S1#s.npc}};"
      "illegal->{error,{illegal,PC,peek(PC,S)}}end",
        ["\ncatch throw:{trap,N}->{error,{trap,N,PC}}end.\n"

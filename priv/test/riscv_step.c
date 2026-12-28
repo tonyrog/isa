@@ -4,11 +4,13 @@
  *
  *   qemu-riscv64 riscv64_step < tests > results
  *
- * A test:   x1..x31 | fcsr | f0..f31 | the instruction     (64-bit words)
- * A result: signal | x1..x31 | fcsr | f0..f31 | pc |
+ * A test:   x1..x31 | fcsr | f0..f31 | v0..v31 | vl | vtype | vstart | vcsr |
+ *           the instruction                               (64-bit words)
+ * A result: signal | x1..x31 | fcsr | f0..f31 | v0..v31 | vl | vtype |
+ *           vstart | vcsr | pc |
  *           number of changed bytes | address, value ..
  *
- * The instruction is at START and all other words around it are ebreak, so
+ * The instruction is at START and all other code around it is c.ebreak, so
  * there is a signal after it, also when it is a branch.
  */
 typedef unsigned long word; typedef unsigned long long u64;
@@ -18,7 +20,7 @@ typedef unsigned int u32; typedef unsigned char u8;
 #define START  0x28000UL
 #define ARENA  0x30000UL
 #define SIZE   0x30000UL
-#define EBREAK 0x00100073u
+#define EBREAK 0x90029002u               /* c.ebreak, twice */
 
 /* offsets in the ucontext from Linux: pc and x1.., then f0.. and fcsr */
 #if __riscv_xlen == 64
@@ -31,6 +33,40 @@ typedef unsigned int u32; typedef unsigned char u8;
 
 static u8 image[SIZE] __attribute__((aligned(8)));
 static u8 altstack[1 << 16] __attribute__((aligned(16)));
+/* The vector registers, with 128 bits each. They are after the f registers in
+ * the ucontext, or not there at all in an old qemu. Then they are what they
+ * were in the instruction, and stay as they are here after the signal */
+#define UC_EXT  (UC_F + 520)               /* magic, size, state */
+struct vstate { word vstart, vl, vtype, vcsr, vlenb; u64 *data; };
+static struct vstate vs;
+static u64 vdata[64] __attribute__((aligned(16)));
+
+#define V ".option push\n .option arch,+v\n"
+static struct vstate *vectors(u8 *uc)
+{
+    if (*(u32*)(uc + UC_EXT) == 0x53465457)
+	return (struct vstate*)(((word)uc + UC_EXT + 8 + 15) & ~15UL);
+    __asm__ volatile(V "csrr %0,vstart\n csrr %1,vl\n csrr %2,vtype\n"
+		     " csrr %3,vcsr\n csrw vstart,x0\n .option pop"
+		     : "=&r"(vs.vstart), "=&r"(vs.vl), "=&r"(vs.vtype),
+		       "=&r"(vs.vcsr));
+    __asm__ volatile(V "vs8r.v v0,(%0)\n vs8r.v v8,(%1)\n vs8r.v v16,(%2)\n"
+		     " vs8r.v v24,(%3)\n .option pop" : :
+		     "r"(vdata), "r"(vdata+16), "r"(vdata+32), "r"(vdata+48) : "memory");
+    vs.data = vdata;
+    return &vs;
+}
+
+static void set_vectors(struct vstate *v)
+{
+    if (v != &vs) return;
+    __asm__ volatile(V "vl8re8.v v0,(%0)\n vl8re8.v v8,(%1)\n vl8re8.v v16,(%2)\n"
+		     " vl8re8.v v24,(%3)\n .option pop" : :
+		     "r"(vdata), "r"(vdata+16), "r"(vdata+32), "r"(vdata+48) : "memory");
+    __asm__ volatile(V "vsetvl x0,%0,%1\n csrw vcsr,%2\n csrw vstart,%3\n .option pop"
+		     : : "r"(vs.vl), "r"(vs.vtype), "r"(vs.vcsr), "r"(vs.vstart));
+}
+
 static u64 in[1 << 16], out[1 << 17];
 static word have, next, used;
 static int started;
@@ -84,12 +120,15 @@ static void handler(int sig, void *info, u8 *uc)
     u8 *mem = (u8*)ARENA;
     word *x = (word*)(uc + UC_X);              /* x[0] is pc */
     u64 *f = (u64*)(uc + UC_F);
+    struct vstate *v = vectors(uc);
     if (started) {
 	word n = 0;
 	put(sig);
 	for (int i = 1; i < 32; i++) put(x[i]);
 	put(*(u32*)(uc + UC_FCSR));
 	for (int i = 0; i < 32; i++) put(f[i]);
+	for (int i = 0; i < 64; i++) put(v->data[i]);
+	put(v->vl); put(v->vtype); put(v->vstart); put(v->vcsr);
 	put(x[0]);
 	/* compared a word at a time */
 	word *m = (word*)mem, *im = (word*)image, W = sizeof(word),
@@ -108,9 +147,15 @@ static void handler(int sig, void *info, u8 *uc)
     for (int i = 1; i < 32; i++) x[i] = get();
     *(u32*)(uc + UC_FCSR) = get();
     for (int i = 0; i < 32; i++) f[i] = get();
+    for (int i = 0; i < 64; i++) v->data[i] = get();
+    v->vl = get(); v->vtype = get(); v->vstart = get(); v->vcsr = get();
+    /* qemu does not take vstart from the ucontext: csrwi vstart,n before it */
+    *(volatile u32*)(START-4) = v->vstart ? 0x00805073u | v->vstart << 15 : EBREAK;
     *(volatile u32*)START = get();
     __asm__ volatile("fence.i");
-    x[0] = START;
+    x[0] = v->vstart ? START-4 : START;
+    v->vstart = 0;
+    set_vectors(v);
 }
 
 void start(void)

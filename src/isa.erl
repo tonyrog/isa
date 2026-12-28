@@ -7,6 +7,11 @@
 %%%    isa:write("priv/v1/6502.isa", "src")   -> {ok,[File]}
 %%%    isa:compile("priv/v1/6502.isa")        -> {ok,[Module]}
 %%%
+%%%    isa:dis("prog.elf")                    -> [{Address,Instruction}]
+%%%    isa:list("prog.elf")                   as text on the screen
+%%%    isa:asm("prog.s", z80)                 -> {ok,#{code,symbols}}
+%%%    isa:sim("prog.elf")                    -> {ok,Module,State}
+%%%
 %%%    The modules are Machine_dis, Machine_asm and Machine_sim.
 %%%
 %%%    What the generators do not handle (yet) is not an error here, it is
@@ -18,16 +23,34 @@
 -export([expand/2]).
 -export([load/1, defs_in/1, model/1]).
 -export([write/2, write/3, compile/1]).
+-export([dis/1, dis/2, dis/3, list/1, list/2, list/3, asm/2, sim/1, sim/2, sim/3]).
 -export([module/2, num/1, var/1, atom/1, bin_pattern/1, args/1, guards/1, chain/3,
-	 unit/1, flex/1, swap/2, swapped/1, names/2, inline/2, free/1, layout/1,
+	 unit/1, compact/1, flex/1, swap/2, swapped/1, names/2, inline/2, free/1, layout/1,
 	 defs/1, last/1, arg/1, split/1, name_expr/1, bin_field/1, opts/2, bound/1]).
 
 -include("../include/isa.hrl").
 
+%% With a file, see isa_file. Machine is undefined for the one in the file, and
+%% Start is an address or a symbol
+dis(File) -> isa_file:dis(File).
+dis(File, Machine) -> isa_file:dis(File, Machine).
+dis(File, Machine, Start) -> isa_file:dis(File, Machine, Start).
+list(File) -> isa_file:list(File).
+list(File, Machine) -> isa_file:list(File, Machine).
+list(File, Machine, Start) -> isa_file:list(File, Machine, Start).
+asm(File, Machine) -> isa_file:asm(File, Machine).
+sim(File) -> isa_file:sim(File).
+sim(File, Machine) -> isa_file:sim(File, Machine).
+sim(File, Machine, Start) -> isa_file:sim(File, Machine, Start).
+
 -spec load(File::string()) -> {ok,#isa{}} | {error,term()}.
 load(File) ->
     case defs_in(File) of
-	{ok,Defs} -> {ok, model(Defs)};
+	{ok,Defs} ->
+	    %% a file that is only a part of others may have no const for a size
+	    try {ok, model(Defs)}
+	    catch error:{undefined_const,_}=Reason -> {error,Reason}
+	    end;
 	Error -> Error
     end.
 
@@ -203,6 +226,9 @@ num(N) when is_integer(N) -> N.
 %% has the highest bit first. In bytes a unit has the endian of the machine.
 unit(I) -> maps:get("insnsize", I#isa.options, 8).
 
+%% Some instructions are shorter, 16 bits in riscv. They are tried first
+compact(I) -> maps:get("compact", I#isa.options, false).
+
 %% The modes are functions in the generated code, see isa_flex_generate. For
 %% machines with prefixes, or with shared_modes = 1; in the header
 flex(I) -> I#isa.prefixes =/= [] orelse
@@ -317,7 +343,7 @@ names(Body, Bits, Modes, I) ->
 
 finish(X=#insn{bits=Bits,modes=Modes,bind=Bind}, Conds, Named, Body, I) ->
     Size = lists:sum([N || {_,_,N,_} <- Bits]),
-    Size rem unit(I) =:= 0 andalso Size > 0 orelse
+    (Size rem unit(I) =:= 0 orelse Size =:= compact(I)) andalso Size > 0 orelse
 	throw({skip,{not_whole_units,Size}}),
     Known = lists:foldl(
 	      fun({_,{no,_}}, K) -> K;
@@ -392,6 +418,7 @@ equal(_, _, Known) -> Known.
 field_of({id,V}, #scope{fields=Fs}) -> maps:get(V, Fs, undefined);
 field_of({mode_field,Inst,V}, #scope{modes=Ms}) when is_map_key(Inst, Ms) ->
     field_of({id,V}, maps:get(Inst, Ms));
+field_of({num,N,_,_}, _) -> N;
 field_of(_, _) -> undefined.
 
 %% true | false | integer() | Code
@@ -553,7 +580,11 @@ field_arg(F, Scope) ->
 name_expr(F) ->
     case string:split(F, ":") of
 	[Inst,Name] -> {mode_field,Inst,Name};
-	_ -> {id,F}
+	%% $gpr[2]
+	_ -> case string:to_integer(F) of
+		 {N,""} -> {num,N,10,F};
+		 _ -> {id,F}
+	     end
     end.
 
 %% at , that are not in ( [ or {

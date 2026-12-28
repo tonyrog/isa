@@ -27,6 +27,7 @@ big          : {token, {big, TokenLine}}.
 table        : {token, {table, TokenLine}}.
 mode         : {token, {mode, TokenLine}}.
 macro        : {token, {macro, TokenLine}}.
+function     : {token, {function, TokenLine}}.
 opcode       : {token, {opcode, TokenLine}}.
 prefix       : {token, {prefix, TokenLine}}.
 pseudo       : {token, {pseudo, TokenLine}}.

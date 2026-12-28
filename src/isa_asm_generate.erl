@@ -42,7 +42,9 @@ plain(I) ->
 		lists:join(";", Clauses ++
 			       ["encode(Insn)->error({no_such_instruction,Insn})"]),
 		".\n",
-		[["swap(<<W:",U,",R/binary>>)-><<W:",U,"/little,(swap(R))/binary>>;"
+		[["swap(<<W:",U,",R/binary>>)-><<W:",U,"/little,(swap(R))/binary>>;",
+		  [["swap(<<W:",C,">>)-><<W:",C,"/little>>;"] ||
+		      N <- [isa:compact(I)], N =/= false, C <- [integer_to_list(N)]],
 		  "swap(R)->R.\n"] ||
 		    isa:swapped(I), U <- [integer_to_list(isa:unit(I))]],
 		io_lib:format("syntax()->~0kp.\n", [syntax(I)])])])}.
@@ -229,16 +231,16 @@ from_table(How, Table, E, Scope, Ix, I) ->
     Names = isa:names(Table, I),
     case isa:inline(E, Scope) of
 	{num,N,_,_} ->
-	    isa_asm:scan_template(proplists:get_value(N, Names, "?"));
+	    case [isa_asm:scan_template(Name) || {K,Name} <- Names, K =:= N] of
+		[] -> "?";
+		[Ts] -> Ts;
+		Many -> [{names,Many}]
+	    end;
 	{id,V} -> [{arg,{How,maps:get(V, Ix),Table}}];
 	_ -> throw(undefined)
     end.
 
-field_name(F) ->
-    case string:split(F, ":") of
-	[Inst,Name] -> {mode_field,Inst,Name};
-	_ -> {id,F}
-    end.
+field_name(F) -> isa:name_expr(F).
 
 calculated(A, Scope, Imm, X, Ix, I) ->
     E = try isa:inline(field_name(A), Scope)

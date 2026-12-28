@@ -64,8 +64,9 @@
 	 isa :: #isa{}
 	}).
 
-%% A macro with a loop, that only uses its arguments, is a function in the
-%% simulator. One for each set of arguments that are numbers.
+%% A macro with a loop is a function in the simulator, one for each set of
+%% arguments that are numbers. It has the state as an argument if it needs it.
+%% What is declared with function is always one, and the same for all arguments.
 -spec start() -> ok.
 start() -> put(isa_sem_functions, #{}), ok.
 
@@ -74,13 +75,13 @@ functions() ->
     [Code || {_,_,Code} <- lists:keysort(1, [F || F={_,_,_} <-
 						      maps:values(erase(isa_sem_functions))])].
 
-%% false or the name
-function(Name, #macro{params=Params,body=Body}, Cs, Env) ->
-    Fs = case get(isa_sem_functions) of undefined -> #{}; M -> M end,
-    Known = [case number(C) of false -> any; N -> N end || C <- Cs],
+%% false or {Name,state | none}
+function(Name, M=#macro{params=Params,body=Body}, Cs, Env) ->
+    Fs = case get(isa_sem_functions) of undefined -> #{}; Fs0 -> Fs0 end,
+    Known = known_args(M, Cs),
     Key = {Name,Known},
     case Fs of
-	#{ Key := {_,F,_} } -> F;
+	#{ Key := {{_,F,How},_,_} } -> {F,How};
 	#{ Key := false } -> false;
 	_ ->
 	    Var = get(isa_sem_var),
@@ -89,24 +90,33 @@ function(Name, #macro{params=Params,body=Body}, Cs, Env) ->
 		       {I,K} <- lists:enumerate(Known)],
 	    Id = "f_" ++ Name ++ "_" ++ integer_to_list(
 					  length([1 || {N,_} <- maps:keys(Fs), N =:= Name])),
-	    New = try stmts(Body, Env#env{ s = "NoState", op = #{}, modes = #{},
+	    New = try stmts(Body, Env#env{ s = "SArg", op = #{}, modes = #{},
 					   depth = Env#env.depth+1,
 					   locals = maps:from_list(
 						      lists:zip(Params, Args)) }) of
-		      {P, Ret, _} ->
+		      {P, Ret, End} ->
 			  Code = unicode:characters_to_list(
 				   [Id,"(",lists:join(",", [A || {A,any} <- lists:zip(Args, Known)]),
 				    ")->",P,case Ret of none -> "0"; {return,V} -> V end,".\n"]),
-			  case re:run(Code, "#s[.{]|\\b(rd|wr)[0-9]+\\(|\\b(in8|out8|code|peek)\\(|\\b(rt|wt|mr|mw)_") of
-			      nomatch -> {{Name,Id},Id,lists:flatten(string:replace(Code, "NoState", "none", all))};
-			      _ -> false
+			  case re:run(Code, "#s[.{]|\\b(rd|wr)[0-9]+\\(|\\b(in8|out8|code|peek)\\(|\\b(rt|wt|mr|mw)_|}=f_") of
+			      nomatch -> {{Name,Id,none},Id,lists:flatten(string:replace(Code, "SArg", "none", all))};
+			      _ ->
+				  {{Name,Id,state},Id,
+				   unicode:characters_to_list(
+				     [Id,"(",[[A,","] || {A,any} <- lists:zip(Args, Known)],
+				      "SArg)->",P,"{",
+				      case Ret of none -> "0"; {return,Result} -> Result end,
+				      ",",End#env.s,"}.\n"])}
 			  end
 		  catch throw:{sem,_,_} -> false end,
 	    put(isa_sem_var, Var),
 	    %% it can have used others
 	    put(isa_sem_functions, (get(isa_sem_functions))#{ Key => New }),
-	    case New of false -> false; _ -> Id end
+	    case New of false -> false; {{_,_,Uses},_,_} -> {Id,Uses} end
     end.
+
+known_args(#macro{function=true}, Cs) -> [any || _ <- Cs];
+known_args(_, Cs) -> [case number(C) of false -> any; N -> N end || C <- Cs].
 
 has_loop(T) when element(1, T) =:= for; element(1, T) =:= while; element(1, T) =:= do -> true;
 has_loop(T) when is_tuple(T) -> has_loop(tuple_to_list(T));
@@ -366,9 +376,11 @@ number(E, Env) ->
 %% A function that calls itself with the state and the variables there are
 loop(Cond, Body, Env=#env{locals=Locals}) ->
     returns(Body) andalso unsupported(return_in_loop, Env),
-    Names = maps:keys(Locals),
+    %% the others are the same all the time, and may be known numbers
+    Set = assigned(Body),
+    Names = [N || N <- maps:keys(Locals), lists:member(N, Set)],
     F = new("W"),
-    New = fun() -> {new("S"), maps:from_list([{N,new("V")} || N <- Names])} end,
+    New = fun() -> {new("S"), maps:merge(Locals, maps:from_list([{N,new("V")} || N <- Names]))} end,
     Vars = fun(#env{s=S,locals=Ls}) -> [S|[maps:get(N, Ls) || N <- Names]] end,
     {S1,L1} = New(),
     Env1 = Env#env { s = S1, locals = L1 },
@@ -380,6 +392,13 @@ loop(Cond, Body, Env=#env{locals=Locals}) ->
       "case ",Test," of true->",P2,F,"(",lists:join(",", Vars(Env3)),
       ");false->",tuple(Vars(Env2))," end end)(",
       lists:join(",", Vars(Env)),"),"], Out}.
+
+%% variables that are given a value
+assigned(#op{op=Op,args=[{id,Name}|As]}) when Op =:= '='; Op =:= '+++'; Op =:= '---' ->
+    [Name|assigned(As)];
+assigned(T) when is_tuple(T) -> assigned(tuple_to_list(T));
+assigned([H|T]) -> assigned(H) ++ assigned(T);
+assigned(_) -> [].
 
 branch(Cond, Then, Else, Env) ->
     case test(Cond, Env) of
@@ -687,13 +706,18 @@ call(#call{line=Line,func={id,Name},args=Args}, Env=#env{isa=I}) ->
 	  when length(Params) =:= length(Args) ->
 	    Env1#env.depth < 20 orelse unsupported({recursive,Name}, Env1),
 	    M = maps:get(Name, I#isa.macros),
-	    case get(isa_sem_functions) =/= undefined andalso has_loop(Body) andalso
+	    case get(isa_sem_functions) =/= undefined andalso
+		(M#macro.function orelse has_loop(Body)) andalso
 		function(Name, M, Cs, Env1) of
 		false -> inline(M, Ps, Cs, Line, Env, Env1);
-		F ->
-		    {P, V} = bind([F,"(",lists:join(",", [C || C <- Cs, number(C) =:= false]),
+		{F,none} ->
+		    {P, V} = bind([F,"(",lists:join(",", [C || {C,any} <- lists:zip(Cs, known_args(M, Cs))]),
 				   ")"]),
-		    {[Ps,P], V, Env1}
+		    {[Ps,P], V, Env1};
+		{F,state} ->
+		    [V,S] = [new("V"),new("S")],
+		    {[Ps,"{",V,",",S,"}=",F,"(",[[C,","] || {C,any} <- lists:zip(Cs, known_args(M, Cs))],
+		      Env1#env.s,"),"], V, Env1#env { s = S }}
 	    end;
 	#{ Name := _ } -> throw({sem,Line,{arguments,Name}});
 	_ when Name =:= "sext"; Name =:= "zext", length(Cs) =:= 2 ->

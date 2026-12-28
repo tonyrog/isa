@@ -7442,201 +7442,201 @@ i25_enter(F_n, F_level,
     S20 = V19#s{rsp = V11 band 18446744073709551615},
     V21 = S20#s.rsp,
     V22 = F_level band 31,
-    {V84, V85, V86} =
+    {V80} =
         case V22 > 0 of
             true ->
-                {S66, V67, V68, V69} =
-                    fun W23(S24, V25, V26, V27) ->
-                            case V26 < V27 of
+                {S64, V65} =
+                    fun W23(S24, V25) ->
+                            case V25 < V22 of
                                 true ->
-                                    {V30, V31} =
+                                    {V28, V29} =
                                         case F_rex_w =/= 0 of
                                             true ->
                                                 {S24, 3};
                                             false ->
-                                                {V28, V29} =
+                                                {V26, V27} =
                                                     case F_opsize =/= 0 of
                                                         true ->
                                                             {S24, 1};
                                                         false ->
                                                             {S24, 3}
                                                     end,
-                                                {V28, V29}
+                                                {V26, V27}
                                         end,
-                                    V32 =
-                                        (S24#s.rbp - (1 bsl V31))
+                                    V30 =
+                                        (S24#s.rbp - (1 bsl V29))
                                         band
                                         18446744073709551615,
-                                    S33 =
-                                        V30#s{rbp =
-                                                  V32
+                                    S31 =
+                                        V28#s{rbp =
+                                                  V30
                                                   band
                                                   18446744073709551615},
-                                    {V36, V37} =
+                                    {V34, V35} =
                                         case F_rex_w =/= 0 of
                                             true ->
-                                                {S33, 3};
+                                                {S31, 3};
                                             false ->
-                                                {V34, V35} =
+                                                {V32, V33} =
                                                     case F_opsize =/= 0 of
                                                         true ->
-                                                            {S33, 1};
+                                                            {S31, 1};
                                                         false ->
-                                                            {S33, 3}
+                                                            {S31, 3}
                                                     end,
-                                                {V34, V35}
+                                                {V32, V33}
+                                        end,
+                                    {V38, V39} =
+                                        case F_rex_w =/= 0 of
+                                            true ->
+                                                {V34, 3};
+                                            false ->
+                                                {V36, V37} =
+                                                    case F_opsize =/= 0 of
+                                                        true ->
+                                                            {V34, 1};
+                                                        false ->
+                                                            {V34, 3}
+                                                    end,
+                                                {V36, V37}
                                         end,
                                     {V40, V41} =
-                                        case F_rex_w =/= 0 of
-                                            true ->
-                                                {V36, 3};
-                                            false ->
-                                                {V38, V39} =
-                                                    case F_opsize =/= 0 of
-                                                        true ->
-                                                            {V36, 1};
-                                                        false ->
-                                                            {V36, 3}
-                                                    end,
-                                                {V38, V39}
-                                        end,
-                                    {V42, V43} =
                                         case F_adsize =/= 0 of
                                             true ->
-                                                {V40, 2};
+                                                {V38, 2};
                                             false ->
-                                                {V40, 3}
+                                                {V38, 3}
                                         end,
-                                    V44 =
-                                        (V32 band (1 bsl (8 bsl V43) - 1) + 0)
+                                    V42 =
+                                        (V30 band (1 bsl (8 bsl V41) - 1) + 0)
                                         band
                                         18446744073709551615,
-                                    {V53, V54} =
-                                        case V41 of
+                                    {V51, V52} =
+                                        case V39 of
                                             0 ->
-                                                {V45, S46} = rd8(V44, V42),
+                                                {V43, S44} = rd8(V42, V40),
+                                                {S44, V43};
+                                            1 ->
+                                                {V45, S46} = rd16(V42, V40),
                                                 {S46, V45};
-                                            1 ->
-                                                {V47, S48} = rd16(V44, V42),
-                                                {S48, V47};
                                             2 ->
-                                                {V49, S50} = rd32(V44, V42),
-                                                {S50, V49};
+                                                {V47, S48} = rd32(V42, V40),
+                                                {S48, V47};
                                             3 ->
-                                                {V51, S52} = rd64(V44, V42),
-                                                {S52, V51};
+                                                {V49, S50} = rd64(V42, V40),
+                                                {S50, V49};
                                             _ ->
-                                                {V42, 0}
+                                                {V40, 0}
                                         end,
-                                    V55 =
-                                        (V53#s.rsp - (1 bsl V37))
+                                    V53 =
+                                        (V51#s.rsp - (1 bsl V35))
                                         band
                                         18446744073709551615,
-                                    {V56, V57} =
+                                    {V54, V55} =
                                         case F_adsize =/= 0 of
                                             true ->
-                                                {V53, 2};
+                                                {V51, 2};
                                             false ->
-                                                {V53, 3}
+                                                {V51, 3}
                                         end,
-                                    V58 =
-                                        (V55 band (1 bsl (8 bsl V57) - 1) + 0)
+                                    V56 =
+                                        (V53 band (1 bsl (8 bsl V55) - 1) + 0)
                                         band
                                         18446744073709551615,
-                                    {V63} =
-                                        case V37 of
+                                    {V61} =
+                                        case V35 of
                                             0 ->
-                                                S59 = wr8(V58, V54, V56),
-                                                {S59};
+                                                S57 = wr8(V56, V52, V54),
+                                                {S57};
                                             1 ->
-                                                S60 = wr16(V58, V54, V56),
-                                                {S60};
+                                                S58 = wr16(V56, V52, V54),
+                                                {S58};
                                             2 ->
-                                                S61 = wr32(V58, V54, V56),
-                                                {S61};
+                                                S59 = wr32(V56, V52, V54),
+                                                {S59};
                                             3 ->
-                                                S62 = wr64(V58, V54, V56),
-                                                {S62};
+                                                S60 = wr64(V56, V52, V54),
+                                                {S60};
                                             _ ->
-                                                {V56}
+                                                {V54}
                                         end,
-                                    S64 =
-                                        V63#s{rsp =
-                                                  V55
+                                    S62 =
+                                        V61#s{rsp =
+                                                  V53
                                                   band
                                                   18446744073709551615},
-                                    V65 = V26 + 1,
-                                    W23(S64, V25, V65, V27);
+                                    V63 = V25 + 1,
+                                    W23(S62, V63);
                                 false ->
-                                    {S24, V25, V26, V27}
+                                    {S24, V25}
                             end
-                    end(S20, V21, 1, V22),
-                {V72, V73} =
+                    end(S20, 1),
+                {V68, V69} =
                     case F_rex_w =/= 0 of
                         true ->
-                            {S66, 3};
+                            {S64, 3};
                         false ->
-                            {V70, V71} =
+                            {V66, V67} =
                                 case F_opsize =/= 0 of
                                     true ->
-                                        {S66, 1};
+                                        {S64, 1};
                                     false ->
-                                        {S66, 3}
+                                        {S64, 3}
                                 end,
-                            {V70, V71}
+                            {V66, V67}
                     end,
-                V74 = (V72#s.rsp - (1 bsl V73)) band 18446744073709551615,
-                {V75, V76} =
+                V70 = (V68#s.rsp - (1 bsl V69)) band 18446744073709551615,
+                {V71, V72} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V72, 2};
+                            {V68, 2};
                         false ->
-                            {V72, 3}
+                            {V68, 3}
                     end,
-                V77 =
-                    (V74 band (1 bsl (8 bsl V76) - 1) + 0)
+                V73 =
+                    (V70 band (1 bsl (8 bsl V72) - 1) + 0)
                     band
                     18446744073709551615,
-                {V82} =
-                    case V73 of
+                {V78} =
+                    case V69 of
                         0 ->
-                            S78 = wr8(V77, V67, V75),
-                            {S78};
+                            S74 = wr8(V73, V21, V71),
+                            {S74};
                         1 ->
-                            S79 = wr16(V77, V67, V75),
-                            {S79};
+                            S75 = wr16(V73, V21, V71),
+                            {S75};
                         2 ->
-                            S80 = wr32(V77, V67, V75),
-                            {S80};
+                            S76 = wr32(V73, V21, V71),
+                            {S76};
                         3 ->
-                            S81 = wr64(V77, V67, V75),
-                            {S81};
+                            S77 = wr64(V73, V21, V71),
+                            {S77};
                         _ ->
-                            {V75}
+                            {V71}
                     end,
-                S83 = V82#s{rsp = V74 band 18446744073709551615},
-                {S83, V67, V69};
+                S79 = V78#s{rsp = V70 band 18446744073709551615},
+                {S79};
             false ->
-                {S20, V21, V22}
+                {S20}
         end,
-    {V89, V90} =
+    {V83, V84} =
         case F_rex_w =/= 0 of
             true ->
-                {V84, 3};
+                {V80, 3};
             false ->
-                {V87, V88} =
+                {V81, V82} =
                     case F_opsize =/= 0 of
                         true ->
-                            {V84, 1};
+                            {V80, 1};
                         false ->
-                            {V84, 3}
+                            {V80, 3}
                     end,
-                {V87, V88}
+                {V81, V82}
         end,
-    V91 = V90 * 32 + 5,
-    S92 = wt_gpr(V91, V85, V89),
-    S93 = S92#s{rsp = (S92#s.rsp - F_n) band 18446744073709551615},
-    {ok, S93}.
+    V85 = V84 * 32 + 5,
+    S86 = wt_gpr(V85, V21, V83),
+    S87 = S86#s{rsp = (S86#s.rsp - F_n) band 18446744073709551615},
+    {ok, S87}.
 i26_leave(P = {0, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
                F_rex_r, F_rex_x, F_rex_b},
           NPC, S0) ->
@@ -17009,7 +17009,7 @@ i177_insb(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0}, NPC, S0) -
             false ->
                 {S, 0}
         end,
-    {V58} =
+    {V42} =
         case not (b2i(V8 =/= 0) =/= 0) of
             true ->
                 {V9, V10} =
@@ -17033,97 +17033,84 @@ i177_insb(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0}, NPC, S0) -
                     band
                     18446744073709551615,
                 V16 = (V13#s.rdx bsr 0) band 65535,
-                {V17, S18} = in8(V16, V13),
-                {S30, V31, V32, V33, V34} =
-                    fun W19(S20, V21, V22, V23, V24) ->
-                            case V21 < 1 bsl V23 of
-                                true ->
-                                    V25 = V22 + V21,
-                                    {V26, S27} = in8(V25, S20),
-                                    V28 = V24 bor (V26 bsl 8 * V21),
-                                    V29 = V21 + 1,
-                                    W19(S27, V29, V22, V23, V28);
-                                false ->
-                                    {S20, V21, V22, V23, V24}
-                            end
-                    end(S18, 1, V16, 0, V17),
-                S35 = wr8(V15, V34, S30),
-                {V36, V37} =
-                    case (S35#s.rflags bsr 10) band 1 =/= 0 of
+                {V17, S18} = f_port_in_2(V16, V13),
+                S19 = wr8(V15, V17, S18),
+                {V20, V21} =
+                    case (S19#s.rflags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S35, -1};
+                            {S19, -1};
                         false ->
-                            {S35, 1}
+                            {S19, 1}
                     end,
-                {V38, V39} =
+                {V22, V23} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V36, 2};
+                            {V20, 2};
                         false ->
-                            {V36, 3}
+                            {V20, 3}
                     end,
-                V40 = V39 * 32 + 7,
-                {V41, V42} =
+                V24 = V23 * 32 + 7,
+                {V25, V26} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V38, 2};
+                            {V22, 2};
                         false ->
-                            {V38, 3}
+                            {V22, 3}
                     end,
-                V43 = V42 * 32 + 7,
-                S44 = wt_gpr(V43, rt_gpr(V40, V38) + V37, V41),
-                {V57} =
+                V27 = V26 * 32 + 7,
+                S28 = wt_gpr(V27, rt_gpr(V24, V22) + V21, V25),
+                {V41} =
                     case F_rep =/= 0 of
                         true ->
-                            {V45, V46} =
+                            {V29, V30} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {S44, 2};
+                                        {S28, 2};
                                     false ->
-                                        {S44, 3}
+                                        {S28, 3}
                                 end,
-                            V47 = V46 * 32 + 1,
-                            {V48, V49} =
+                            V31 = V30 * 32 + 1,
+                            {V32, V33} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V45, 2};
+                                        {V29, 2};
                                     false ->
-                                        {V45, 3}
+                                        {V29, 3}
                                 end,
-                            V50 =
-                                (rt_gpr(V47, V45) - 1)
+                            V34 =
+                                (rt_gpr(V31, V29) - 1)
                                 band
-                                (1 bsl (8 bsl V49) - 1),
-                            {V51, V52} =
+                                (1 bsl (8 bsl V33) - 1),
+                            {V35, V36} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V48, 2};
+                                        {V32, 2};
                                     false ->
-                                        {V48, 3}
+                                        {V32, 3}
                                 end,
-                            V53 = V52 * 32 + 1,
-                            S54 = wt_gpr(V53, V50, V51),
-                            {V56} =
-                                case V50 =/= 0 of
+                            V37 = V36 * 32 + 1,
+                            S38 = wt_gpr(V37, V34, V35),
+                            {V40} =
+                                case V34 =/= 0 of
                                     true ->
-                                        S55 =
-                                            S54#s{npc =
-                                                      S54#s.pc
+                                        S39 =
+                                            S38#s{npc =
+                                                      S38#s.pc
                                                       band
                                                       18446744073709551615},
-                                        {S55};
+                                        {S39};
                                     false ->
-                                        {S54}
+                                        {S38}
                                 end,
-                            {V56};
+                            {V40};
                         false ->
-                            {S44}
+                            {S28}
                     end,
-                {V57};
+                {V41};
             false ->
                 {V7}
         end,
-    {ok, V58}.
+    {ok, V42}.
 i178_insw(P = {0, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
                F_rex_x, F_rex_b},
           NPC, S0) ->
@@ -17143,7 +17130,7 @@ i178_insw(P = {0, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
             false ->
                 {S, 0}
         end,
-    {V58} =
+    {V42} =
         case not (b2i(V8 =/= 0) =/= 0) of
             true ->
                 {V9, V10} =
@@ -17167,97 +17154,84 @@ i178_insw(P = {0, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
                     band
                     18446744073709551615,
                 V16 = (V13#s.rdx bsr 0) band 65535,
-                {V17, S18} = in8(V16, V13),
-                {S30, V31, V32, V33, V34} =
-                    fun W19(S20, V21, V22, V23, V24) ->
-                            case V21 < 1 bsl V23 of
-                                true ->
-                                    V25 = V22 + V21,
-                                    {V26, S27} = in8(V25, S20),
-                                    V28 = V24 bor (V26 bsl 8 * V21),
-                                    V29 = V21 + 1,
-                                    W19(S27, V29, V22, V23, V28);
-                                false ->
-                                    {S20, V21, V22, V23, V24}
-                            end
-                    end(S18, 1, V16, 1, V17),
-                S35 = wr16(V15, V34, S30),
-                {V36, V37} =
-                    case (S35#s.rflags bsr 10) band 1 =/= 0 of
+                {V17, S18} = f_port_in_3(V16, V13),
+                S19 = wr16(V15, V17, S18),
+                {V20, V21} =
+                    case (S19#s.rflags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S35, -2};
+                            {S19, -2};
                         false ->
-                            {S35, 2}
+                            {S19, 2}
                     end,
-                {V38, V39} =
+                {V22, V23} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V36, 2};
+                            {V20, 2};
                         false ->
-                            {V36, 3}
+                            {V20, 3}
                     end,
-                V40 = V39 * 32 + 7,
-                {V41, V42} =
+                V24 = V23 * 32 + 7,
+                {V25, V26} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V38, 2};
+                            {V22, 2};
                         false ->
-                            {V38, 3}
+                            {V22, 3}
                     end,
-                V43 = V42 * 32 + 7,
-                S44 = wt_gpr(V43, rt_gpr(V40, V38) + V37, V41),
-                {V57} =
+                V27 = V26 * 32 + 7,
+                S28 = wt_gpr(V27, rt_gpr(V24, V22) + V21, V25),
+                {V41} =
                     case F_rep =/= 0 of
                         true ->
-                            {V45, V46} =
+                            {V29, V30} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {S44, 2};
+                                        {S28, 2};
                                     false ->
-                                        {S44, 3}
+                                        {S28, 3}
                                 end,
-                            V47 = V46 * 32 + 1,
-                            {V48, V49} =
+                            V31 = V30 * 32 + 1,
+                            {V32, V33} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V45, 2};
+                                        {V29, 2};
                                     false ->
-                                        {V45, 3}
+                                        {V29, 3}
                                 end,
-                            V50 =
-                                (rt_gpr(V47, V45) - 1)
+                            V34 =
+                                (rt_gpr(V31, V29) - 1)
                                 band
-                                (1 bsl (8 bsl V49) - 1),
-                            {V51, V52} =
+                                (1 bsl (8 bsl V33) - 1),
+                            {V35, V36} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V48, 2};
+                                        {V32, 2};
                                     false ->
-                                        {V48, 3}
+                                        {V32, 3}
                                 end,
-                            V53 = V52 * 32 + 1,
-                            S54 = wt_gpr(V53, V50, V51),
-                            {V56} =
-                                case V50 =/= 0 of
+                            V37 = V36 * 32 + 1,
+                            S38 = wt_gpr(V37, V34, V35),
+                            {V40} =
+                                case V34 =/= 0 of
                                     true ->
-                                        S55 =
-                                            S54#s{npc =
-                                                      S54#s.pc
+                                        S39 =
+                                            S38#s{npc =
+                                                      S38#s.pc
                                                       band
                                                       18446744073709551615},
-                                        {S55};
+                                        {S39};
                                     false ->
-                                        {S54}
+                                        {S38}
                                 end,
-                            {V56};
+                            {V40};
                         false ->
-                            {S44}
+                            {S28}
                     end,
-                {V57};
+                {V41};
             false ->
                 {V7}
         end,
-    {ok, V58}.
+    {ok, V42}.
 i179_outsb(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
            NPC, S0) ->
     S = S0#s{npc = NPC},
@@ -17276,7 +17250,7 @@ i179_outsb(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
             false ->
                 {S, 0}
         end,
-    {V62} =
+    {V49} =
         case not (b2i(V8 =/= 0) =/= 0) of
             true ->
                 V9 = (V7#s.rdx bsr 0) band 65535,
@@ -17322,95 +17296,83 @@ i179_outsb(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, 0, 0, 0, 0, 0},
                     band
                     18446744073709551615,
                 {V23, S24} = rd8(V22, V20),
-                {S35, V36, V37, V38, V39} =
-                    fun W25(S26, V27, V28, V29, V30) ->
-                            case V27 < 1 bsl V29 of
-                                true ->
-                                    V31 = V28 + V27,
-                                    V32 = V30 bsr 8 * V27,
-                                    S33 = out8(V31, V32, S26),
-                                    V34 = V27 + 1,
-                                    W25(S33, V34, V28, V29, V30);
-                                false ->
-                                    {S26, V27, V28, V29, V30}
-                            end
-                    end(S24, 0, V9, 0, V23),
-                {V40, V41} =
-                    case (S35#s.rflags bsr 10) band 1 =/= 0 of
+                {V25, S26} = f_port_out_2(V9, V23, S24),
+                {V27, V28} =
+                    case (S26#s.rflags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S35, -1};
+                            {S26, -1};
                         false ->
-                            {S35, 1}
+                            {S26, 1}
                     end,
-                {V42, V43} =
+                {V29, V30} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V40, 2};
+                            {V27, 2};
                         false ->
-                            {V40, 3}
+                            {V27, 3}
                     end,
-                V44 = V43 * 32 + 6,
-                {V45, V46} =
+                V31 = V30 * 32 + 6,
+                {V32, V33} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V42, 2};
+                            {V29, 2};
                         false ->
-                            {V42, 3}
+                            {V29, 3}
                     end,
-                V47 = V46 * 32 + 6,
-                S48 = wt_gpr(V47, rt_gpr(V44, V42) + V41, V45),
-                {V61} =
+                V34 = V33 * 32 + 6,
+                S35 = wt_gpr(V34, rt_gpr(V31, V29) + V28, V32),
+                {V48} =
                     case F_rep =/= 0 of
                         true ->
-                            {V49, V50} =
+                            {V36, V37} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {S48, 2};
+                                        {S35, 2};
                                     false ->
-                                        {S48, 3}
+                                        {S35, 3}
                                 end,
-                            V51 = V50 * 32 + 1,
-                            {V52, V53} =
+                            V38 = V37 * 32 + 1,
+                            {V39, V40} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V49, 2};
+                                        {V36, 2};
                                     false ->
-                                        {V49, 3}
+                                        {V36, 3}
                                 end,
-                            V54 =
-                                (rt_gpr(V51, V49) - 1)
+                            V41 =
+                                (rt_gpr(V38, V36) - 1)
                                 band
-                                (1 bsl (8 bsl V53) - 1),
-                            {V55, V56} =
+                                (1 bsl (8 bsl V40) - 1),
+                            {V42, V43} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V52, 2};
+                                        {V39, 2};
                                     false ->
-                                        {V52, 3}
+                                        {V39, 3}
                                 end,
-                            V57 = V56 * 32 + 1,
-                            S58 = wt_gpr(V57, V54, V55),
-                            {V60} =
-                                case V54 =/= 0 of
+                            V44 = V43 * 32 + 1,
+                            S45 = wt_gpr(V44, V41, V42),
+                            {V47} =
+                                case V41 =/= 0 of
                                     true ->
-                                        S59 =
-                                            S58#s{npc =
-                                                      S58#s.pc
+                                        S46 =
+                                            S45#s{npc =
+                                                      S45#s.pc
                                                       band
                                                       18446744073709551615},
-                                        {S59};
+                                        {S46};
                                     false ->
-                                        {S58}
+                                        {S45}
                                 end,
-                            {V60};
+                            {V47};
                         false ->
-                            {S48}
+                            {S35}
                     end,
-                {V61};
+                {V48};
             false ->
                 {V7}
         end,
-    {ok, V62}.
+    {ok, V49}.
 i180_outsw(P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
@@ -17430,7 +17392,7 @@ i180_outsw(P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
             false ->
                 {S, 0}
         end,
-    {V62} =
+    {V49} =
         case not (b2i(V8 =/= 0) =/= 0) of
             true ->
                 V9 = (V7#s.rdx bsr 0) band 65535,
@@ -17476,95 +17438,83 @@ i180_outsw(P = {F_seg, F_hint, F_adsize, 1, F_rep, F_lock, F_rex, 0, F_rex_r,
                     band
                     18446744073709551615,
                 {V23, S24} = rd16(V22, V20),
-                {S35, V36, V37, V38, V39} =
-                    fun W25(S26, V27, V28, V29, V30) ->
-                            case V27 < 1 bsl V29 of
-                                true ->
-                                    V31 = V28 + V27,
-                                    V32 = V30 bsr 8 * V27,
-                                    S33 = out8(V31, V32, S26),
-                                    V34 = V27 + 1,
-                                    W25(S33, V34, V28, V29, V30);
-                                false ->
-                                    {S26, V27, V28, V29, V30}
-                            end
-                    end(S24, 0, V9, 1, V23),
-                {V40, V41} =
-                    case (S35#s.rflags bsr 10) band 1 =/= 0 of
+                {V25, S26} = f_port_out_3(V9, V23, S24),
+                {V27, V28} =
+                    case (S26#s.rflags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S35, -2};
+                            {S26, -2};
                         false ->
-                            {S35, 2}
+                            {S26, 2}
                     end,
-                {V42, V43} =
+                {V29, V30} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V40, 2};
+                            {V27, 2};
                         false ->
-                            {V40, 3}
+                            {V27, 3}
                     end,
-                V44 = V43 * 32 + 6,
-                {V45, V46} =
+                V31 = V30 * 32 + 6,
+                {V32, V33} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V42, 2};
+                            {V29, 2};
                         false ->
-                            {V42, 3}
+                            {V29, 3}
                     end,
-                V47 = V46 * 32 + 6,
-                S48 = wt_gpr(V47, rt_gpr(V44, V42) + V41, V45),
-                {V61} =
+                V34 = V33 * 32 + 6,
+                S35 = wt_gpr(V34, rt_gpr(V31, V29) + V28, V32),
+                {V48} =
                     case F_rep =/= 0 of
                         true ->
-                            {V49, V50} =
+                            {V36, V37} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {S48, 2};
+                                        {S35, 2};
                                     false ->
-                                        {S48, 3}
+                                        {S35, 3}
                                 end,
-                            V51 = V50 * 32 + 1,
-                            {V52, V53} =
+                            V38 = V37 * 32 + 1,
+                            {V39, V40} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V49, 2};
+                                        {V36, 2};
                                     false ->
-                                        {V49, 3}
+                                        {V36, 3}
                                 end,
-                            V54 =
-                                (rt_gpr(V51, V49) - 1)
+                            V41 =
+                                (rt_gpr(V38, V36) - 1)
                                 band
-                                (1 bsl (8 bsl V53) - 1),
-                            {V55, V56} =
+                                (1 bsl (8 bsl V40) - 1),
+                            {V42, V43} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V52, 2};
+                                        {V39, 2};
                                     false ->
-                                        {V52, 3}
+                                        {V39, 3}
                                 end,
-                            V57 = V56 * 32 + 1,
-                            S58 = wt_gpr(V57, V54, V55),
-                            {V60} =
-                                case V54 =/= 0 of
+                            V44 = V43 * 32 + 1,
+                            S45 = wt_gpr(V44, V41, V42),
+                            {V47} =
+                                case V41 =/= 0 of
                                     true ->
-                                        S59 =
-                                            S58#s{npc =
-                                                      S58#s.pc
+                                        S46 =
+                                            S45#s{npc =
+                                                      S45#s.pc
                                                       band
                                                       18446744073709551615},
-                                        {S59};
+                                        {S46};
                                     false ->
-                                        {S58}
+                                        {S45}
                                 end,
-                            {V60};
+                            {V47};
                         false ->
-                            {S48}
+                            {S35}
                     end,
-                {V61};
+                {V48};
             false ->
                 {V7}
         end,
-    {ok, V62}.
+    {ok, V49}.
 i181_jo(F_d, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (NPC + F_d) band 18446744073709551615,
@@ -17987,24 +17937,10 @@ i206_int(F_n, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     {ok, S}.
 i207_in(F_n, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
-    {V1, S2} = in8(F_n, S),
-    {S14, V15, V16, V17, V18} =
-        fun W3(S4, V5, V6, V7, V8) ->
-                case V5 < 1 bsl V7 of
-                    true ->
-                        V9 = V6 + V5,
-                        {V10, S11} = in8(V9, S4),
-                        V12 = V8 bor (V10 bsl 8 * V5),
-                        V13 = V5 + 1,
-                        W3(S11, V13, V6, V7, V12);
-                    false ->
-                        {S4, V5, V6, V7, V8}
-                end
-        end(S2, 1, F_n, 0, V1),
-    S19 =
-        S14#s{rax =
-                  S14#s.rax band 18446744073709551360 bor (V18 band 255 bsl 0)},
-    {ok, S19}.
+    {V1, S2} = f_port_in_2(F_n, S),
+    S3 =
+        S2#s{rax = S2#s.rax band 18446744073709551360 bor (V1 band 255 bsl 0)},
+    {ok, S3}.
 i208_in(F_n, P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     {V1, V2} =
@@ -18014,47 +17950,22 @@ i208_in(F_n, P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
             false ->
                 {S, 2}
         end,
-    {V3, S4} = in8(F_n, V1),
-    {S16, V17, V18, V19, V20} =
-        fun W5(S6, V7, V8, V9, V10) ->
-                case V7 < 1 bsl V9 of
-                    true ->
-                        V11 = V8 + V7,
-                        {V12, S13} = in8(V11, S6),
-                        V14 = V10 bor (V12 bsl 8 * V7),
-                        V15 = V7 + 1,
-                        W5(S13, V15, V8, V9, V14);
-                    false ->
-                        {S6, V7, V8, V9, V10}
-                end
-        end(S4, 1, F_n, V2, V3),
-    {V21, V22} =
+    {V3, S4} = f_port_in_1(V2, F_n, V1),
+    {V5, V6} =
         case F_opsize =/= 0 of
             true ->
-                {S16, 1};
+                {S4, 1};
             false ->
-                {S16, 2}
+                {S4, 2}
         end,
-    V23 = V22 * 32,
-    S24 = wt_gpr(V23, V20, V21),
-    {ok, S24}.
+    V7 = V6 * 32,
+    S8 = wt_gpr(V7, V3, V5),
+    {ok, S8}.
 i209_out(F_n, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (S#s.rax bsr 0) band 255,
-    {S12, V13, V14, V15, V16} =
-        fun W2(S3, V4, V5, V6, V7) ->
-                case V4 < 1 bsl V6 of
-                    true ->
-                        V8 = V5 + V4,
-                        V9 = V7 bsr 8 * V4,
-                        S10 = out8(V8, V9, S3),
-                        V11 = V4 + 1,
-                        W2(S10, V11, V5, V6, V7);
-                    false ->
-                        {S3, V4, V5, V6, V7}
-                end
-        end(S, 0, F_n, 0, V1),
-    {ok, S12}.
+    {V2, S3} = f_port_out_2(F_n, V1, S),
+    {ok, S3}.
 i210_out(F_n, P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     {V1, V2} =
@@ -18073,41 +17984,15 @@ i210_out(F_n, P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) -
         end,
     V5 = V4 * 32,
     V6 = rt_gpr(V5, V3),
-    {S17, V18, V19, V20, V21} =
-        fun W7(S8, V9, V10, V11, V12) ->
-                case V9 < 1 bsl V11 of
-                    true ->
-                        V13 = V10 + V9,
-                        V14 = V12 bsr 8 * V9,
-                        S15 = out8(V13, V14, S8),
-                        V16 = V9 + 1,
-                        W7(S15, V16, V10, V11, V12);
-                    false ->
-                        {S8, V9, V10, V11, V12}
-                end
-        end(V3, 0, F_n, V2, V6),
-    {ok, S17}.
+    {V7, S8} = f_port_out_1(V2, F_n, V6, V3),
+    {ok, S8}.
 i211_in(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (S#s.rdx bsr 0) band 65535,
-    {V2, S3} = in8(V1, S),
-    {S15, V16, V17, V18, V19} =
-        fun W4(S5, V6, V7, V8, V9) ->
-                case V6 < 1 bsl V8 of
-                    true ->
-                        V10 = V7 + V6,
-                        {V11, S12} = in8(V10, S5),
-                        V13 = V9 bor (V11 bsl 8 * V6),
-                        V14 = V6 + 1,
-                        W4(S12, V14, V7, V8, V13);
-                    false ->
-                        {S5, V6, V7, V8, V9}
-                end
-        end(S3, 1, V1, 0, V2),
-    S20 =
-        S15#s{rax =
-                  S15#s.rax band 18446744073709551360 bor (V19 band 255 bsl 0)},
-    {ok, S20}.
+    {V2, S3} = f_port_in_2(V1, S),
+    S4 =
+        S3#s{rax = S3#s.rax band 18446744073709551360 bor (V2 band 255 bsl 0)},
+    {ok, S4}.
 i212_in(P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     {V1, V2} =
@@ -18118,48 +18003,23 @@ i212_in(P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
                 {S, 2}
         end,
     V3 = (V1#s.rdx bsr 0) band 65535,
-    {V4, S5} = in8(V3, V1),
-    {S17, V18, V19, V20, V21} =
-        fun W6(S7, V8, V9, V10, V11) ->
-                case V8 < 1 bsl V10 of
-                    true ->
-                        V12 = V9 + V8,
-                        {V13, S14} = in8(V12, S7),
-                        V15 = V11 bor (V13 bsl 8 * V8),
-                        V16 = V8 + 1,
-                        W6(S14, V16, V9, V10, V15);
-                    false ->
-                        {S7, V8, V9, V10, V11}
-                end
-        end(S5, 1, V3, V2, V4),
-    {V22, V23} =
+    {V4, S5} = f_port_in_1(V2, V3, V1),
+    {V6, V7} =
         case F_opsize =/= 0 of
             true ->
-                {S17, 1};
+                {S5, 1};
             false ->
-                {S17, 2}
+                {S5, 2}
         end,
-    V24 = V23 * 32,
-    S25 = wt_gpr(V24, V21, V22),
-    {ok, S25}.
+    V8 = V7 * 32,
+    S9 = wt_gpr(V8, V4, V6),
+    {ok, S9}.
 i213_out(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (S#s.rdx bsr 0) band 65535,
     V2 = (S#s.rax bsr 0) band 255,
-    {S13, V14, V15, V16, V17} =
-        fun W3(S4, V5, V6, V7, V8) ->
-                case V5 < 1 bsl V7 of
-                    true ->
-                        V9 = V6 + V5,
-                        V10 = V8 bsr 8 * V5,
-                        S11 = out8(V9, V10, S4),
-                        V12 = V5 + 1,
-                        W3(S11, V12, V6, V7, V8);
-                    false ->
-                        {S4, V5, V6, V7, V8}
-                end
-        end(S, 0, V1, 0, V2),
-    {ok, S13}.
+    {V3, S4} = f_port_out_2(V1, V2, S),
+    {ok, S4}.
 i214_out(P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     {V1, V2} =
@@ -18179,20 +18039,8 @@ i214_out(P = {0, F_hint, 0, F_opsize, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
         end,
     V6 = V5 * 32,
     V7 = rt_gpr(V6, V4),
-    {S18, V19, V20, V21, V22} =
-        fun W8(S9, V10, V11, V12, V13) ->
-                case V10 < 1 bsl V12 of
-                    true ->
-                        V14 = V11 + V10,
-                        V15 = V13 bsr 8 * V10,
-                        S16 = out8(V14, V15, S9),
-                        V17 = V10 + 1,
-                        W8(S16, V17, V11, V12, V13);
-                    false ->
-                        {S9, V10, V11, V12, V13}
-                end
-        end(V4, 0, V3, V2, V7),
-    {ok, S18}.
+    {V8, S9} = f_port_out_1(V2, V3, V7, V4),
+    {ok, S9}.
 i215_sahf(P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     S1 =
@@ -19307,48 +19155,48 @@ i262_bswap(F_r,
         end,
     V5 = V4 * 32 + F_rex_b * 8 + F_r,
     V6 = rt_gpr(V5, V3),
-    {S18, V19, V20, V21} =
-        fun W7(S8, V9, V10, V11) ->
-                {V14, V15} =
+    {S17, V18, V19} =
+        fun W7(S8, V9, V10) ->
+                {V13, V14} =
                     case F_rex_w =/= 0 of
                         true ->
                             {S8, 3};
                         false ->
-                            {V12, V13} =
+                            {V11, V12} =
                                 case F_opsize =/= 0 of
                                     true ->
                                         {S8, 1};
                                     false ->
                                         {S8, 2}
                                 end,
-                            {V12, V13}
+                            {V11, V12}
                     end,
-                case V9 < 1 bsl V15 of
+                case V9 < 1 bsl V14 of
                     true ->
-                        V16 = V10 bsl 8 bor (V11 bsr 8 * V9) band 255,
-                        V17 = V9 + 1,
-                        W7(V14, V17, V16, V11);
+                        V15 = V10 bsl 8 bor (V6 bsr 8 * V9) band 255,
+                        V16 = V9 + 1,
+                        W7(V13, V16, V15);
                     false ->
-                        {V14, V9, V10, V11}
+                        {V13, V9, V10}
                 end
-        end(V3, 0, 0, V6),
-    {V24, V25} =
+        end(V3, 0, 0),
+    {V22, V23} =
         case F_rex_w =/= 0 of
             true ->
-                {S18, 3};
+                {S17, 3};
             false ->
-                {V22, V23} =
+                {V20, V21} =
                     case F_opsize =/= 0 of
                         true ->
-                            {S18, 1};
+                            {S17, 1};
                         false ->
-                            {S18, 2}
+                            {S17, 2}
                     end,
-                {V22, V23}
+                {V20, V21}
         end,
-    V26 = V25 * 32 + F_rex_b * 8 + F_r,
-    S27 = wt_gpr(V26, V20, V24),
-    {ok, S27}.
+    V24 = V23 * 32 + F_rex_b * 8 + F_r,
+    S25 = wt_gpr(V24, V19, V22),
+    {ok, S25}.
 i263_cmpxchg(F_m_mod, F_m_r, F_m_rm, F_m_ext,
              P = {F_seg, F_hint, F_adsize, 0, 0, F_lock, F_rex, F_rex_w,
                   F_rex_r, F_rex_x, F_rex_b},
@@ -21740,40 +21588,40 @@ i293_bsf(F_m_mod, F_m_r, F_m_rm, F_m_ext,
                  S2#s.rflags band 18446744073709551551
                  bor
                  (b2i(V1 =:= 0) band 1 bsl 6)},
-    {V18, V19} =
+    {V16} =
         case V1 =/= 0 of
             true ->
-                {S9, V10, V11} =
-                    fun W4(S5, V6, V7) ->
-                            case (V7 bsr V6) band 1 =:= 0 of
+                {S8, V9} =
+                    fun W4(S5, V6) ->
+                            case (V1 bsr V6) band 1 =:= 0 of
                                 true ->
-                                    V8 = V6 + 1,
-                                    W4(S5, V8, V7);
+                                    V7 = V6 + 1,
+                                    W4(S5, V7);
                                 false ->
-                                    {S5, V6, V7}
+                                    {S5, V6}
                             end
-                    end(S3, 0, V1),
-                {V14, V15} =
+                    end(S3, 0),
+                {V12, V13} =
                     case F_rex_w =/= 0 of
                         true ->
-                            {S9, 3};
+                            {S8, 3};
                         false ->
-                            {V12, V13} =
+                            {V10, V11} =
                                 case F_opsize =/= 0 of
                                     true ->
-                                        {S9, 1};
+                                        {S8, 1};
                                     false ->
-                                        {S9, 2}
+                                        {S8, 2}
                                 end,
-                            {V12, V13}
+                            {V10, V11}
                     end,
-                V16 = V15 * 32 + F_rex_r * 8 + F_m_r,
-                S17 = wt_gpr(V16, V10, V14),
-                {S17, V11};
+                V14 = V13 * 32 + F_rex_r * 8 + F_m_r,
+                S15 = wt_gpr(V14, V9, V12),
+                {S15};
             false ->
-                {S3, V1}
+                {S3}
         end,
-    {ok, V18}.
+    {ok, V16}.
 i294_bsr(F_m_mod, F_m_r, F_m_rm, F_m_ext,
          P = {F_seg, F_hint, F_adsize, F_opsize, 0, F_lock, F_rex, F_rex_w,
               F_rex_r, F_rex_x, F_rex_b},
@@ -21785,7 +21633,7 @@ i294_bsr(F_m_mod, F_m_r, F_m_rm, F_m_ext,
                  S2#s.rflags band 18446744073709551551
                  bor
                  (b2i(V1 =:= 0) band 1 bsl 6)},
-    {V23, V24} =
+    {V21} =
         case V1 =/= 0 of
             true ->
                 {V6, V7} =
@@ -21803,37 +21651,37 @@ i294_bsr(F_m_mod, F_m_r, F_m_rm, F_m_ext,
                             {V4, V5}
                     end,
                 V8 = 8 bsl V7 - 1,
-                {S14, V15, V16} =
-                    fun W9(S10, V11, V12) ->
-                            case (V12 bsr V11) band 1 =:= 0 of
+                {S13, V14} =
+                    fun W9(S10, V11) ->
+                            case (V1 bsr V11) band 1 =:= 0 of
                                 true ->
-                                    V13 = V11 - 1,
-                                    W9(S10, V13, V12);
+                                    V12 = V11 - 1,
+                                    W9(S10, V12);
                                 false ->
-                                    {S10, V11, V12}
+                                    {S10, V11}
                             end
-                    end(V6, V8, V1),
-                {V19, V20} =
+                    end(V6, V8),
+                {V17, V18} =
                     case F_rex_w =/= 0 of
                         true ->
-                            {S14, 3};
+                            {S13, 3};
                         false ->
-                            {V17, V18} =
+                            {V15, V16} =
                                 case F_opsize =/= 0 of
                                     true ->
-                                        {S14, 1};
+                                        {S13, 1};
                                     false ->
-                                        {S14, 2}
+                                        {S13, 2}
                                 end,
-                            {V17, V18}
+                            {V15, V16}
                     end,
-                V21 = V20 * 32 + F_rex_r * 8 + F_m_r,
-                S22 = wt_gpr(V21, V15, V19),
-                {S22, V16};
+                V19 = V18 * 32 + F_rex_r * 8 + F_m_r,
+                S20 = wt_gpr(V19, V14, V17),
+                {S20};
             false ->
-                {S3, V1}
+                {S3}
         end,
-    {ok, V23}.
+    {ok, V21}.
 i295_movsd(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
@@ -22688,7 +22536,7 @@ i300_insd(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
             false ->
                 {S, 0}
         end,
-    {V58} =
+    {V42} =
         case not (b2i(V8 =/= 0) =/= 0) of
             true ->
                 {V9, V10} =
@@ -22712,97 +22560,84 @@ i300_insd(P = {0, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
                     band
                     18446744073709551615,
                 V16 = (V13#s.rdx bsr 0) band 65535,
-                {V17, S18} = in8(V16, V13),
-                {S30, V31, V32, V33, V34} =
-                    fun W19(S20, V21, V22, V23, V24) ->
-                            case V21 < 1 bsl V23 of
-                                true ->
-                                    V25 = V22 + V21,
-                                    {V26, S27} = in8(V25, S20),
-                                    V28 = V24 bor (V26 bsl 8 * V21),
-                                    V29 = V21 + 1,
-                                    W19(S27, V29, V22, V23, V28);
-                                false ->
-                                    {S20, V21, V22, V23, V24}
-                            end
-                    end(S18, 1, V16, 2, V17),
-                S35 = wr32(V15, V34, S30),
-                {V36, V37} =
-                    case (S35#s.rflags bsr 10) band 1 =/= 0 of
+                {V17, S18} = f_port_in_0(V16, V13),
+                S19 = wr32(V15, V17, S18),
+                {V20, V21} =
+                    case (S19#s.rflags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S35, -4};
+                            {S19, -4};
                         false ->
-                            {S35, 4}
+                            {S19, 4}
                     end,
-                {V38, V39} =
+                {V22, V23} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V36, 2};
+                            {V20, 2};
                         false ->
-                            {V36, 3}
+                            {V20, 3}
                     end,
-                V40 = V39 * 32 + 7,
-                {V41, V42} =
+                V24 = V23 * 32 + 7,
+                {V25, V26} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V38, 2};
+                            {V22, 2};
                         false ->
-                            {V38, 3}
+                            {V22, 3}
                     end,
-                V43 = V42 * 32 + 7,
-                S44 = wt_gpr(V43, rt_gpr(V40, V38) + V37, V41),
-                {V57} =
+                V27 = V26 * 32 + 7,
+                S28 = wt_gpr(V27, rt_gpr(V24, V22) + V21, V25),
+                {V41} =
                     case F_rep =/= 0 of
                         true ->
-                            {V45, V46} =
+                            {V29, V30} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {S44, 2};
+                                        {S28, 2};
                                     false ->
-                                        {S44, 3}
+                                        {S28, 3}
                                 end,
-                            V47 = V46 * 32 + 1,
-                            {V48, V49} =
+                            V31 = V30 * 32 + 1,
+                            {V32, V33} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V45, 2};
+                                        {V29, 2};
                                     false ->
-                                        {V45, 3}
+                                        {V29, 3}
                                 end,
-                            V50 =
-                                (rt_gpr(V47, V45) - 1)
+                            V34 =
+                                (rt_gpr(V31, V29) - 1)
                                 band
-                                (1 bsl (8 bsl V49) - 1),
-                            {V51, V52} =
+                                (1 bsl (8 bsl V33) - 1),
+                            {V35, V36} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V48, 2};
+                                        {V32, 2};
                                     false ->
-                                        {V48, 3}
+                                        {V32, 3}
                                 end,
-                            V53 = V52 * 32 + 1,
-                            S54 = wt_gpr(V53, V50, V51),
-                            {V56} =
-                                case V50 =/= 0 of
+                            V37 = V36 * 32 + 1,
+                            S38 = wt_gpr(V37, V34, V35),
+                            {V40} =
+                                case V34 =/= 0 of
                                     true ->
-                                        S55 =
-                                            S54#s{npc =
-                                                      S54#s.pc
+                                        S39 =
+                                            S38#s{npc =
+                                                      S38#s.pc
                                                       band
                                                       18446744073709551615},
-                                        {S55};
+                                        {S39};
                                     false ->
-                                        {S54}
+                                        {S38}
                                 end,
-                            {V56};
+                            {V40};
                         false ->
-                            {S44}
+                            {S28}
                     end,
-                {V57};
+                {V41};
             false ->
                 {V7}
         end,
-    {ok, V58}.
+    {ok, V42}.
 i301_outsd(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
                 F_rex_x, F_rex_b},
            NPC, S0) ->
@@ -22822,7 +22657,7 @@ i301_outsd(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
             false ->
                 {S, 0}
         end,
-    {V62} =
+    {V49} =
         case not (b2i(V8 =/= 0) =/= 0) of
             true ->
                 V9 = (V7#s.rdx bsr 0) band 65535,
@@ -22868,95 +22703,83 @@ i301_outsd(P = {F_seg, F_hint, F_adsize, 0, F_rep, F_lock, F_rex, 0, F_rex_r,
                     band
                     18446744073709551615,
                 {V23, S24} = rd32(V22, V20),
-                {S35, V36, V37, V38, V39} =
-                    fun W25(S26, V27, V28, V29, V30) ->
-                            case V27 < 1 bsl V29 of
-                                true ->
-                                    V31 = V28 + V27,
-                                    V32 = V30 bsr 8 * V27,
-                                    S33 = out8(V31, V32, S26),
-                                    V34 = V27 + 1,
-                                    W25(S33, V34, V28, V29, V30);
-                                false ->
-                                    {S26, V27, V28, V29, V30}
-                            end
-                    end(S24, 0, V9, 2, V23),
-                {V40, V41} =
-                    case (S35#s.rflags bsr 10) band 1 =/= 0 of
+                {V25, S26} = f_port_out_0(V9, V23, S24),
+                {V27, V28} =
+                    case (S26#s.rflags bsr 10) band 1 =/= 0 of
                         true ->
-                            {S35, -4};
+                            {S26, -4};
                         false ->
-                            {S35, 4}
+                            {S26, 4}
                     end,
-                {V42, V43} =
+                {V29, V30} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V40, 2};
+                            {V27, 2};
                         false ->
-                            {V40, 3}
+                            {V27, 3}
                     end,
-                V44 = V43 * 32 + 6,
-                {V45, V46} =
+                V31 = V30 * 32 + 6,
+                {V32, V33} =
                     case F_adsize =/= 0 of
                         true ->
-                            {V42, 2};
+                            {V29, 2};
                         false ->
-                            {V42, 3}
+                            {V29, 3}
                     end,
-                V47 = V46 * 32 + 6,
-                S48 = wt_gpr(V47, rt_gpr(V44, V42) + V41, V45),
-                {V61} =
+                V34 = V33 * 32 + 6,
+                S35 = wt_gpr(V34, rt_gpr(V31, V29) + V28, V32),
+                {V48} =
                     case F_rep =/= 0 of
                         true ->
-                            {V49, V50} =
+                            {V36, V37} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {S48, 2};
+                                        {S35, 2};
                                     false ->
-                                        {S48, 3}
+                                        {S35, 3}
                                 end,
-                            V51 = V50 * 32 + 1,
-                            {V52, V53} =
+                            V38 = V37 * 32 + 1,
+                            {V39, V40} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V49, 2};
+                                        {V36, 2};
                                     false ->
-                                        {V49, 3}
+                                        {V36, 3}
                                 end,
-                            V54 =
-                                (rt_gpr(V51, V49) - 1)
+                            V41 =
+                                (rt_gpr(V38, V36) - 1)
                                 band
-                                (1 bsl (8 bsl V53) - 1),
-                            {V55, V56} =
+                                (1 bsl (8 bsl V40) - 1),
+                            {V42, V43} =
                                 case F_adsize =/= 0 of
                                     true ->
-                                        {V52, 2};
+                                        {V39, 2};
                                     false ->
-                                        {V52, 3}
+                                        {V39, 3}
                                 end,
-                            V57 = V56 * 32 + 1,
-                            S58 = wt_gpr(V57, V54, V55),
-                            {V60} =
-                                case V54 =/= 0 of
+                            V44 = V43 * 32 + 1,
+                            S45 = wt_gpr(V44, V41, V42),
+                            {V47} =
+                                case V41 =/= 0 of
                                     true ->
-                                        S59 =
-                                            S58#s{npc =
-                                                      S58#s.pc
+                                        S46 =
+                                            S45#s{npc =
+                                                      S45#s.pc
                                                       band
                                                       18446744073709551615},
-                                        {S59};
+                                        {S46};
                                     false ->
-                                        {S58}
+                                        {S45}
                                 end,
-                            {V60};
+                            {V47};
                         false ->
-                            {S48}
+                            {S35}
                     end,
-                {V61};
+                {V48};
             false ->
                 {V7}
         end,
-    {ok, V62}.
+    {ok, V49}.
 i302_jo(F_d, P = {0, F_hint, 0, 0, 0, F_lock, 0, 0, 0, 0, 0}, NPC, S0) ->
     S = S0#s{npc = NPC},
     V1 = (NPC + F_d) band 18446744073709551615,
@@ -23726,29 +23549,29 @@ i395_maskmovdqu(F_r, F_rm,
     V15 = (V8 band (1 bsl (8 bsl V10) - 1) + V14) band 18446744073709551615,
     V16 = rt_xmm(V1, V13),
     V17 = rt_xmm(V2, V13),
-    {S28, V29, V30, V31, V32} =
-        fun W18(S19, V20, V21, V22, V23) ->
-                case V21 < 16 of
+    {S25, V26} =
+        fun W18(S19, V20) ->
+                case V20 < 16 of
                     true ->
-                        {V26} =
-                            case (V23 bsr (V21 * 8 + 7)) band 1 =/= 0 of
+                        {V23} =
+                            case (V17 bsr (V20 * 8 + 7)) band 1 =/= 0 of
                                 true ->
-                                    V24 = V20 + V21,
-                                    S25 =
-                                        wr8(V24,
-                                            (V22 bsr V21 * 8) band 255,
+                                    V21 = V15 + V20,
+                                    S22 =
+                                        wr8(V21,
+                                            (V16 bsr V20 * 8) band 255,
                                             S19),
-                                    {S25};
+                                    {S22};
                                 false ->
                                     {S19}
                             end,
-                        V27 = V21 + 1,
-                        W18(V26, V20, V27, V22, V23);
+                        V24 = V20 + 1,
+                        W18(V23, V24);
                     false ->
-                        {S19, V20, V21, V22, V23}
+                        {S19, V20}
                 end
-        end(V13, V15, 0, V16, V17),
-    {ok, S28}.
+        end(V13, 0),
+    {ok, S25}.
 i396_pinsrw(F_m_mod, F_m_r, F_m_rm, F_i, F_m_ext,
             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
                  F_rex_r, F_rex_x, F_rex_b},
@@ -24773,23 +24596,23 @@ i456_cvtdqps(F_m_mod, F_m_r, F_m_rm, F_m_ext,
              NPC, S0) ->
     S = S0#s{npc = NPC},
     {V1, S2} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
-    {S13, V14, V15, V16} =
-        fun W3(S4, V5, V6, V7) ->
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
                 case V5 < 4 of
                     true ->
-                        V8 = (V7 bsr V5 * 32) band 4294967295,
-                        V9 = sext(V8, 32),
-                        V10 = isa_float:from_int(x86, 32, V9, 0),
-                        V11 = V6 bor (V10 bsl V5 * 32),
-                        V12 = V5 + 1,
-                        W3(S4, V12, V11, V7);
+                        V7 = (V1 bsr V5 * 32) band 4294967295,
+                        V8 = sext(V7, 32),
+                        V9 = isa_float:from_int(x86, 32, V8, 0),
+                        V10 = V6 bor (V9 bsl V5 * 32),
+                        V11 = V5 + 1,
+                        W3(S4, V11, V10);
                     false ->
-                        {S4, V5, V6, V7}
+                        {S4, V5, V6}
                 end
-        end(S2, 0, 0, V1),
-    V17 = F_rex_r * 8 + F_m_r,
-    S18 = wt_xmm(V17, V15, S13),
-    {ok, S18}.
+        end(S2, 0, 0),
+    V15 = F_rex_r * 8 + F_m_r,
+    S16 = wt_xmm(V15, V14, S12),
+    {ok, S16}.
 i457_cvtpsdq(F_m_mod, F_m_r, F_m_rm, F_m_ext,
              P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
                   F_rex_r, F_rex_x, F_rex_b},
@@ -25575,30 +25398,30 @@ i518_pmaddwd(F_m_mod, F_m_r, F_m_rm, F_m_ext,
     V1 = F_rex_r * 8 + F_m_r,
     V2 = rt_xmm(V1, S),
     {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
-    {S20, V21, V22, V23, V24} =
-        fun W5(S6, V7, V8, V9, V10) ->
+    {S18, V19, V20} =
+        fun W5(S6, V7, V8) ->
                 case V7 < 8 of
                     true ->
-                        V11 = (V9 bsr V7 * 16) band 65535,
-                        V12 = (V10 bsr V7 * 16) band 65535,
+                        V9 = (V2 bsr V7 * 16) band 65535,
+                        V10 = (V3 bsr V7 * 16) band 65535,
+                        V11 = V7 + 1,
+                        V12 = (V2 bsr V11 * 16) band 65535,
                         V13 = V7 + 1,
-                        V14 = (V9 bsr V13 * 16) band 65535,
-                        V15 = V7 + 1,
-                        V16 = (V10 bsr V15 * 16) band 65535,
-                        V17 =
-                            sext(V11, 16) * sext(V12, 16)
+                        V14 = (V3 bsr V13 * 16) band 65535,
+                        V15 =
+                            sext(V9, 16) * sext(V10, 16)
                             +
-                            sext(V14, 16) * sext(V16, 16),
-                        V18 = V8 bor (V17 band 4294967295 bsl V7 * 16),
-                        V19 = V7 + 2,
-                        W5(S6, V19, V18, V9, V10);
+                            sext(V12, 16) * sext(V14, 16),
+                        V16 = V8 bor (V15 band 4294967295 bsl V7 * 16),
+                        V17 = V7 + 2,
+                        W5(S6, V17, V16);
                     false ->
-                        {S6, V7, V8, V9, V10}
+                        {S6, V7, V8}
                 end
-        end(S4, 0, 0, V2, V3),
-    V25 = F_rex_r * 8 + F_m_r,
-    S26 = wt_xmm(V25, V22, S20),
-    {ok, S26}.
+        end(S4, 0, 0),
+    V21 = F_rex_r * 8 + F_m_r,
+    S22 = wt_xmm(V21, V20, S18),
+    {ok, S22}.
 i519_psadbw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
             P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
                  F_rex_r, F_rex_x, F_rex_b},
@@ -25607,38 +25430,38 @@ i519_psadbw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
     V1 = F_rex_r * 8 + F_m_r,
     V2 = rt_xmm(V1, S),
     {V3, S4} = mr_xm128_operand(F_m_mod, F_m_r, F_m_rm, P, F_m_ext, S),
-    {S18, V19, V20, V21, V22} =
-        fun W5(S6, V7, V8, V9, V10) ->
+    {S16, V17, V18} =
+        fun W5(S6, V7, V8) ->
                 case V7 < 16 of
                     true ->
-                        V11 =
-                            (V9 bsr V7 * 8) band 255
+                        V9 =
+                            (V2 bsr V7 * 8) band 255
                             -
-                            (V10 bsr V7 * 8) band 255,
-                        {V12, V13} =
-                            case V11 < 0 of
+                            (V3 bsr V7 * 8) band 255,
+                        {V10, V11} =
+                            case V9 < 0 of
                                 true ->
-                                    {S6, -V11};
+                                    {S6, -V9};
                                 false ->
-                                    {S6, V11}
+                                    {S6, V9}
                             end,
-                        {V14, V15} =
+                        {V12, V13} =
                             case V7 < 8 of
                                 true ->
-                                    {V12, 0};
+                                    {V10, 0};
                                 false ->
-                                    {V12, 64}
+                                    {V10, 64}
                             end,
-                        V16 = V8 + (V13 bsl V15),
-                        V17 = V7 + 1,
-                        W5(V14, V17, V16, V9, V10);
+                        V14 = V8 + (V11 bsl V13),
+                        V15 = V7 + 1,
+                        W5(V12, V15, V14);
                     false ->
-                        {S6, V7, V8, V9, V10}
+                        {S6, V7, V8}
                 end
-        end(S4, 0, 0, V2, V3),
-    V23 = F_rex_r * 8 + F_m_r,
-    S24 = wt_xmm(V23, V20, S18),
-    {ok, S24}.
+        end(S4, 0, 0),
+    V19 = F_rex_r * 8 + F_m_r,
+    S20 = wt_xmm(V19, V18, S16),
+    {ok, S20}.
 i520_psllw(F_m_mod, F_m_r, F_m_rm, F_m_ext,
            P = {F_seg, F_hint, F_adsize, 1, 0, F_lock, F_rex, F_rex_w,
                 F_rex_r, F_rex_x, F_rex_b},
@@ -30284,10972 +30107,1203 @@ mw_xm64_operand(F_mod, F_r, F_rm,
     S12 = wr64(V11, V, V9),
     S12.
 f_compare_lanes_0(A2, A3, A4) ->
-    {S23, V24, V25, V26, V27, V28, V29} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+    {S19, V20, V21} =
+        fun W1(S2, V3, V4) ->
                 case V3 < 128 of
                     true ->
-                        V9 = (V7 bsr V3) band (1 bsl V5 - 1),
-                        V10 = (V8 bsr V3) band (1 bsl V5 - 1),
-                        V11 = isa_float:compare(x86, V5, V9, V10),
-                        {V16, V17} =
-                            case V4 band 3 =:= 0 of
+                        V5 = (A2 bsr V3) band 18446744073709551615,
+                        V6 = (A3 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:compare(x86, 64, V5, V6),
+                        {V12, V13} =
+                            case A4 band 3 =:= 0 of
                                 true ->
-                                    {S2, b2i(V11 =:= 0)};
+                                    {S2, b2i(V7 =:= 0)};
                                 false ->
-                                    {V14, V15} =
-                                        case V4 band 3 =:= 1 of
+                                    {V10, V11} =
+                                        case A4 band 3 =:= 1 of
                                             true ->
-                                                {S2, b2i(V11 =:= 1)};
+                                                {S2, b2i(V7 =:= 1)};
                                             false ->
-                                                {V12, V13} =
-                                                    case V4 band 3 =:= 2 of
+                                                {V8, V9} =
+                                                    case A4 band 3 =:= 2 of
                                                         true ->
-                                                            {S2, b2i(V11 < 2)};
+                                                            {S2, b2i(V7 < 2)};
                                                         false ->
                                                             {S2,
-                                                             b2i(V11 =:= 3)}
+                                                             b2i(V7 =:= 3)}
                                                     end,
-                                                {V12, V13}
+                                                {V8, V9}
                                         end,
-                                    {V14, V15}
+                                    {V10, V11}
                             end,
-                        V18 = b2i(V17 =/= (V4 bsr 2) band 1),
-                        {V19, V20} =
-                            case V18 =/= 0 of
+                        V14 = b2i(V13 =/= (A4 bsr 2) band 1),
+                        {V15, V16} =
+                            case V14 =/= 0 of
                                 true ->
-                                    {V16, -1};
+                                    {V12, -1};
                                 false ->
-                                    {V16, 0}
+                                    {V12, 0}
                             end,
-                        V21 = V6 bor (V20 band (1 bsl V5 - 1) bsl V3),
-                        V22 = V3 + V5,
-                        W1(V19, V22, V4, V5, V21, V7, V8);
+                        V17 = V4 bor (V16 band 18446744073709551615 bsl V3),
+                        V18 = V3 + 64,
+                        W1(V15, V18, V17);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, A4, 64, 0, A2, A3),
-    V27.
+        end(none, 0, 0),
+    V21.
 f_compare_lanes_1(A2, A3, A4) ->
-    {S23, V24, V25, V26, V27, V28, V29} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
+    {S19, V20, V21} =
+        fun W1(S2, V3, V4) ->
                 case V3 < 128 of
                     true ->
-                        V9 = (V7 bsr V3) band (1 bsl V5 - 1),
-                        V10 = (V8 bsr V3) band (1 bsl V5 - 1),
-                        V11 = isa_float:compare(x86, V5, V9, V10),
-                        {V16, V17} =
-                            case V4 band 3 =:= 0 of
+                        V5 = (A2 bsr V3) band 4294967295,
+                        V6 = (A3 bsr V3) band 4294967295,
+                        V7 = isa_float:compare(x86, 32, V5, V6),
+                        {V12, V13} =
+                            case A4 band 3 =:= 0 of
                                 true ->
-                                    {S2, b2i(V11 =:= 0)};
+                                    {S2, b2i(V7 =:= 0)};
                                 false ->
-                                    {V14, V15} =
-                                        case V4 band 3 =:= 1 of
+                                    {V10, V11} =
+                                        case A4 band 3 =:= 1 of
                                             true ->
-                                                {S2, b2i(V11 =:= 1)};
+                                                {S2, b2i(V7 =:= 1)};
                                             false ->
-                                                {V12, V13} =
-                                                    case V4 band 3 =:= 2 of
+                                                {V8, V9} =
+                                                    case A4 band 3 =:= 2 of
                                                         true ->
-                                                            {S2, b2i(V11 < 2)};
+                                                            {S2, b2i(V7 < 2)};
                                                         false ->
                                                             {S2,
-                                                             b2i(V11 =:= 3)}
+                                                             b2i(V7 =:= 3)}
                                                     end,
-                                                {V12, V13}
+                                                {V8, V9}
                                         end,
-                                    {V14, V15}
+                                    {V10, V11}
                             end,
-                        V18 = b2i(V17 =/= (V4 bsr 2) band 1),
-                        {V19, V20} =
-                            case V18 =/= 0 of
+                        V14 = b2i(V13 =/= (A4 bsr 2) band 1),
+                        {V15, V16} =
+                            case V14 =/= 0 of
                                 true ->
-                                    {V16, -1};
+                                    {V12, -1};
                                 false ->
-                                    {V16, 0}
+                                    {V12, 0}
                             end,
-                        V21 = V6 bor (V20 band (1 bsl V5 - 1) bsl V3),
-                        V22 = V3 + V5,
-                        W1(V19, V22, V4, V5, V21, V7, V8);
+                        V17 = V4 bor (V16 band 4294967295 bsl V3),
+                        V18 = V3 + 32,
+                        W1(V15, V18, V17);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, A4, 32, 0, A2, A3),
-    V27.
+        end(none, 0, 0),
+    V21.
 f_float_lanes_0(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:compare(x86, 64, V5, V6),
+                        {V8, V9} =
+                            case V7 =:= 2 of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V10 = V4 bor (V9 band 18446744073709551615 bsl V3),
+                        V11 = V3 + 64,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 5, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V14.
 f_float_lanes_1(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = isa_float:compare(x86, 32, V5, V6),
+                        {V8, V9} =
+                            case V7 =:= 2 of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V10 = V4 bor (V9 band 4294967295 bsl V3),
+                        V11 = V3 + 32,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 5, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V14.
 f_float_lanes_10(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:add(x86, 64, V5, V6),
+                        V8 = V4 bor (V7 band 18446744073709551615 bsl V3),
+                        V9 = V3 + 64,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 0, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_11(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = isa_float:add(x86, 32, V5, V6),
+                        V8 = V4 bor (V7 band 4294967295 bsl V3),
+                        V9 = V3 + 32,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 0, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_2(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:divide(x86, 64, V5, V6),
+                        V8 = V4 bor (V7 band 18446744073709551615 bsl V3),
+                        V9 = V3 + 64,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 3, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_3(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = isa_float:divide(x86, 32, V5, V6),
+                        V8 = V4 bor (V7 band 4294967295 bsl V3),
+                        V9 = V3 + 32,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 3, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_4(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:compare(x86, 64, V5, V6),
+                        {V8, V9} =
+                            case V7 =:= 1 of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V10 = V4 bor (V9 band 18446744073709551615 bsl V3),
+                        V11 = V3 + 64,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 4, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V14.
 f_float_lanes_5(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = isa_float:compare(x86, 32, V5, V6),
+                        {V8, V9} =
+                            case V7 =:= 1 of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V10 = V4 bor (V9 band 4294967295 bsl V3),
+                        V11 = V3 + 32,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 4, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V14.
 f_float_lanes_6(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:sub(x86, 64, V5, V6),
+                        V8 = V4 bor (V7 band 18446744073709551615 bsl V3),
+                        V9 = V3 + 64,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 1, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_7(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = isa_float:sub(x86, 32, V5, V6),
+                        V8 = V4 bor (V7 band 4294967295 bsl V3),
+                        V9 = V3 + 32,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 1, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_8(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 = isa_float:mul(x86, 64, V5, V6),
+                        V8 = V4 bor (V7 band 18446744073709551615 bsl V3),
+                        V9 = V3 + 64,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 2, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_float_lanes_9(A4, A5) ->
-    {S61, V62, V63, V64, V65, V66, V67, V68} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S10, V11, V12} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V57, V58} =
-                            case V6 of
-                                0 ->
-                                    V12 = isa_float:add(x86, V5, V10, V11),
-                                    {S2, V12};
-                                1 ->
-                                    V13 = isa_float:sub(x86, V5, V10, V11),
-                                    {S2, V13};
-                                2 ->
-                                    V14 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V14};
-                                3 ->
-                                    V15 = isa_float:divide(x86, V5, V10, V11),
-                                    {S2, V15};
-                                4 ->
-                                    V16 = isa_float:compare(x86, V5, V10, V11),
-                                    {V17, V18} =
-                                        case V16 =:= 1 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V17, V18};
-                                5 ->
-                                    V19 = isa_float:compare(x86, V5, V10, V11),
-                                    {V20, V21} =
-                                        case V19 =:= 2 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V20, V21};
-                                6 ->
-                                    V22 = isa_float:min(x86, V5, V10, V11),
-                                    {S2, V22};
-                                7 ->
-                                    V23 = isa_float:max(x86, V5, V10, V11),
-                                    {S2, V23};
-                                8 ->
-                                    V24 = isa_float:minnm(x86, V5, V10, V11),
-                                    {S2, V24};
-                                9 ->
-                                    V25 = isa_float:maxnm(x86, V5, V10, V11),
-                                    {S2, V25};
-                                10 ->
-                                    V26 = isa_float:compare(x86, V5, V10, V11),
-                                    V27 = b2i(V26 =:= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                11 ->
-                                    V30 = isa_float:compare(x86, V5, V10, V11),
-                                    V31 = b2i(V30 band 1 =:= 0),
-                                    {V32, V33} =
-                                        case V31 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V32, V33};
-                                12 ->
-                                    V34 = isa_float:compare(x86, V5, V10, V11),
-                                    V35 = b2i(V34 =:= 2),
-                                    {V36, V37} =
-                                        case V35 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = isa_float:sub(x86, V5, V10, V11),
-                                    V39 = V5 - 1,
-                                    {S2, V38 band (1 bsl V39 - 1)};
-                                14 ->
-                                    V40 = V5 - 1,
-                                    V41 = V10 band (1 bsl V40 - 1),
-                                    V42 = V5 - 1,
-                                    V43 = V11 band (1 bsl V42 - 1),
-                                    V44 = isa_float:compare(x86, V5, V41, V43),
-                                    V45 = b2i(V44 band 1 =:= 0),
-                                    {V46, V47} =
-                                        case V45 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = V5 - 1,
-                                    V49 = V10 band (1 bsl V48 - 1),
-                                    V50 = V5 - 1,
-                                    V51 = V11 band (1 bsl V50 - 1),
-                                    V52 = isa_float:compare(x86, V5, V49, V51),
-                                    V53 = b2i(V52 =:= 2),
-                                    {V54, V55} =
-                                        case V53 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V54, V55};
-                                16 ->
-                                    V56 = isa_float:mul(x86, V5, V10, V11),
-                                    {S2, V56 bxor (1 bsl (V5 - 1))};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V59 = V7 bor (V58 band (1 bsl V5 - 1) bsl V4),
-                        V60 = V4 + V5,
-                        W1(V57, V3, V60, V5, V6, V59, V8, V9);
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = isa_float:mul(x86, 32, V5, V6),
+                        V8 = V4 bor (V7 band 4294967295 bsl V3),
+                        V9 = V3 + 32,
+                        W1(S2, V9, V8);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 2, 0, A4, A5),
-    V66.
+        end(none, 0, 0),
+    V12.
 f_int_lanes_0(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V4 bor ((V5 * V6 bsr 16) band 65535 bsl V3),
+                        V8 = V3 + 16,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 26, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_1(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 =
+                            V4
+                            bor
+                            ((sext(V5, 16) * sext(V6, 16) bsr 16) band 65535
+                             bsl
+                             V3),
+                        V8 = V3 + 16,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 25, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_10(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = b2i(sext(V5, 16) > sext(V6, 16)),
+                        {V8, V9} =
+                            case V7 =/= 0 of
+                                true ->
+                                    {S2, -1};
+                                false ->
                                     {S2, 0}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V10 = V4 bor (V9 band 65535 bsl V3),
+                        V11 = V3 + 16,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 4, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V14.
 f_int_lanes_11(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = b2i(sext(V5, 8) > sext(V6, 8)),
+                        {V8, V9} =
+                            case V7 =/= 0 of
+                                true ->
+                                    {S2, -1};
+                                false ->
                                     {S2, 0}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V10 = V4 bor (V9 band 255 bsl V3),
+                        V11 = V3 + 8,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 4, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V14.
 f_int_lanes_12(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = b2i(V5 =:= V6),
+                        {V8, V9} =
+                            case V7 =/= 0 of
+                                true ->
+                                    {S2, -1};
+                                false ->
                                     {S2, 0}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V10 = V4 bor (V9 band 4294967295 bsl V3),
+                        V11 = V3 + 32,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 3, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V14.
 f_int_lanes_13(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = b2i(V5 =:= V6),
+                        {V8, V9} =
+                            case V7 =/= 0 of
+                                true ->
+                                    {S2, -1};
+                                false ->
                                     {S2, 0}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V10 = V4 bor (V9 band 65535 bsl V3),
+                        V11 = V3 + 16,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 3, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V14.
 f_int_lanes_14(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = b2i(V5 =:= V6),
+                        {V8, V9} =
+                            case V7 =/= 0 of
+                                true ->
+                                    {S2, -1};
+                                false ->
                                     {S2, 0}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V10 = V4 bor (V9 band 255 bsl V3),
+                        V11 = V3 + 8,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 3, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V14.
 f_int_lanes_15(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V5 - V6,
+                        {V10, V11} =
+                            case V7 < 0 of
+                                true ->
+                                    {S2, 0};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 > 65535 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 65535};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 65535 bsl V3),
+                        V13 = V3 + 16,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 16, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_16(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = V5 - V6,
+                        {V10, V11} =
+                            case V7 < 0 of
+                                true ->
+                                    {S2, 0};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 > 255 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 255};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 255 bsl V3),
+                        V13 = V3 + 8,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 16, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_17(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = sext(V5, 16) - sext(V6, 16),
+                        {V10, V11} =
+                            case V7 < -32768 of
+                                true ->
+                                    {S2, -32768};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 >= 32768 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 32767};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 65535 bsl V3),
+                        V13 = V3 + 16,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 15, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_18(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = sext(V5, 8) - sext(V6, 8),
+                        {V10, V11} =
+                            case V7 < -128 of
+                                true ->
+                                    {S2, -128};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 >= 128 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 127};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 255 bsl V3),
+                        V13 = V3 + 8,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 15, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_19(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V5 + V6,
+                        {V10, V11} =
+                            case V7 < 0 of
+                                true ->
+                                    {S2, 0};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 > 65535 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 65535};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 65535 bsl V3),
+                        V13 = V3 + 16,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 14, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_2(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V4 bor (V5 * V6 band 65535 bsl V3),
+                        V8 = V3 + 16,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 2, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_20(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = V5 + V6,
+                        {V10, V11} =
+                            case V7 < 0 of
+                                true ->
+                                    {S2, 0};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 > 255 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 255};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 255 bsl V3),
+                        V13 = V3 + 8,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 14, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_21(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = sext(V5, 16) + sext(V6, 16),
+                        {V10, V11} =
+                            case V7 < -32768 of
+                                true ->
+                                    {S2, -32768};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 >= 32768 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 32767};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 65535 bsl V3),
+                        V13 = V3 + 16,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 13, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_22(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S14, V15, V16} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = sext(V5, 8) + sext(V6, 8),
+                        {V10, V11} =
+                            case V7 < -128 of
+                                true ->
+                                    {S2, -128};
+                                false ->
+                                    {V8, V9} =
+                                        case V7 >= 128 of
                                             true ->
-                                                {S2, -1};
+                                                {S2, 127};
                                             false ->
-                                                {S2, 0}
+                                                {S2, V7}
                                         end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                                    {V8, V9}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V12 = V4 bor (V11 band 255 bsl V3),
+                        V13 = V3 + 8,
+                        W1(V10, V13, V12);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 13, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V16.
 f_int_lanes_23(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 =
+                            V4
+                            bor
+                            ((V5 - V6) band 18446744073709551615 bsl V3),
+                        V8 = V3 + 64,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 1, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_24(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = V4 bor ((V5 - V6) band 4294967295 bsl V3),
+                        V8 = V3 + 32,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 1, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_25(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V4 bor ((V5 - V6) band 65535 bsl V3),
+                        V8 = V3 + 16,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 1, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_26(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = V4 bor ((V5 - V6) band 255 bsl V3),
+                        V8 = V3 + 8,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 1, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_27(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 18446744073709551615,
+                        V6 = (A5 bsr V3) band 18446744073709551615,
+                        V7 =
+                            V4
+                            bor
+                            ((V5 + V6) band 18446744073709551615 bsl V3),
+                        V8 = V3 + 64,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 64, 0, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_28(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = V4 bor ((V5 + V6) band 4294967295 bsl V3),
+                        V8 = V3 + 32,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 0, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_29(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V4 bor ((V5 + V6) band 65535 bsl V3),
+                        V8 = V3 + 16,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 0, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_3(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        V7 = V4 bor ((V5 + V6 + 1 bsr 1) band 65535 bsl V3),
+                        V8 = V3 + 16,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 17, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_30(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = V4 bor ((V5 + V6) band 255 bsl V3),
+                        V8 = V3 + 8,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 0, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_4(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
-                            end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        V7 = V4 bor ((V5 + V6 + 1 bsr 1) band 255 bsl V3),
+                        V8 = V3 + 8,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 17, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V11.
 f_int_lanes_5(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S11, V12, V13} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        {V7, V8} =
+                            case sext(V5, 16) > sext(V6, 16) of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V9 = V4 bor (V8 band 65535 bsl V3),
+                        V10 = V3 + 16,
+                        W1(V7, V10, V9);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 11, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V13.
 f_int_lanes_6(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S11, V12, V13} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 65535,
+                        V6 = (A5 bsr V3) band 65535,
+                        {V7, V8} =
+                            case sext(V5, 16) < sext(V6, 16) of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V9 = V4 bor (V8 band 65535 bsl V3),
+                        V10 = V3 + 16,
+                        W1(V7, V10, V9);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 16, 9, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V13.
 f_int_lanes_7(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S11, V12, V13} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        {V7, V8} =
+                            case V5 > V6 of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V9 = V4 bor (V8 band 255 bsl V3),
+                        V10 = V3 + 8,
+                        W1(V7, V10, V9);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 12, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V13.
 f_int_lanes_8(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S11, V12, V13} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
-                                    {S2, 0}
+                        V5 = (A4 bsr V3) band 255,
+                        V6 = (A5 bsr V3) band 255,
+                        {V7, V8} =
+                            case V5 < V6 of
+                                true ->
+                                    {S2, V5};
+                                false ->
+                                    {S2, V6}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V9 = V4 bor (V8 band 255 bsl V3),
+                        V10 = V3 + 8,
+                        W1(V7, V10, V9);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 8, 10, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V13.
 f_int_lanes_9(A4, A5) ->
-    {S79, V80, V81, V82, V83, V84, V85, V86} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8, V9) ->
-                case V4 < V3 of
+    {S12, V13, V14} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 128 of
                     true ->
-                        V10 = (V8 bsr V4) band (1 bsl V5 - 1),
-                        V11 = (V9 bsr V4) band (1 bsl V5 - 1),
-                        {V75, V76} =
-                            case V6 of
-                                0 ->
-                                    {S2, V10 + V11};
-                                1 ->
-                                    {S2, V10 - V11};
-                                2 ->
-                                    {S2, V10 * V11};
-                                3 ->
-                                    V12 = b2i(V10 =:= V11),
-                                    {V13, V14} =
-                                        case V12 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V13, V14};
-                                4 ->
-                                    V15 = b2i(sext(V10, V5) > sext(V11, V5)),
-                                    {V16, V17} =
-                                        case V15 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V16, V17};
-                                5 ->
-                                    V18 = b2i(sext(V10, V5) >= sext(V11, V5)),
-                                    {V19, V20} =
-                                        case V18 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V19, V20};
-                                6 ->
-                                    V21 = b2i(V10 > V11),
-                                    {V22, V23} =
-                                        case V21 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V22, V23};
-                                7 ->
-                                    V24 = b2i(V10 >= V11),
-                                    {V25, V26} =
-                                        case V24 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V25, V26};
-                                8 ->
-                                    V27 = b2i(V10 band V11 =/= 0),
-                                    {V28, V29} =
-                                        case V27 =/= 0 of
-                                            true ->
-                                                {S2, -1};
-                                            false ->
-                                                {S2, 0}
-                                        end,
-                                    {V28, V29};
-                                9 ->
-                                    {V30, V31} =
-                                        case sext(V10, V5) < sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V30, V31};
-                                10 ->
-                                    {V32, V33} =
-                                        case V10 < V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V32, V33};
-                                11 ->
-                                    {V34, V35} =
-                                        case sext(V10, V5) > sext(V11, V5) of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V34, V35};
-                                12 ->
-                                    {V36, V37} =
-                                        case V10 > V11 of
-                                            true ->
-                                                {S2, V10};
-                                            false ->
-                                                {S2, V11}
-                                        end,
-                                    {V36, V37};
-                                13 ->
-                                    V38 = sext(V10, V5) + sext(V11, V5),
-                                    {V41, V42} =
-                                        case V38 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V39, V40} =
-                                                    case
-                                                        V38 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V38}
-                                                    end,
-                                                {V39, V40}
-                                        end,
-                                    {V41, V42};
-                                14 ->
-                                    V43 = V10 + V11,
-                                    {V46, V47} =
-                                        case V43 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V44, V45} =
-                                                    case V43 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V43}
-                                                    end,
-                                                {V44, V45}
-                                        end,
-                                    {V46, V47};
-                                15 ->
-                                    V48 = sext(V10, V5) - sext(V11, V5),
-                                    {V51, V52} =
-                                        case V48 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V49, V50} =
-                                                    case
-                                                        V48 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V48}
-                                                    end,
-                                                {V49, V50}
-                                        end,
-                                    {V51, V52};
-                                16 ->
-                                    V53 = V10 - V11,
-                                    {V56, V57} =
-                                        case V53 < 0 of
-                                            true ->
-                                                {S2, 0};
-                                            false ->
-                                                {V54, V55} =
-                                                    case V53 > 1 bsl V5 - 1 of
-                                                        true ->
-                                                            {S2, 1 bsl V5 - 1};
-                                                        false ->
-                                                            {S2, V53}
-                                                    end,
-                                                {V54, V55}
-                                        end,
-                                    {V56, V57};
-                                17 ->
-                                    {S2, V10 + V11 + 1 bsr 1};
-                                18 ->
-                                    {S2,
-                                     sext(V10, V5) + sext(V11, V5) + 1 bsr 1};
-                                19 ->
-                                    {S2, V10 + V11 bsr 1};
-                                20 ->
-                                    {S2, sext(V10, V5) + sext(V11, V5) bsr 1};
-                                21 ->
-                                    {S2, V10 - V11 bsr 1};
-                                22 ->
-                                    {S2, sext(V10, V5) - sext(V11, V5) bsr 1};
-                                23 ->
-                                    V58 = V10 - V11,
-                                    {V59, V60} =
-                                        case V58 < 0 of
-                                            true ->
-                                                {S2, -V58};
-                                            false ->
-                                                {S2, V58}
-                                        end,
-                                    {V59, V60};
-                                24 ->
-                                    V61 = sext(V10, V5) - sext(V11, V5),
-                                    {V62, V63} =
-                                        case V61 < 0 of
-                                            true ->
-                                                {S2, -V61};
-                                            false ->
-                                                {S2, V61}
-                                        end,
-                                    {V62, V63};
-                                25 ->
-                                    {S2, sext(V10, V5) * sext(V11, V5) bsr V5};
-                                26 ->
-                                    {S2, V10 * V11 bsr V5};
-                                27 ->
-                                    V64 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        bsr
-                                        V5,
-                                    {V67, V68} =
-                                        case V64 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V65, V66} =
-                                                    case
-                                                        V64 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V64}
-                                                    end,
-                                                {V65, V66}
-                                        end,
-                                    {V67, V68};
-                                28 ->
-                                    V69 =
-                                        2 * sext(V10, V5) * sext(V11, V5)
-                                        +
-                                        (1 bsl (V5 - 1))
-                                        bsr
-                                        V5,
-                                    {V72, V73} =
-                                        case V69 < -(1 bsl (V5 - 1)) of
-                                            true ->
-                                                {S2, -(1 bsl (V5 - 1))};
-                                            false ->
-                                                {V70, V71} =
-                                                    case
-                                                        V69 >= 1 bsl (V5 - 1)
-                                                    of
-                                                        true ->
-                                                            {S2,
-                                                             1 bsl (V5 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S2, V69}
-                                                    end,
-                                                {V70, V71}
-                                        end,
-                                    {V72, V73};
-                                29 ->
-                                    V74 = f_pmul_0(V10, V11, V5),
-                                    {S2, V74};
-                                _ ->
+                        V5 = (A4 bsr V3) band 4294967295,
+                        V6 = (A5 bsr V3) band 4294967295,
+                        V7 = b2i(sext(V5, 32) > sext(V6, 32)),
+                        {V8, V9} =
+                            case V7 =/= 0 of
+                                true ->
+                                    {S2, -1};
+                                false ->
                                     {S2, 0}
                             end,
-                        V77 = V7 bor (V76 band (1 bsl V5 - 1) bsl V4),
-                        V78 = V4 + V5,
-                        W1(V75, V3, V78, V5, V6, V77, V8, V9);
+                        V10 = V4 bor (V9 band 4294967295 bsl V3),
+                        V11 = V3 + 32,
+                        W1(V8, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8, V9}
+                        {S2, V3, V4}
                 end
-        end(none, 128, 0, 32, 4, 0, A4, A5),
-    V84.
+        end(none, 0, 0),
+    V14.
 f_pack_lanes_0(A2, A3) ->
     V1 = A3 bsl 128 bor A2,
-    {S28, V29, V30, V31, V32, V33, V34, V35} =
-        fun W2(S3, V4, V5, V6, V7, V8, V9, V10) ->
-                case V4 < 256 div V5 of
+    {S14, V15, V16} =
+        fun W2(S3, V4, V5) ->
+                case V4 < 16 of
                     true ->
-                        V11 = (V10 bsr V4 * V5) band (1 bsl V5 - 1),
-                        V12 = sext(V11, V5),
-                        {V23, V24} =
-                            case V7 =/= 0 of
+                        V6 = (V1 bsr V4 * 16) band 65535,
+                        V7 = sext(V6, 16),
+                        {V10, V11} =
+                            case V7 < 0 of
                                 true ->
-                                    V13 = V5 div 2,
-                                    {V16, V17} =
-                                        case V12 < -(1 bsl (V13 - 1)) of
-                                            true ->
-                                                {S3, -(1 bsl (V13 - 1))};
-                                            false ->
-                                                {V14, V15} =
-                                                    case
-                                                        V12 >= 1 bsl (V13 - 1)
-                                                    of
-                                                        true ->
-                                                            {S3,
-                                                             1 bsl (V13 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S3, V12}
-                                                    end,
-                                                {V14, V15}
-                                        end,
-                                    {V16, V17};
+                                    {S3, 0};
                                 false ->
-                                    V18 = V5 div 2,
-                                    {V21, V22} =
-                                        case V12 < 0 of
+                                    {V8, V9} =
+                                        case V7 > 255 of
                                             true ->
-                                                {S3, 0};
+                                                {S3, 255};
                                             false ->
-                                                {V19, V20} =
-                                                    case
-                                                        V12 > 1 bsl V18 - 1
-                                                    of
-                                                        true ->
-                                                            {S3,
-                                                             1 bsl V18 - 1};
-                                                        false ->
-                                                            {S3, V12}
-                                                    end,
-                                                {V19, V20}
+                                                {S3, V7}
                                         end,
-                                    {V21, V22}
+                                    {V8, V9}
                             end,
-                        V25 = V5 div 2,
-                        V26 =
-                            V6
-                            bor
-                            (V24 band (1 bsl V25 - 1) bsl V4 * (V5 div 2)),
-                        V27 = V4 + 1,
-                        W2(V23, V27, V5, V26, V7, V8, V9, V10);
+                        V12 = V5 bor (V11 band 255 bsl V4 * 8),
+                        V13 = V4 + 1,
+                        W2(V10, V13, V12);
                     false ->
-                        {S3, V4, V5, V6, V7, V8, V9, V10}
+                        {S3, V4, V5}
                 end
-        end(none, 0, 16, 0, 0, A2, A3, V1),
-    V31.
+        end(none, 0, 0),
+    V16.
 f_pack_lanes_1(A2, A3) ->
     V1 = A3 bsl 128 bor A2,
-    {S28, V29, V30, V31, V32, V33, V34, V35} =
-        fun W2(S3, V4, V5, V6, V7, V8, V9, V10) ->
-                case V4 < 256 div V5 of
+    {S14, V15, V16} =
+        fun W2(S3, V4, V5) ->
+                case V4 < 8 of
                     true ->
-                        V11 = (V10 bsr V4 * V5) band (1 bsl V5 - 1),
-                        V12 = sext(V11, V5),
-                        {V23, V24} =
-                            case V7 =/= 0 of
+                        V6 = (V1 bsr V4 * 32) band 4294967295,
+                        V7 = sext(V6, 32),
+                        {V10, V11} =
+                            case V7 < -32768 of
                                 true ->
-                                    V13 = V5 div 2,
-                                    {V16, V17} =
-                                        case V12 < -(1 bsl (V13 - 1)) of
-                                            true ->
-                                                {S3, -(1 bsl (V13 - 1))};
-                                            false ->
-                                                {V14, V15} =
-                                                    case
-                                                        V12 >= 1 bsl (V13 - 1)
-                                                    of
-                                                        true ->
-                                                            {S3,
-                                                             1 bsl (V13 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S3, V12}
-                                                    end,
-                                                {V14, V15}
-                                        end,
-                                    {V16, V17};
+                                    {S3, -32768};
                                 false ->
-                                    V18 = V5 div 2,
-                                    {V21, V22} =
-                                        case V12 < 0 of
+                                    {V8, V9} =
+                                        case V7 >= 32768 of
                                             true ->
-                                                {S3, 0};
+                                                {S3, 32767};
                                             false ->
-                                                {V19, V20} =
-                                                    case
-                                                        V12 > 1 bsl V18 - 1
-                                                    of
-                                                        true ->
-                                                            {S3,
-                                                             1 bsl V18 - 1};
-                                                        false ->
-                                                            {S3, V12}
-                                                    end,
-                                                {V19, V20}
+                                                {S3, V7}
                                         end,
-                                    {V21, V22}
+                                    {V8, V9}
                             end,
-                        V25 = V5 div 2,
-                        V26 =
-                            V6
-                            bor
-                            (V24 band (1 bsl V25 - 1) bsl V4 * (V5 div 2)),
-                        V27 = V4 + 1,
-                        W2(V23, V27, V5, V26, V7, V8, V9, V10);
+                        V12 = V5 bor (V11 band 65535 bsl V4 * 16),
+                        V13 = V4 + 1,
+                        W2(V10, V13, V12);
                     false ->
-                        {S3, V4, V5, V6, V7, V8, V9, V10}
+                        {S3, V4, V5}
                 end
-        end(none, 0, 32, 0, 1, A2, A3, V1),
-    V31.
+        end(none, 0, 0),
+    V16.
 f_pack_lanes_2(A2, A3) ->
     V1 = A3 bsl 128 bor A2,
-    {S28, V29, V30, V31, V32, V33, V34, V35} =
-        fun W2(S3, V4, V5, V6, V7, V8, V9, V10) ->
-                case V4 < 256 div V5 of
+    {S14, V15, V16} =
+        fun W2(S3, V4, V5) ->
+                case V4 < 16 of
                     true ->
-                        V11 = (V10 bsr V4 * V5) band (1 bsl V5 - 1),
-                        V12 = sext(V11, V5),
-                        {V23, V24} =
-                            case V7 =/= 0 of
+                        V6 = (V1 bsr V4 * 16) band 65535,
+                        V7 = sext(V6, 16),
+                        {V10, V11} =
+                            case V7 < -128 of
                                 true ->
-                                    V13 = V5 div 2,
-                                    {V16, V17} =
-                                        case V12 < -(1 bsl (V13 - 1)) of
-                                            true ->
-                                                {S3, -(1 bsl (V13 - 1))};
-                                            false ->
-                                                {V14, V15} =
-                                                    case
-                                                        V12 >= 1 bsl (V13 - 1)
-                                                    of
-                                                        true ->
-                                                            {S3,
-                                                             1 bsl (V13 - 1)
-                                                             -
-                                                             1};
-                                                        false ->
-                                                            {S3, V12}
-                                                    end,
-                                                {V14, V15}
-                                        end,
-                                    {V16, V17};
+                                    {S3, -128};
                                 false ->
-                                    V18 = V5 div 2,
-                                    {V21, V22} =
-                                        case V12 < 0 of
+                                    {V8, V9} =
+                                        case V7 >= 128 of
                                             true ->
-                                                {S3, 0};
+                                                {S3, 127};
                                             false ->
-                                                {V19, V20} =
-                                                    case
-                                                        V12 > 1 bsl V18 - 1
-                                                    of
-                                                        true ->
-                                                            {S3,
-                                                             1 bsl V18 - 1};
-                                                        false ->
-                                                            {S3, V12}
-                                                    end,
-                                                {V19, V20}
+                                                {S3, V7}
                                         end,
-                                    {V21, V22}
+                                    {V8, V9}
                             end,
-                        V25 = V5 div 2,
-                        V26 =
-                            V6
-                            bor
-                            (V24 band (1 bsl V25 - 1) bsl V4 * (V5 div 2)),
-                        V27 = V4 + 1,
-                        W2(V23, V27, V5, V26, V7, V8, V9, V10);
+                        V12 = V5 bor (V11 band 255 bsl V4 * 8),
+                        V13 = V4 + 1,
+                        W2(V10, V13, V12);
                     false ->
-                        {S3, V4, V5, V6, V7, V8, V9, V10}
+                        {S3, V4, V5}
                 end
-        end(none, 0, 16, 0, 1, A2, A3, V1),
-    V31.
-f_pmul_0(A1, A2, A3) ->
-    {S12, V13, V14, V15, V16, V17} =
-        fun W1(S2, V3, V4, V5, V6, V7) ->
-                case V3 < V4 of
+        end(none, 0, 0),
+    V16.
+f_port_in_0(A2, SArg) ->
+    {V1, S2} = in8(A2, SArg),
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 4 of
                     true ->
-                        {V8, V9} =
-                            case (V7 bsr V3) band 1 =/= 0 of
-                                true ->
-                                    {S2, V6 bsl V3};
-                                false ->
-                                    {S2, 0}
-                            end,
-                        V10 = V5 bxor V9,
-                        V11 = V3 + 1,
-                        W1(V8, V11, V4, V10, V6, V7);
+                        V7 = A2 + V5,
+                        {V8, S9} = in8(V7, S4),
+                        V10 = V6 bor (V8 bsl 8 * V5),
+                        V11 = V5 + 1,
+                        W3(S9, V11, V10);
                     false ->
-                        {S2, V3, V4, V5, V6, V7}
+                        {S4, V5, V6}
                 end
-        end(none, 0, A3, 0, A1, A2),
-    V15.
+        end(S2, 1, V1),
+    {V14, S12}.
+f_port_in_1(A1, A2, SArg) ->
+    {V1, S2} = in8(A2, SArg),
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 1 bsl A1 of
+                    true ->
+                        V7 = A2 + V5,
+                        {V8, S9} = in8(V7, S4),
+                        V10 = V6 bor (V8 bsl 8 * V5),
+                        V11 = V5 + 1,
+                        W3(S9, V11, V10);
+                    false ->
+                        {S4, V5, V6}
+                end
+        end(S2, 1, V1),
+    {V14, S12}.
+f_port_in_2(A2, SArg) ->
+    {V1, S2} = in8(A2, SArg),
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 1 of
+                    true ->
+                        V7 = A2 + V5,
+                        {V8, S9} = in8(V7, S4),
+                        V10 = V6 bor (V8 bsl 8 * V5),
+                        V11 = V5 + 1,
+                        W3(S9, V11, V10);
+                    false ->
+                        {S4, V5, V6}
+                end
+        end(S2, 1, V1),
+    {V14, S12}.
+f_port_in_3(A2, SArg) ->
+    {V1, S2} = in8(A2, SArg),
+    {S12, V13, V14} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 2 of
+                    true ->
+                        V7 = A2 + V5,
+                        {V8, S9} = in8(V7, S4),
+                        V10 = V6 bor (V8 bsl 8 * V5),
+                        V11 = V5 + 1,
+                        W3(S9, V11, V10);
+                    false ->
+                        {S4, V5, V6}
+                end
+        end(S2, 1, V1),
+    {V14, S12}.
+f_port_out_0(A2, A3, SArg) ->
+    {S8, V9} =
+        fun W1(S2, V3) ->
+                case V3 < 4 of
+                    true ->
+                        V4 = A2 + V3,
+                        V5 = A3 bsr 8 * V3,
+                        S6 = out8(V4, V5, S2),
+                        V7 = V3 + 1,
+                        W1(S6, V7);
+                    false ->
+                        {S2, V3}
+                end
+        end(SArg, 0),
+    {0, S8}.
+f_port_out_1(A1, A2, A3, SArg) ->
+    {S8, V9} =
+        fun W1(S2, V3) ->
+                case V3 < 1 bsl A1 of
+                    true ->
+                        V4 = A2 + V3,
+                        V5 = A3 bsr 8 * V3,
+                        S6 = out8(V4, V5, S2),
+                        V7 = V3 + 1,
+                        W1(S6, V7);
+                    false ->
+                        {S2, V3}
+                end
+        end(SArg, 0),
+    {0, S8}.
+f_port_out_2(A2, A3, SArg) ->
+    {S8, V9} =
+        fun W1(S2, V3) ->
+                case V3 < 1 of
+                    true ->
+                        V4 = A2 + V3,
+                        V5 = A3 bsr 8 * V3,
+                        S6 = out8(V4, V5, S2),
+                        V7 = V3 + 1,
+                        W1(S6, V7);
+                    false ->
+                        {S2, V3}
+                end
+        end(SArg, 0),
+    {0, S8}.
+f_port_out_3(A2, A3, SArg) ->
+    {S8, V9} =
+        fun W1(S2, V3) ->
+                case V3 < 2 of
+                    true ->
+                        V4 = A2 + V3,
+                        V5 = A3 bsr 8 * V3,
+                        S6 = out8(V4, V5, S2),
+                        V7 = V3 + 1,
+                        W1(S6, V7);
+                    false ->
+                        {S2, V3}
+                end
+        end(SArg, 0),
+    {0, S8}.
 f_shift_lanes_0(A3, A4) ->
     {V1, V2} =
         case A4 > 31 of
@@ -41258,33 +31312,20 @@ f_shift_lanes_0(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 4294967295,
+                        V8 = sext(V7, 32) bsr V2,
+                        V9 = V6 bor (V8 band 4294967295 bsl V5),
+                        V10 = V5 + 32,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 2, 32, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_1(A3, A4) ->
     {V1, V2} =
         case A4 > 15 of
@@ -41293,33 +31334,20 @@ f_shift_lanes_1(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 65535,
+                        V8 = sext(V7, 16) bsr V2,
+                        V9 = V6 bor (V8 band 65535 bsl V5),
+                        V10 = V5 + 16,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 2, 16, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_2(A3, A4) ->
     {V1, V2} =
         case A4 > 64 of
@@ -41328,33 +31356,20 @@ f_shift_lanes_2(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 18446744073709551615,
+                        V8 = V7 bsr V2,
+                        V9 = V6 bor (V8 band 18446744073709551615 bsl V5),
+                        V10 = V5 + 64,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 1, 64, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_3(A3, A4) ->
     {V1, V2} =
         case A4 > 32 of
@@ -41363,33 +31378,20 @@ f_shift_lanes_3(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 4294967295,
+                        V8 = V7 bsr V2,
+                        V9 = V6 bor (V8 band 4294967295 bsl V5),
+                        V10 = V5 + 32,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 1, 32, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_4(A3, A4) ->
     {V1, V2} =
         case A4 > 16 of
@@ -41398,33 +31400,20 @@ f_shift_lanes_4(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 65535,
+                        V8 = V7 bsr V2,
+                        V9 = V6 bor (V8 band 65535 bsl V5),
+                        V10 = V5 + 16,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 1, 16, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_5(A3, A4) ->
     {V1, V2} =
         case A4 > 64 of
@@ -41433,33 +31422,20 @@ f_shift_lanes_5(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 18446744073709551615,
+                        V8 = V7 bsl V2,
+                        V9 = V6 bor (V8 band 18446744073709551615 bsl V5),
+                        V10 = V5 + 64,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 0, 64, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_6(A3, A4) ->
     {V1, V2} =
         case A4 > 32 of
@@ -41468,33 +31444,20 @@ f_shift_lanes_6(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 4294967295,
+                        V8 = V7 bsl V2,
+                        V9 = V6 bor (V8 band 4294967295 bsl V5),
+                        V10 = V5 + 32,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 0, 32, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_shift_lanes_7(A3, A4) ->
     {V1, V2} =
         case A4 > 16 of
@@ -41503,341 +31466,331 @@ f_shift_lanes_7(A3, A4) ->
             false ->
                 {none, A4}
         end,
-    {S19, V20, V21, V22, V23, V24, V25, V26} =
-        fun W3(S4, V5, V6, V7, V8, V9, V10, V11) ->
-                case V7 < 128 of
+    {S11, V12, V13} =
+        fun W3(S4, V5, V6) ->
+                case V5 < 128 of
                     true ->
-                        V12 = (V11 bsr V7) band (1 bsl V9 - 1),
-                        {V15, V16} =
-                            case V8 =:= 0 of
-                                true ->
-                                    {S4, V12 bsl V5};
-                                false ->
-                                    {V13, V14} =
-                                        case V8 =:= 1 of
-                                            true ->
-                                                {S4, V12 bsr V5};
-                                            false ->
-                                                {S4, sext(V12, V9) bsr V5}
-                                        end,
-                                    {V13, V14}
-                            end,
-                        V17 = V10 bor (V16 band (1 bsl V9 - 1) bsl V7),
-                        V18 = V7 + V9,
-                        W3(V15, V5, V6, V18, V8, V9, V17, V11);
+                        V7 = (A3 bsr V5) band 65535,
+                        V8 = V7 bsl V2,
+                        V9 = V6 bor (V8 band 65535 bsl V5),
+                        V10 = V5 + 16,
+                        W3(S4, V10, V9);
                     false ->
-                        {S4, V5, V6, V7, V8, V9, V10, V11}
+                        {S4, V5, V6}
                 end
-        end(V1, V2, A4, 0, 0, 16, 0, A3),
-    V25.
+        end(V1, 0, 0),
+    V13.
 f_signs_0(A1) ->
-    {S9, V10, V11, V12, V13} =
-        fun W1(S2, V3, V4, V5, V6) ->
-                case V3 < 128 div V4 of
+    {S7, V8, V9} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 16 of
                     true ->
-                        V7 =
-                            V5 bor ((V6 bsr (V3 * V4 + V4 - 1)) band 1 bsl V3),
-                        V8 = V3 + 1,
-                        W1(S2, V8, V4, V7, V6);
+                        V5 = V4 bor ((A1 bsr (V3 * 8 + 8 - 1)) band 1 bsl V3),
+                        V6 = V3 + 1,
+                        W1(S2, V6, V5);
                     false ->
-                        {S2, V3, V4, V5, V6}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 8, 0, A1),
-    V12.
+        end(none, 0, 0),
+    V9.
 f_signs_1(A1) ->
-    {S9, V10, V11, V12, V13} =
-        fun W1(S2, V3, V4, V5, V6) ->
-                case V3 < 128 div V4 of
+    {S7, V8, V9} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 2 of
                     true ->
-                        V7 =
-                            V5 bor ((V6 bsr (V3 * V4 + V4 - 1)) band 1 bsl V3),
-                        V8 = V3 + 1,
-                        W1(S2, V8, V4, V7, V6);
+                        V5 =
+                            V4 bor ((A1 bsr (V3 * 64 + 64 - 1)) band 1 bsl V3),
+                        V6 = V3 + 1,
+                        W1(S2, V6, V5);
                     false ->
-                        {S2, V3, V4, V5, V6}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 64, 0, A1),
-    V12.
+        end(none, 0, 0),
+    V9.
 f_signs_2(A1) ->
-    {S9, V10, V11, V12, V13} =
-        fun W1(S2, V3, V4, V5, V6) ->
-                case V3 < 128 div V4 of
+    {S7, V8, V9} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 4 of
                     true ->
-                        V7 =
-                            V5 bor ((V6 bsr (V3 * V4 + V4 - 1)) band 1 bsl V3),
-                        V8 = V3 + 1,
-                        W1(S2, V8, V4, V7, V6);
+                        V5 =
+                            V4 bor ((A1 bsr (V3 * 32 + 32 - 1)) band 1 bsl V3),
+                        V6 = V3 + 1,
+                        W1(S2, V6, V5);
                     false ->
-                        {S2, V3, V4, V5, V6}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 32, 0, A1),
-    V12.
+        end(none, 0, 0),
+    V9.
 f_sqrt_lanes_0(A2) ->
-    {S11, V12, V13, V14, V15} =
-        fun W1(S2, V3, V4, V5, V6) ->
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
                 case V3 < 128 of
                     true ->
-                        V7 = (V6 bsr V3) band (1 bsl V4 - 1),
-                        V8 = isa_float:sqrt(x86, V4, V7),
-                        V9 = V5 bor (V8 bsl V3),
-                        V10 = V3 + V4,
-                        W1(S2, V10, V4, V9, V6);
+                        V5 = (A2 bsr V3) band 18446744073709551615,
+                        V6 = isa_float:sqrt(x86, 64, V5),
+                        V7 = V4 bor (V6 bsl V3),
+                        V8 = V3 + 64,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 64, 0, A2),
-    V14.
+        end(none, 0, 0),
+    V11.
 f_sqrt_lanes_1(A2) ->
-    {S11, V12, V13, V14, V15} =
-        fun W1(S2, V3, V4, V5, V6) ->
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
                 case V3 < 128 of
                     true ->
-                        V7 = (V6 bsr V3) band (1 bsl V4 - 1),
-                        V8 = isa_float:sqrt(x86, V4, V7),
-                        V9 = V5 bor (V8 bsl V3),
-                        V10 = V3 + V4,
-                        W1(S2, V10, V4, V9, V6);
+                        V5 = (A2 bsr V3) band 4294967295,
+                        V6 = isa_float:sqrt(x86, 32, V5),
+                        V7 = V4 bor (V6 bsl V3),
+                        V8 = V3 + 32,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 32, 0, A2),
-    V14.
+        end(none, 0, 0),
+    V11.
 f_to_int_lanes_0(A2) ->
-    {S12, V13, V14, V15, V16, V17} =
-        fun W1(S2, V3, V4, V5, V6, V7) ->
-                case V3 < 128 div V4 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 2 of
                     true ->
-                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
-                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
-                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
-                        V11 = V3 + 1,
-                        W1(S2, V11, V4, V10, V6, V7);
+                        V5 = (A2 bsr V3 * 64) band 18446744073709551615,
+                        V6 = isa_float:to_int(x86, 64, V5, 0, 0, 32, 1),
+                        V7 = V4 bor (V6 band 4294967295 bsl V3 * 32),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 64, 0, 0, A2),
-    V15.
+        end(none, 0, 0),
+    V11.
 f_to_int_lanes_1(A2) ->
-    {S12, V13, V14, V15, V16, V17} =
-        fun W1(S2, V3, V4, V5, V6, V7) ->
-                case V3 < 128 div V4 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 2 of
                     true ->
-                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
-                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
-                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
-                        V11 = V3 + 1,
-                        W1(S2, V11, V4, V10, V6, V7);
+                        V5 = (A2 bsr V3 * 64) band 18446744073709551615,
+                        V6 = isa_float:to_int(x86, 64, V5, 0, 3, 32, 1),
+                        V7 = V4 bor (V6 band 4294967295 bsl V3 * 32),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 64, 0, 3, A2),
-    V15.
+        end(none, 0, 0),
+    V11.
 f_to_int_lanes_2(A2) ->
-    {S12, V13, V14, V15, V16, V17} =
-        fun W1(S2, V3, V4, V5, V6, V7) ->
-                case V3 < 128 div V4 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 4 of
                     true ->
-                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
-                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
-                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
-                        V11 = V3 + 1,
-                        W1(S2, V11, V4, V10, V6, V7);
+                        V5 = (A2 bsr V3 * 32) band 4294967295,
+                        V6 = isa_float:to_int(x86, 32, V5, 0, 3, 32, 1),
+                        V7 = V4 bor (V6 band 4294967295 bsl V3 * 32),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 32, 0, 3, A2),
-    V15.
+        end(none, 0, 0),
+    V11.
 f_to_int_lanes_3(A2) ->
-    {S12, V13, V14, V15, V16, V17} =
-        fun W1(S2, V3, V4, V5, V6, V7) ->
-                case V3 < 128 div V4 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 4 of
                     true ->
-                        V8 = (V7 bsr V3 * V4) band (1 bsl V4 - 1),
-                        V9 = isa_float:to_int(x86, V4, V8, 0, V6, 32, 1),
-                        V10 = V5 bor (V9 band 4294967295 bsl V3 * 32),
-                        V11 = V3 + 1,
-                        W1(S2, V11, V4, V10, V6, V7);
+                        V5 = (A2 bsr V3 * 32) band 4294967295,
+                        V6 = isa_float:to_int(x86, 32, V5, 0, 0, 32, 1),
+                        V7 = V4 bor (V6 band 4294967295 bsl V3 * 32),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 32, 0, 0, A2),
-    V15.
+        end(none, 0, 0),
+    V11.
 f_unpack_0(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 1 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 1 + V3,
+                        V6 = 1 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 64) band 18446744073709551615
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 64) band 18446744073709551615
+                              bsl
+                              64)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 64),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 1, 64, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_1(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 2 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 2 + V3,
+                        V6 = 2 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 32) band 4294967295
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 32) band 4294967295 bsl 32)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 32),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 1, 32, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_2(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 4 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 4 + V3,
+                        V6 = 4 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 16) band 65535
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 16) band 65535 bsl 16)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 16),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 1, 16, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_3(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 8 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 8 + V3,
+                        V6 = 8 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 8) band 255
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 8) band 255 bsl 8)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 8),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 1, 8, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_4(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 1 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 0 + V3,
+                        V6 = 0 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 64) band 18446744073709551615
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 64) band 18446744073709551615
+                              bsl
+                              64)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 64),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 0, 64, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_5(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 2 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 0 + V3,
+                        V6 = 0 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 32) band 4294967295
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 32) band 4294967295 bsl 32)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 32),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 0, 32, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_6(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 4 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 0 + V3,
+                        V6 = 0 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 16) band 65535
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 16) band 65535 bsl 16)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 16),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 0, 16, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 f_unpack_7(A3, A4) ->
-    {S13, V14, V15, V16, V17, V18, V19} =
-        fun W1(S2, V3, V4, V5, V6, V7, V8) ->
-                case V3 < 64 div V5 of
+    {S9, V10, V11} =
+        fun W1(S2, V3, V4) ->
+                case V3 < 8 of
                     true ->
-                        V9 = V4 * (64 div V5) + V3,
-                        V10 = V4 * (64 div V5) + V3,
-                        V11 =
-                            V6
+                        V5 = 0 + V3,
+                        V6 = 0 + V3,
+                        V7 =
+                            V4
                             bor
-                            ((V7 bsr V9 * V5) band (1 bsl V5 - 1)
+                            ((A3 bsr V5 * 8) band 255
                              bor
-                             ((V8 bsr V10 * V5) band (1 bsl V5 - 1) bsl V5)
+                             ((A4 bsr V6 * 8) band 255 bsl 8)
                              bsl
-                             2 * V3 * V5),
-                        V12 = V3 + 1,
-                        W1(S2, V12, V4, V5, V11, V7, V8);
+                             2 * V3 * 8),
+                        V8 = V3 + 1,
+                        W1(S2, V8, V7);
                     false ->
-                        {S2, V3, V4, V5, V6, V7, V8}
+                        {S2, V3, V4}
                 end
-        end(none, 0, 0, 8, 0, A3, A4),
-    V17.
+        end(none, 0, 0),
+    V11.
 rd8(A0, S) ->
     A = A0 band 18446744073709551615,
     case S#s.bus of

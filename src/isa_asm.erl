@@ -37,6 +37,7 @@
 
 -include("../include/isa.hrl").
 
+-export_type([result/0]).
 -type result() :: {ok, #{ code => [{integer(),binary()}],
 			  symbols => #{ string() => integer() } }} |
 		  {error, {Line::integer(), Reason::term()}}.
@@ -336,6 +337,12 @@ match([{arg,V}|Template], Ts, Info) ->
 %% (ix-5) is (ix+-5)
 match([$+,{arg,V}|Template], [$-|_]=Ts, Info) ->
     match([{arg,V}|Template], Ts, Info);
+%% a register that is always the same, with all its names
+match([{names,Names}|Template], Ts, Info) ->
+    first([case after_name(lower(Name), Ts) of
+	       false -> false;
+	       Rest -> match(Template, Rest, Info)
+	   end || Name <- Names] ++ [false]);
 match([{id,R}|Template], [{id,Id}|Ts], Info) ->
     case string:equal(R, Id, true) of
 	true -> match(Template, Ts, Info);
@@ -815,6 +822,7 @@ text({arg,Calc={calc,How,_,_}}, Vs, PC, Info) ->
 		Size -> hex(V, Size, Info)
 	    end
     end;
+text({names,[Name|_]}, Vs, PC, Info) -> [text(T, Vs, PC, Info) || T <- Name];
 text({id,Id}, _, _, _) -> Id;
 text({int,N}, _, _, _) -> integer_to_list(N);
 text(C, _, _, _) -> [C].

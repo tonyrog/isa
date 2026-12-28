@@ -44,7 +44,7 @@ Terminals
     %% Keywords
     comment
     version revision machine endian wordsize addrsize little big
-    table mode macro opcode prefix pseudo alias const cpu flag
+    table mode macro function opcode prefix pseudo alias const cpu flag
     include extend override
     sem where expand fmt
     'if' 'else' 'when' 'switch' 'case' 'default' 'for' 'while' 'do' 'return'
@@ -253,6 +253,10 @@ when_stmt -> fmt '=' string ';' : {fmt,value('$3')}.
 %% Macro definitions
 %% ============================================================================
 
+macro_def -> function id '(' ')' '{' stmt_list '}' :
+    #macro{line=line('$1'), name=name('$2'), params=[], body='$6', function=true}.
+macro_def -> function id '(' params ')' '{' stmt_list '}' :
+    #macro{line=line('$1'), name=name('$2'), params='$4', body='$7', function=true}.
 macro_def -> macro id '(' ')' '{' stmt_list '}' :
     #macro{line=line('$1'), name=name('$2'), params=[], body='$6'}.
 macro_def -> macro id '(' params ')' '{' stmt_list '}' :

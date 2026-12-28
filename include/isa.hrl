@@ -104,7 +104,8 @@
 	 line :: integer(),
 	 name :: string(),
 	 params :: [string()],
-	 body :: [stmt()]
+	 body :: [stmt()],
+	 function = false :: boolean()   %% one function in the simulator
 	}).
 
 -record(override_macro,

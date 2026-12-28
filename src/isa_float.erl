@@ -26,8 +26,9 @@
 -type style() :: x86 | arm | riscv.
 -type size() :: 16 | 32 | 64.
 -type bits() :: non_neg_integer().
-%% 0 to nearest, ties to even, 1 up, 2 down, 3 to zero, 4 to nearest, ties away
--type mode() :: 0..4.
+%% 0 to nearest, ties to even, 1 up, 2 down, 3 to zero, 4 to nearest, ties away,
+%% 5 to odd: the last bit is 1 when it is inexact
+-type mode() :: 0..5.
 -type with_flags() :: non_neg_integer().
 
 -define(INEXACT, 1).
@@ -326,7 +327,8 @@ cut(S, M, K, More, Mode) ->
 	     1 -> Inexact andalso S =:= 0;
 	     2 -> Inexact andalso S =:= 1;
 	     3 -> false;
-	     4 -> Rest >= Half
+	     4 -> Rest >= Half;
+	     5 -> Inexact andalso I band 1 =:= 0
 	 end,
     {if Up -> I + 1; true -> I end, if Inexact -> ?INEXACT; true -> 0 end}.
 
@@ -368,6 +370,7 @@ pack(Style, N, S, M, E, More, Mode) ->
 			  1 -> S =:= 1;
 			  2 -> S =:= 0;
 			  3 -> true;
+			  5 -> true;
 			  _ -> false
 		      end,
 	    {if Largest -> Inf - 1; true -> Inf end bor zero(N, S),

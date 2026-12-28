@@ -21,12 +21,14 @@
 
 cpu("riscv32") ->
     #{ isa => "riscv.isa", dis => riscv32_dis, asm => riscv32_asm,
-       as => "as -march=rv32imafd_zicsr_zifencei -mabi=ilp32",
-       head => [".option norelax",".option norvc"],
-       branch => "^(jal|b(?:eq|ne|lt|ge|ltu|geu)) (.*,)?(0x[0-9a-f]+|[0-9]+)$" };
+       as => "as -march=rv32imafdcv_zicsr_zifencei -mabi=ilp32",
+       head => [".option norelax"],
+       %% or addi can be c.addi
+       before => #{ 2 => ".option rvc; ", 4 => ".option norvc; " },
+       branch => "^(jal|c.j|c.jal|c.beqz|c.bnez|b(?:eq|ne|lt|ge|ltu|geu)) (.*,)?(0x[0-9a-f]+|[0-9]+)$" };
 cpu("riscv64") ->
     (cpu("riscv32"))#{ isa => "riscv64.isa", dis => riscv64_dis, asm => riscv64_asm,
-		       bits => 64, as => "as -march=rv64imafd_zicsr_zifencei -mabi=lp64" };
+		       bits => 64, as => "as -march=rv64imafdcv_zicsr_zifencei -mabi=lp64" };
 cpu("arm32") ->
     #{ isa => "arm32.isa", dis => arm32_dis, asm => arm32_asm,
        as => "as",
@@ -46,8 +48,7 @@ main([Name, Prefix, Tmp, Out]) ->
     errors(assemble(Insns, Cpu, Prefix, Base)),
     sh([Prefix,"objcopy -O binary -j .text ",Base,".o ",Base,".bin"]),
     {ok,Bin} = file:read_file(Base ++ ".bin"),
-    Theirs = [W || <<W:4/binary>> <= Bin],
-    length(Theirs) =:= length(Insns) orelse stop("not one word for each line"),
+    Theirs = split(Bin, [byte_size(W) || {W,_} <- Insns]),
     Differ = [{Text,Ours,W} || {{Ours,Text},W} <- lists:zip(Insns, Theirs),
 			       Ours =/= W],
     io:format("~s: ~w the same, ~w differ, ~w refused\n",
@@ -64,7 +65,14 @@ stop(Text) ->
     io:format(standard_error, "~s\n", [Text]),
     halt(1).
 
+hex(<<W:16/little>>) -> io_lib:format("~4.16.0b", [W]);
 hex(<<W:32/little>>) -> io_lib:format("~8.16.0b", [W]).
+
+split(Bin, [N|Ns]) when byte_size(Bin) >= N ->
+    <<W:N/binary,Rest/binary>> = Bin,
+    [W|split(Rest, Ns)];
+split(<<>>, []) -> [];
+split(_, _) -> stop("not the same size").
 
 %% [{Bytes,Text}], the text is for address 0
 words(_, _, N, Tries) when N =:= 0; Tries =:= 0 -> [];
@@ -72,7 +80,8 @@ words(Bits, Cpu=#{dis := Dis, asm := Asm}, N, Tries) ->
     W = lists:foldl(fun({fixed,V,Size,_}, A) -> (A bsl Size) bor V;
 		       ({var,_,Size,_}, A) -> (A bsl Size) bor value(Size)
 		    end, 0, Bits),
-    case Dis:decode(<<W:32/little>>) of
+    Size = lists:sum([element(3, B) || B <- Bits]),
+    case Dis:decode(<<W:Size/little>>) of
 	{Instr={_,Args},<<>>} ->
 	    case smallest_rotate(Args) of
 		true -> [{Asm:encode(Instr),Dis:format(Instr, 0)} |
@@ -106,9 +115,11 @@ rotate_right(V, N) -> ((V bsr N) bor (V bsl (32-N))) band 16#ffffffff.
 %% What the assembler says
 assemble(Insns, Cpu=#{as := As, head := Head, branch := Branch}, Prefix, Base) ->
     Bits = maps:get(bits, Cpu, 32),
+    Before = maps:get(before, Cpu, #{}),
     ok = file:write_file(Base ++ ".s",
-			 [[L,"\n"] || L <- Head ++ [relative(T, Branch, Bits) ||
-						       {_,T} <- Insns]]),
+			 [[L,"\n"] || L <- Head ++ [[maps:get(byte_size(W), Before, ""),
+						      relative(T, Branch, Bits)] ||
+							{W,T} <- Insns]]),
     Offset = length(Head),
     {Offset, os:cmd(lists:concat([Prefix,As," ",Base,".s -o ",Base,".o"]))}.
 
