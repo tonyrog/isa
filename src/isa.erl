@@ -47,7 +47,10 @@ included([D|Defs], Dir, Acc) -> included(Defs, Dir, [D|Acc]);
 included([], _, Acc) -> {ok,lists:reverse(Acc)}.
 
 -spec model([term()]) -> #isa{}.
-model(Defs) ->
+model(Defs0) ->
+    %% the size of a type can be a const: unsigned:XLEN. The last one is used,
+    %% also in what was included before it
+    Defs = sized(Defs0, maps:from_list([{N,E} || #const{name=N,expr=E} <- Defs0])),
     I0 = computed(lists:foldl(fun def/2, #isa{}, Defs)),
     I = I0#isa { sizes = sizes(Defs) },
     {Insns,Skipped} =
@@ -65,6 +68,16 @@ model(Defs) ->
 	  end, {[],[]}, Defs),
     I#isa { insns = lists:reverse(Insns),
 	    skipped = I#isa.skipped ++ lists:reverse(Skipped) }.
+
+sized({Sign,{const,Name}}, Consts) when Sign =:= signed; Sign =:= unsigned ->
+    case Consts of
+	#{ Name := E } -> {Sign,isa_sem:eval(E, #{})};
+	_ -> error({undefined_const,Name})
+    end;
+sized(T, Consts) when is_tuple(T) ->
+    list_to_tuple(sized(tuple_to_list(T), Consts));
+sized([H|T], Consts) -> [sized(H, Consts)|sized(T, Consts)];
+sized(X, _) -> X.
 
 def({machine,_,Name}, I) -> I#isa { machine = Name };
 def({endian,_,Endian}, I) -> I#isa { endian = Endian };
@@ -209,7 +222,8 @@ swap(Code, I) ->
 %%
 
 insns(#opcode{line=Line,pattern=Pattern,constraint=Constraint,body=Body}, I) ->
-    Wheres = [Constraint || Constraint =/= []] ++ [E || {where,_,E} <- Body],
+    Wheres = [expand(E, I) || E <- [Constraint || Constraint =/= []] ++
+				  [E || {where,_,E} <- Body]],
     X0 = #insn { line = Line,
 		 stmts = [S || S <- Body, element(1,S) =:= local orelse
 				   element(1,S) =:= operand andalso

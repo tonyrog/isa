@@ -49,7 +49,7 @@ static NI double loga(double x)   /* Newton */
 }
 
 /* 64-bit integers: gcc uses the x87 for them in 32 bits */
-#ifdef __i386__
+#if defined(__i386__) || defined(__riscv) && __riscv_xlen == 32
 static NI u64 to_int(double x) { u32 h = x / 4294967296.0; return (u64) h << 32 | (u32) (x - h * 4294967296.0); }
 static NI double from_int(s64 a) { return (int) (a >> 32) * 4294967296.0 + (u32) a; }
 #else
@@ -214,7 +214,9 @@ int main(void)
     return 0;
 }
 #ifndef NATIVE
-#ifdef __aarch64__
+#ifdef __riscv
+__asm__(".section .init\n.globl _start\n_start: li sp,0x70000\n call main\n1: j 1b\n");
+#elif defined(__aarch64__)
 __asm__(".section .init\n.globl _start\n_start: mov sp,#0x70000\n bl main\n1: b 1b\n");
 #else
 __asm__(".section .init\n.globl _start\n_start: mov $0x70000,%esp\n call main\n1: jmp 1b\n");

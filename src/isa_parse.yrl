@@ -40,7 +40,7 @@ Nonterminals
     .
 
 Terminals
-    mode_ref
+    mode_ref type_const
     %% Keywords
     comment
     version revision machine endian wordsize addrsize little big
@@ -443,6 +443,8 @@ type -> u32 : {unsigned,32}.
 type -> u64 : {unsigned,64}.
 type -> unsigned ':' dec : {unsigned,'$3'}.
 type -> signed ':' dec : {signed,'$3'}.
+%% a const, see isa:model/1
+type -> type_const : {element(1,value('$1')),{const,element(2,value('$1'))}}.
     
 %% ============================================================================
 %% Prefix definitions

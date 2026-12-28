@@ -21,9 +21,12 @@
 
 cpu("riscv32") ->
     #{ isa => "riscv.isa", dis => riscv32_dis, asm => riscv32_asm,
-       as => "as -march=rv32ima_zicsr_zifencei -mabi=ilp32",
+       as => "as -march=rv32imafd_zicsr_zifencei -mabi=ilp32",
        head => [".option norelax",".option norvc"],
        branch => "^(jal|b(?:eq|ne|lt|ge|ltu|geu)) (.*,)?(0x[0-9a-f]+|[0-9]+)$" };
+cpu("riscv64") ->
+    (cpu("riscv32"))#{ isa => "riscv64.isa", dis => riscv64_dis, asm => riscv64_asm,
+		       bits => 64, as => "as -march=rv64imafd_zicsr_zifencei -mabi=lp64" };
 cpu("arm32") ->
     #{ isa => "arm32.isa", dis => arm32_dis, asm => arm32_asm,
        as => "as",
@@ -55,7 +58,7 @@ main([Name, Prefix, Tmp, Out]) ->
     Differ =:= [] orelse stop([Out," is not written"]),
     ok = file:write_file(Out, [[hex(W),"\t",Text,"\n"] || {W,Text} <- Insns]);
 main(_) ->
-    stop("usage: binutils.escript riscv32|arm32 Prefix TmpDir ListFile").
+    stop("usage: binutils.escript riscv32|riscv64|arm32 Prefix TmpDir ListFile").
 
 stop(Text) ->
     io:format(standard_error, "~s\n", [Text]),
@@ -101,9 +104,10 @@ smallest_rotate(Args) ->
 rotate_right(V, N) -> ((V bsr N) bor (V bsl (32-N))) band 16#ffffffff.
 
 %% What the assembler says
-assemble(Insns, #{as := As, head := Head, branch := Branch}, Prefix, Base) ->
+assemble(Insns, Cpu=#{as := As, head := Head, branch := Branch}, Prefix, Base) ->
+    Bits = maps:get(bits, Cpu, 32),
     ok = file:write_file(Base ++ ".s",
-			 [[L,"\n"] || L <- Head ++ [relative(T, Branch) ||
+			 [[L,"\n"] || L <- Head ++ [relative(T, Branch, Bits) ||
 						       {_,T} <- Insns]]),
     Offset = length(Head),
     {Offset, os:cmd(lists:concat([Prefix,As," ",Base,".s -o ",Base,".o"]))}.
@@ -122,10 +126,10 @@ errors({_, Said}) ->
     end.
 
 %% A target is an address as if the instruction is at 0
-relative(Text, Branch) ->
+relative(Text, Branch, Bits) ->
     case re:run(Text, Branch, [{capture,[1,2,3],list}]) of
 	{match,[Name,Regs,To]} ->
-	    <<Offset:32/signed>> = <<(address(To)):32>>,
+	    <<Offset:Bits/signed>> = <<(address(To)):Bits>>,
 	    io_lib:format("~s ~s.+(~w)", [Name,Regs,Offset]);
 	nomatch -> Text
     end.

@@ -281,6 +281,8 @@ expand(L, [{_,Params,Cond,Body}|Pseudos], Args, A, Syms) ->
 %% An expression in a pseudo instruction
 tokens({id,Name}, Ps) -> maps:get(Name, Ps, [{id,Name}]);
 tokens({num,N,_,_}, _) -> [{int,N}];
+tokens(E=#call{func={id,"sext"}}, Ps) -> [{calc,E,Ps}];
+%% 4(sp) looks the same
 tokens(#call{func=F,args=As}, Ps) ->
     tokens(F, Ps) ++ [$(] ++
 	lists:append(lists:join([$,], [tokens(A, Ps) || A <- As])) ++ [$)];

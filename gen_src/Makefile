@@ -8,7 +8,7 @@ ERL_SOURCES=$(wildcard *.erl)
 ERL_OBJECTS=$(ERL_SOURCES:%.erl=../ebin/%.beam)
 
 # Descriptions in ../priv/v1
-ISA=6502 6800 z80 riscv arm32 arm64 x86_16 x86_32 x86_64
+ISA=6502 6800 z80 riscv riscv64 arm32 arm64 x86_16 x86_32 x86_64
 
 all: $(ERL_OBJECTS)
 

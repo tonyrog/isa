@@ -15,7 +15,7 @@
 -include_lib("eunit/include/eunit.hrl").
 
 %% for priv/test/x86.escript
--export([run/2, same/3, changed/2, start/1, less/4]).
+-export([numbers/1,run/2, same/3, changed/2, start/1, less/4]).
 %% the bus in run/2
 -export([read/3, write/3]).
 
@@ -31,6 +31,7 @@ lines(Name) ->
 binutils_test_() ->
     [{atom_to_list(Asm), {timeout, 60, fun() -> binutils(Dis, Asm, List) end}} ||
 	{Dis,Asm,List} <- [{riscv32_dis,riscv32_asm,"riscv32.lst"},
+			   {riscv64_dis,riscv64_asm,"riscv64.lst"},
 			   {arm32_dis,arm32_asm,"arm32.lst"}]].
 
 binutils(Dis, Asm, List) ->
@@ -48,6 +49,8 @@ program_test_() ->
     [{File, {timeout, 60, fun() -> program(Sim, File, "prog.out", 200000) end}} ||
 	{Sim,File} <- [{riscv32_sim,"riscv32-O0.bin"},
 		       {riscv32_sim,"riscv32-O2.bin"},
+		       {riscv64_sim,"riscv64-O0.bin"},
+		       {riscv64_sim,"riscv64-O2.bin"},
 		       {x86_32_sim,"x86_32-O0.bin"},
 		       {x86_32_sim,"x86_32-O2.bin"},
 		       {arm64_sim,"arm64-O0.bin"},
@@ -57,6 +60,23 @@ program_test_() ->
 		       {arm32_sim,"arm32-O0.bin"},
 		       {arm32_sim,"arm32-O2.bin"}]].
 
+%% The pseudo instruction li with numbers of all sizes
+riscv_li_test_() ->
+    [{atom_to_list(Asm), fun() -> [li(Asm, Sim, Bits, V) || V <- numbers(Bits)] end} ||
+	{Asm,Sim,Bits} <- [{riscv32_asm,riscv32_sim,32},{riscv64_asm,riscv64_sim,64}]].
+
+li(Asm, Sim, Bits, V) ->
+    {ok,#{code := Code}} = Asm:string(io_lib:format(" li a0,~w\n", [V])),
+    {ok,S} = Sim:run(lists:sum([byte_size(B) || {_,B} <- Code]) div 4,
+		     Sim:new(#{ load => Code })),
+    ?assertEqual({V,V band ((1 bsl Bits) - 1)}, {V,Sim:reg(x10, S)}).
+
+numbers(Bits) ->
+    lists:usort([S*((1 bsl N) + D) || N <- [0,7,8,11,12,19,20,31,32,39,40,43,44,51,52,62],
+				      N < Bits, D <- [-1,0,1,2048,-2048], S <- [1,-1],
+				      abs((1 bsl N) + D) < 1 bsl (Bits-1)])
+	++ [-(1 bsl (Bits-1)),(1 bsl (Bits-1)) - 1].
+
 %% floating point and vectors
 float_test_() ->
     [{File, {timeout, 60, fun() -> program(Sim, File, "float.out", 1000000) end}} ||
@@ -64,7 +84,11 @@ float_test_() ->
 		       {x86_64_sim,"float_x86_64-O0.bin"},
 		       {x86_64_sim,"float_x86_64-O3.bin"},
 		       {arm64_sim,"float_arm64-O0.bin"},
-		       {arm64_sim,"float_arm64-O3.bin"}]].
+		       {arm64_sim,"float_arm64-O3.bin"},
+		       {riscv32_sim,"float_riscv32-O0.bin"},
+		       {riscv32_sim,"float_riscv32-O2.bin"},
+		       {riscv64_sim,"float_riscv64-O0.bin"},
+		       {riscv64_sim,"float_riscv64-O2.bin"}]].
 
 program(Sim, File, Output, Steps) ->
     {ok,Bin} = file:read_file(file(File)),
@@ -113,7 +137,8 @@ x86_processor_test_() ->
 			 Sim = run(Cpu, {binary:decode_hex(Hex),Regs,Flags}),
 			 ?assert(same(Regs, Sim, Want), {Hex,Regs,Flags,Sim,Want})
 		     end || {Hex,Regs,Flags,Want} <- Tests]
-	    end}} || Cpu <- ["x86_16","x86_32","x86_64","arm64"]].
+	    end}} || Cpu <- ["x86_16","x86_32","x86_64","arm64",
+				   "riscv64","riscv32"]].
 
 %% One instruction, with the memory as in priv/test/x86_step.c:
 %% {Regs,Flags,PC,[{Address,Value}],Wraps}, {trap,N}, or outside when it uses
@@ -126,11 +151,13 @@ run(Cpu, {Code,Regs,Flags}) ->
 			 #{ pc => start(32) }};
 	    "x86_64" -> {x86_64_sim,[rax,rcx,rdx,rbx,rsp,rbp,rsi,rdi,r8,r9,r10,r11,
 				     r12,r13,r14,r15|vectors("xmm", 16)],rflags,#{ pc => start(64) }};
-	    "arm64" -> {arm64_sim,arm64_regs(),nzcv,#{ pc => start(arm64) }}
+	    "arm64" -> {arm64_sim,arm64_regs(),nzcv,#{ pc => start(arm64) }};
+	    "riscv64" -> {riscv64_sim,riscv_regs(),fcsr,#{ pc => start(arm64) }};
+	    "riscv32" -> {riscv32_sim,riscv_regs(),fcsr,#{ pc => start(arm64) }}
 	end,
     %% the vector registers are only there in some of the tests
     Names = lists:sublist(All, length(Regs)),
-    S = Sim:new(#{ load => [{case Cpu of "arm64" -> start(arm64); _ -> 16#20000 end,Code}],
+    S = Sim:new(#{ load => [{maps:get(pc, More, 16#20000),Code}],
 		   bus => {?MODULE,#{ used => [], written => #{} }},
 		   regs => maps:merge(More, maps:from_list(
 					      [{F,Flags}|lists:zip(Names, Regs)])) }),
@@ -156,6 +183,8 @@ vectors(Name, N) -> [list_to_atom(Name++integer_to_list(K)) || K <- lists:seq(0,
 
 arm64_regs() ->
     [list_to_atom("x"++integer_to_list(N)) || N <- lists:seq(0, 30)] ++ [sp|vectors("v", 32)].
+
+riscv_regs() -> tl(vectors("x", 32)) ++ vectors("f", 32).
 
 start(16) -> 0;
 start(arm64) -> 16#28000;

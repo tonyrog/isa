@@ -38,7 +38,13 @@
 		  {"fmin",3} => "min", {"fmax",3} => "max",
 		  {"fminnm",3} => "minnm", {"fmaxnm",3} => "maxnm",
 		  {"fconvert",3} => "convert", {"from_int",3} => "from_int",
-		  {"to_int",6} => "to_int", {"fround",3} => "round" }).
+		  {"to_int",6} => "to_int", {"fround",3} => "round",
+		  %% with rounding, and with flags above the result
+		  {"fadd",4} => "add", {"fsub",4} => "sub", {"fmul",4} => "mul",
+		  {"fdiv",4} => "divide", {"fsqrt",3} => "sqrt", {"fma",5} => "fma",
+		  {"fminnm",4} => "minnm", {"fmaxnm",4} => "maxnm",
+		  {"fcompare",4} => "compare", {"fconvert",4} => "convert",
+		  {"from_int",4} => "from_int", {"to_int_flags",6} => "to_int_flags" }).
 
 %% values are Erlang code
 -type code() :: iodata().
@@ -695,7 +701,7 @@ call(#call{line=Line,func={id,Name},args=Args}, Env=#env{isa=I}) ->
 	_ when is_map_key({Name,length(Cs)}, ?FLOAT) ->
 	    #{ {Name,length(Cs)} := F } = ?FLOAT,
 	    case maps:get("float", I#isa.options, none) of
-		Style when Style =:= "x86"; Style =:= "arm" ->
+		Style when Style =:= "x86"; Style =:= "arm"; Style =:= "riscv" ->
 		    {P, V} = bind(["isa_float:",F,"(",
 				   lists:join(",", [Style|Cs]),")"]),
 		    {[Ps,P], V, Env1};

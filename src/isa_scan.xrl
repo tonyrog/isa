@@ -111,6 +111,11 @@ sp           : {token, {sp, TokenLine}}.
     Name = lists:sublist(TokenChars, 2, TokenLen - 1),
     {token, {modifier, TokenLine, Name}}.
 
+%% a type with a const as size
+unsigned:{L}({L}|{D})* :
+	{token, {type_const, TokenLine, {unsigned, lists:nthtail(9, TokenChars)}}}.
+signed:{L}({L}|{D})* :
+	{token, {type_const, TokenLine, {signed, lists:nthtail(7, TokenChars)}}}.
 {L}({L}|{D})*:{L}({L}|{D})* :
     %% m:operand, without spaces. With spaces it is as in a ? b : c
     [Inst,Name] = string:split(TokenChars, ":"),

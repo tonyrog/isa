@@ -3,7 +3,7 @@
 #
 #   make lists       *.lst, compared with the GNU assembler
 #   make processor   *.cpu, x86 compared with the processor in this computer,
-#                    on Linux
+#                    on Linux. arm64 and riscv with qemu
 #   make programs    *.bin and prog.out from prog.c
 #
 # Build ../../src first. Tools that are not in the path:
@@ -15,11 +15,13 @@ AARCH64=aarch64-linux-gnu-
 # arm64 needs a processor: this, or nothing on a computer that is one. One
 # without SVE, that has the vector registers in another place
 QEMU=qemu-aarch64 -cpu cortex-a57
+# and this for RISC-V
+QEMU_RISCV=qemu-
 CLANG=clang
 LLVM_OBJCOPY=llvm-objcopy-18
 TMP=/tmp/isa_test
 X86=x86_16 x86_32 x86_64
-# instructions of each kind to try, 2 of them are saved, and where to start
+# instructions of each kind to try, 2 of them (riscv 5) are saved, and where to start
 N=40
 SEED=1
 
@@ -29,11 +31,17 @@ X86FLAGS=-mgeneral-regs-only -fno-pic -no-pie -fno-stack-protector \
 	-Wl,--no-warn-rwx-segments,--build-id=none
 A64FLAGS=--target=aarch64-none-elf -ffreestanding -fno-builtin -fno-pic \
 	-nostdlib -fuse-ld=lld
-PROGRAMS=riscv32-O0.bin riscv32-O2.bin arm32-O0.bin arm32-O2.bin \
+RVFLAGS=-mno-relax -ffreestanding -fno-builtin -fno-pic
+# d after the abi: with floating point registers
+RV32=-mcmodel=medany --target=riscv32-none-elf -mabi=ilp32
+RV64=-mcmodel=medany --target=riscv64-none-elf -mabi=lp64
+PROGRAMS=riscv32-O0.bin riscv32-O2.bin riscv64-O0.bin riscv64-O2.bin arm32-O0.bin arm32-O2.bin \
 	x86_32-O0.bin x86_32-O2.bin x86_64-O0.bin x86_64-O2.bin \
 	arm64-O0.bin arm64-O2.bin
 FLOATS=float_x86_32-O2.bin float_x86_64-O0.bin float_x86_64-O3.bin \
-	float_arm64-O0.bin float_arm64-O3.bin
+	float_arm64-O0.bin float_arm64-O3.bin \
+	float_riscv32-O0.bin float_riscv32-O2.bin \
+	float_riscv64-O0.bin float_riscv64-O2.bin
 
 .PHONY: all lists programs processor
 
@@ -41,13 +49,21 @@ all: lists programs processor
 
 lists: $(X86:%=as-%) | $(TMP)
 	escript binutils.escript riscv32 $(RISCV) $(TMP) riscv32.lst
+	escript binutils.escript riscv64 $(RISCV) $(TMP) riscv64.lst
 	escript binutils.escript arm32 $(ARM) $(TMP) arm32.lst
 	escript arm64.escript as $(TMP) $(AARCH64) arm64.lst $(SEED)
 
 as-%: | $(TMP)
 	escript x86.escript as $* $(TMP) $*.lst $(SEED)
 
-processor: $(X86:%=cpu-%) cpu-arm64
+processor: $(X86:%=cpu-%) cpu-arm64 cpu-riscv32 cpu-riscv64
+
+cpu-riscv32 cpu-riscv64: cpu-riscv%: $(TMP)/riscv%_step
+	escript riscv.escript riscv$* $(TMP) "$(QEMU_RISCV)riscv$*" riscv$*.cpu $(N) $(SEED)
+
+$(TMP)/riscv32_step $(TMP)/riscv64_step: $(TMP)/riscv%_step: riscv_step.c | $(TMP)
+	$(CLANG) $(RV$*) -march=rv$*ima_zifencei $(RVFLAGS) -O2 -c $< -o $@.o
+	$(RISCV)ld -m elf$*lriscv -Ttext=0x1000000 $@.o -o $@
 
 cpu-arm64: $(TMP)/arm64_step
 	escript arm64.escript cpu $(TMP) "$(QEMU)" arm64.cpu $(N) $(SEED)
@@ -67,6 +83,11 @@ riscv32-%.bin: prog.c prog.ld | $(TMP)
 	$(CLANG) --target=riscv32 -march=rv32ima -mabi=ilp32 -mno-relax -$* $(CFLAGS) -c prog.c -o $(TMP)/riscv32-$*.o
 	$(RISCV)ld -m elf32lriscv --no-warn-rwx-segments -T prog.ld $(TMP)/riscv32-$*.o -o $(TMP)/riscv32-$*.elf
 	$(RISCV)objcopy -O binary $(TMP)/riscv32-$*.elf $@
+
+riscv64-%.bin: prog.c prog.ld | $(TMP)
+	$(CLANG) $(RV64) -march=rv64ima $(RVFLAGS) -$* $(CFLAGS) -c prog.c -o $(TMP)/riscv64-$*.o
+	$(RISCV)ld -m elf64lriscv --no-warn-rwx-segments -T prog.ld $(TMP)/riscv64-$*.o -o $(TMP)/riscv64-$*.elf
+	$(RISCV)objcopy -O binary $(TMP)/riscv64-$*.elf $@
 
 arm32-%.bin: prog.c prog.ld | $(TMP)
 	$(ARM)gcc -march=armv5te -marm -$* $(CFLAGS) -nostdlib -Wl,--no-warn-rwx-segments,-T,prog.ld prog.c -lgcc -o $(TMP)/arm32-$*.elf
@@ -99,6 +120,16 @@ float_x86_64-%.bin: float.c prog.ld | $(TMP)
 float_arm64-%.bin: float.c prog.ld | $(TMP)
 	$(CLANG) $(A64FLAGS) -$* $(FLOATFLAGS) -Wl,-T,prog.ld float.c -o $(TMP)/float_arm64-$*.elf
 	$(LLVM_OBJCOPY) -O binary $(TMP)/float_arm64-$*.elf $@
+
+float_riscv32-%.bin: float.c prog.ld | $(TMP)
+	$(CLANG) $(RV32)d -march=rv32imafd $(RVFLAGS) -$* $(FLOATFLAGS) -c float.c -o $(TMP)/float_riscv32-$*.o
+	$(RISCV)ld -m elf32lriscv --no-warn-rwx-segments -T prog.ld $(TMP)/float_riscv32-$*.o -o $(TMP)/float_riscv32-$*.elf
+	$(RISCV)objcopy -O binary $(TMP)/float_riscv32-$*.elf $@
+
+float_riscv64-%.bin: float.c prog.ld | $(TMP)
+	$(CLANG) $(RV64)d -march=rv64imafd $(RVFLAGS) -$* $(FLOATFLAGS) -c float.c -o $(TMP)/float_riscv64-$*.o
+	$(RISCV)ld -m elf64lriscv --no-warn-rwx-segments -T prog.ld $(TMP)/float_riscv64-$*.o -o $(TMP)/float_riscv64-$*.elf
+	$(RISCV)objcopy -O binary $(TMP)/float_riscv64-$*.elf $@
 
 float.out: float.c | $(TMP)
 	$(CC) -DNATIVE -O1 $(FLOATFLAGS) float.c -o $(TMP)/float

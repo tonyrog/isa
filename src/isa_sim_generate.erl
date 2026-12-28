@@ -25,15 +25,20 @@ flex(I) ->
     Mod = isa:module(I, "_sim"),
     isa_sem:start(),
     {Exec, Skipped} = isa_flex_generate:sim(I),
-    source(Mod, I, Skipped, [head(Mod, I, 0), Exec, isa_sem:functions(), memory(I)]).
+    source(Mod, I, Skipped, [head(Mod, I, 0, true), Exec, isa_sem:functions(),
+			     memory(I, [16,32,64,128])]).
 
 plain(I) ->
     Mod = isa:module(I, "_sim"),
     isa_sem:start(),
     {Clauses, Skipped} = clauses(I),
     Size = lists:max([8] ++ [Bits || #insn{size=Bits} <- I#isa.insns]) div 8,
-    source(Mod, I, Skipped, [head(Mod, I, Size), exec(Clauses),
-			     isa_sem:functions(), memory(I)]).
+    %% only what is used
+    Uses = fun(Text) -> string:find(unicode:characters_to_list(
+				      [F || {_,F} <- Clauses]), Text) =/= nomatch end,
+    Wide = [64 || Uses("rd64(") orelse Uses("wr64(")],
+    source(Mod, I, Skipped, [head(Mod, I, Size, Uses("trap(")), exec(Clauses),
+			     isa_sem:functions(), memory(I, [16,32|Wide])]).
 
 source(Mod, I, Skipped, Code) ->
     {Mod, unicode:characters_to_binary(
@@ -76,7 +81,7 @@ pc_bits(I) -> proplists:get_value("pc", I#isa.regs, I#isa.addrsize).
 
 mask(Bits) -> ["16#",integer_to_list((1 bsl Bits)-1,16)].
 
-head(Mod, I, Size) ->
+head(Mod, I, Size, Trap) ->
     Regs = [R || {R,_} <- I#isa.regs],
     Names = [[$',R,$'] || R <- Regs ++ lists:sort(maps:keys(I#isa.overlays))],
     PC = lists:member("pc", Regs),
@@ -98,10 +103,12 @@ head(Mod, I, Size) ->
      "maps:get(mem,Opts,#{}),maps:get(load,Opts,[])),"
      "maps:fold(fun(R,V,S)->set(R,V,S)end,"
      "#s{mem=Mem,bus=maps:get(bus,Opts,none)},maps:get(regs,Opts,#{})).\n",
-     [["step(S=#s{pc=PC})->"
+     [["step(S=#s{pc=PC})->", ["try " || Trap],
      "case exec(",isa:swap("code(PC,"++integer_to_list(Size)++",S)", I),",S#s{writes=[]})of "
      "{ok,S1}->{ok,S1#s{pc=S1#s.npc}};"
-     "illegal->{error,{illegal,PC,peek(PC,S)}}end.\n"] || not isa:flex(I)],
+     "illegal->{error,{illegal,PC,peek(PC,S)}}end",
+       ["\ncatch throw:{trap,N}->{error,{trap,N,PC}}end.\n"
+	"trap(N)->throw({trap,N})" || Trap],".\n"] || not isa:flex(I)],
      "run(0,S)->{ok,S};"
      "run(N,S)->case step(S)of {ok,S1}->run(N-1,S1);"
      "{error,Reason}->{error,Reason,S}end.\n"
@@ -180,7 +187,7 @@ set_bits(Reg, Hi, Lo) ->
 	     integer_to_list(Lo),"))bor((V band ",mask(Hi-Lo+1),")bsl ",
 	     integer_to_list(Lo),")}"].
 
-memory(I) ->
+memory(I, Sizes) ->
     Mask = mask(I#isa.addrsize),
     ["rd8(A0,S)->A=A0 band ",Mask,",case S#s.bus of "
      "none->{peek(A,S),S};"
@@ -191,7 +198,7 @@ memory(I) ->
      "none->poke(A,V,S1);"
      "{Mod,B}->case Mod:write(A,V,B)of "
      "memory->poke(A,V,S1);B1->S1#s{bus={Mod,B1}}end end.\n",
-     [wide(N, I#isa.endian) || N <- [16,32|[N || isa:flex(I), N <- [64,128]]]]].
+     [wide(N, I#isa.endian) || N <- Sizes]].
 
 wide(N, Endian) ->
     [T,H] = [integer_to_list(X) || X <- [N,N div 2]],

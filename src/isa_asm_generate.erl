@@ -59,17 +59,28 @@ info(I) ->
 
 pseudos(I) ->
     [{Name, [P || {var,P} <- Params],
-		    case C of undefined -> []; _ -> C end,
+		    Cond,
 		    case B of
 			{expand_single,N,Es} -> [{N,Es}];
 			{expand_multi,L} -> L
 		    end} ||
 		      #pseudo{name=Name,params=Params0,constraint=C,body=B}
 			  <- I#isa.pseudos,
+		      Cond <- condition(C, I),
 		      Params <- [case Params0 of
 				     undefined -> [];
 				     _ -> Params0
 				 end]].
+
+%% [] when it is known to be false, as XLEN == 32 in riscv64
+condition(C, _) when C =:= undefined; C =:= [] -> [[]];
+condition(C0, I) ->
+    C = isa:expand(C0, I),
+    try isa_sem:eval(C, #{}) of
+	0 -> [];
+	_ -> [[]]
+    catch throw:undefined -> [C]
+    end.
 
 tables(I) ->
     lists:append([[T || {_,{table,T}} <- Suffix] ++

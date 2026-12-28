@@ -840,6 +840,10 @@ same bytes, also for the opcodes that are included. `extend table`, `extend reg`
 and `extend cpu` add to what is there. An opcode with a `where` that can not
 be true, `where BITS < 64`, is dropped.
 
+A type can have a `const` as size, `unsigned:XLEN reg pc;`. It gets the last
+value, so a description that is included can be made wider: `riscv64.isa` is
+`riscv.isa` with `const XLEN = 64;` and what is only there in 64 bits.
+
 ### In sem, for machines like x86
 
 - `next` is the address of the next instruction.
@@ -864,11 +868,20 @@ without the floating point of the computer.
 | `to_int(n, a, fraction, mode, bits, signed)` | `a * 2^fraction` as an integer |
 
 `mode` is 0 to nearest or even, 1 up, 2 down, 3 to zero, 4 to nearest or away
-from zero. `float = "x86";` or `float = "arm";` in the header is needed: they
+from zero. `float = "x86";`, `"arm"` or `"riscv"` in the header is needed: they
 differ in which NaN the result is, and in `to_int` out of range.
 
-Not handled: other rounding modes for the calculations, flags for exceptions,
-flush to zero.
+With one more argument, the mode, the calculations are rounded that way and the
+result has the flags above the number, `flags << n | bits`: 1 inexact,
+2 underflow, 4 overflow, 8 division by zero, 16 invalid. This is
+`fadd fsub fmul fdiv(n, a, b, mode)`, `fsqrt(n, a, mode)`, `fma(n, a, b, c, mode)`,
+`fconvert(from, to, a, mode)`, `from_int(n, i, fraction, mode)`,
+`fminnm fmaxnm(n, a, b, mode)` (nothing to round), `fcompare(n, a, b, any)` where
+every NaN is invalid when `any` is 1, and
+`to_int_flags(n, a, fraction, mode, bits, signed)`. Only riscv uses them, and only
+its flags are compared with a processor.
+
+Not handled: flush to zero.
 
 ### Vectors
 
@@ -919,7 +932,8 @@ eunit:test(isa_cpu_tests).     %% the other machines
 
 `priv/test` has instructions with the bytes from the GNU assembler, and two C
 programs with the output they have on a PC: `prog.c`, and `float.c` with floating
-point and vectors for x86_32, x86_64 and arm64.
+point for x86_32, x86_64, arm64, riscv32 and riscv64, with vectors in the first
+three.
 
 ### Verification of x86 against a processor
 
@@ -928,6 +942,7 @@ processor in the computer with the trap flag (`x86_step.c`, Linux, in 16, 32 and
 64-bit mode) and compares registers, defined flags, memory and the address of
 the next instruction with the simulator. Two of each kind are saved in
 `priv/test/*.cpu` for `isa_cpu_tests`, that needs no x86 processor.
+`riscv.escript` and `arm64.escript` do the same with qemu.
 
     make -C priv/test processor N=100 SEED=7
     make -C priv/test lists                   # text and bytes, with GNU as

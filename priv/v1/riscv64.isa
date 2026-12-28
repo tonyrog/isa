@@ -1,0 +1,537 @@
+// -*- mode: c++ -*-
+// -*- tab-width: 2; -*-
+// ============================================================================
+// RISC-V Instruction Table, 64 bits
+// ============================================================================
+//
+// Everything in riscv.isa with 64 bits in the integer registers, and what is
+// only in RV64:
+// - load and store of 64 bits, and 32 bits without sign (ld, sd, lwu)
+// - calculation with the low 32 bits, where the result is sign extended (addw)
+// - shifts up to 63
+// - atomics with 64 bits
+// - conversion between 64-bit integers and floating point
+//
+// ============================================================================
+include "riscv.isa";
+
+version = 1;
+revision = "2026-12-28";
+machine = "riscv64";
+wordsize = 64;
+addrsize = 64;
+
+const XLEN = 64;
+
+// ============================================================================
+// LOAD AND STORE
+// ============================================================================
+// LD rd, offset(rs1)
+opcode <<imm_11_0:12, rs1:5, 0b011:3, rd:5, 0b0000011:7>> {
+  name ld;
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
+  sem {
+    write_reg(rd, mem64[read_reg(rs1) + offset]);
+  }
+}
+
+// LWU rd, offset(rs1) - Load Word Unsigned
+opcode <<imm_11_0:12, rs1:5, 0b110:3, rd:5, 0b0000011:7>> {
+  name lwu;
+  s32 offset = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$offset($gpr[rs1])";
+  sem {
+    write_reg(rd, mem32[read_reg(rs1) + offset]);
+  }
+}
+
+// SD rs2, offset(rs1)
+opcode <<imm_11_5:7, rs2:5, rs1:5, 0b011:3, imm_4_0:5, 0b0100011:7>> {
+  name sd;
+  s32 offset = sext(imm_11_5 << 5 | imm_4_0, 12);
+  fmt = "$gpr[rs2],$offset($gpr[rs1])";
+  sem {
+    mem64[read_reg(rs1) + offset] = read_reg(rs2);
+  }
+}
+
+// ============================================================================
+// SHIFTS
+// ============================================================================
+// SLLI rd, rs1, shamt
+opcode <<0b000000:6, shamt:6, rs1:5, 0b001:3, rd:5, 0b0010011:7>> {
+  name slli;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
+  sem {
+    write_reg(rd, read_reg(rs1) << shamt);
+  }
+}
+
+// SRLI rd, rs1, shamt
+opcode <<0b000000:6, shamt:6, rs1:5, 0b101:3, rd:5, 0b0010011:7>> {
+  name srli;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
+  sem {
+    write_reg(rd, read_reg(rs1) >> shamt);
+  }
+}
+
+// SRAI rd, rs1, shamt
+opcode <<0b010000:6, shamt:6, rs1:5, 0b101:3, rd:5, 0b0010011:7>> {
+  name srai;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
+  sem {
+    write_reg(rd, signed_reg(rs1) >> shamt);
+  }
+}
+
+// ============================================================================
+// 32 BITS
+// ============================================================================
+// The low 32 bits of a register, signed and unsigned
+macro signed_word(r) {
+  return sext(read_reg(r), 32);
+}
+
+macro word(r) {
+  return read_reg(r) & 0xFFFFFFFF;
+}
+
+macro write_word(r, val) {
+  write_reg(r, sext(val, 32));
+}
+
+// ADDIW rd, rs1, imm
+opcode <<imm_11_0:12, rs1:5, 0b000:3, rd:5, 0b0011011:7>> {
+  name addiw;
+  s32 imm = sext(imm_11_0, 12);
+  fmt = "$gpr[rd],$gpr[rs1],$imm";
+  sem {
+    write_word(rd, read_reg(rs1) + imm);
+  }
+}
+
+pseudo 'sext.w' rd,rs {
+  expand addiw rd, rs, 0
+}
+
+// SLLIW rd, rs1, shamt
+opcode <<0b0000000:7, shamt:5, rs1:5, 0b001:3, rd:5, 0b0011011:7>> {
+  name slliw;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
+  sem {
+    write_word(rd, word(rs1) << shamt);
+  }
+}
+
+// SRLIW rd, rs1, shamt
+opcode <<0b0000000:7, shamt:5, rs1:5, 0b101:3, rd:5, 0b0011011:7>> {
+  name srliw;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
+  sem {
+    write_word(rd, word(rs1) >> shamt);
+  }
+}
+
+// SRAIW rd, rs1, shamt
+opcode <<0b0100000:7, shamt:5, rs1:5, 0b101:3, rd:5, 0b0011011:7>> {
+  name sraiw;
+  fmt = "$gpr[rd],$gpr[rs1],$shamt";
+  sem {
+    write_word(rd, signed_word(rs1) >> shamt);
+  }
+}
+
+// ADDW rd, rs1, rs2
+opcode <<0b0000000:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0111011:7>> {
+  name addw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    write_word(rd, read_reg(rs1) + read_reg(rs2));
+  }
+}
+
+// SUBW rd, rs1, rs2
+opcode <<0b0100000:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0111011:7>> {
+  name subw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    write_word(rd, read_reg(rs1) - read_reg(rs2));
+  }
+}
+
+// SLLW rd, rs1, rs2
+opcode <<0b0000000:7, rs2:5, rs1:5, 0b001:3, rd:5, 0b0111011:7>> {
+  name sllw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    write_word(rd, word(rs1) << (read_reg(rs2) & 0x1F));
+  }
+}
+
+// SRLW rd, rs1, rs2
+opcode <<0b0000000:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0111011:7>> {
+  name srlw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    write_word(rd, word(rs1) >> (read_reg(rs2) & 0x1F));
+  }
+}
+
+// SRAW rd, rs1, rs2
+opcode <<0b0100000:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0111011:7>> {
+  name sraw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    write_word(rd, signed_word(rs1) >> (read_reg(rs2) & 0x1F));
+  }
+}
+
+// MULW rd, rs1, rs2
+opcode <<0b0000001:7, rs2:5, rs1:5, 0b000:3, rd:5, 0b0111011:7>> {
+  name mulw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    write_word(rd, read_reg(rs1) * read_reg(rs2));
+  }
+}
+
+pseudo negw rd,rs {
+  expand subw rd, x0, rs
+}
+
+// DIVW rd, rs1, rs2
+opcode <<0b0000001:7, rs2:5, rs1:5, 0b100:3, rd:5, 0b0111011:7>> {
+  name divw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    dividend = signed_word(rs1);
+    divisor = signed_word(rs2);
+    write_word(rd, divisor == 0 ? -1 : dividend / divisor);
+  }
+}
+
+// DIVUW rd, rs1, rs2
+opcode <<0b0000001:7, rs2:5, rs1:5, 0b101:3, rd:5, 0b0111011:7>> {
+  name divuw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    dividend = word(rs1);
+    divisor = word(rs2);
+    write_word(rd, divisor == 0 ? -1 : dividend / divisor);
+  }
+}
+
+// REMW rd, rs1, rs2
+opcode <<0b0000001:7, rs2:5, rs1:5, 0b110:3, rd:5, 0b0111011:7>> {
+  name remw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    dividend = signed_word(rs1);
+    divisor = signed_word(rs2);
+    write_word(rd, divisor == 0 ? dividend : dividend % divisor);
+  }
+}
+
+// REMUW rd, rs1, rs2
+opcode <<0b0000001:7, rs2:5, rs1:5, 0b111:3, rd:5, 0b0111011:7>> {
+  name remuw;
+  fmt = "$gpr[rd],$gpr[rs1],$gpr[rs2]";
+  sem {
+    dividend = word(rs1);
+    divisor = word(rs2);
+    write_word(rd, divisor == 0 ? dividend : dividend % divisor);
+  }
+}
+
+// ============================================================================
+// ATOMICS
+// ============================================================================
+// LR.D rd, (rs1) - Load Reserved Doubleword
+opcode <<0b00010:5, aqrl:2, 0b00000:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'lr.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    write_reg(rd, mem64[addr]);
+    reservation_set = addr;
+    reserved = 1;
+  }
+}
+
+// SC.D rd, rs2, (rs1) - Store Conditional Doubleword
+opcode <<0b00011:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'sc.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    if (reserved == 1 && reservation_set == addr) {
+      mem64[addr] = read_reg(rs2);
+      write_reg(rd, 0);
+      // success
+    } else {
+      write_reg(rd, 1);
+      // failure
+    }
+    reserved = 0;
+  }
+}
+
+// AMOSWAP.D rd, rs2, (rs1) - Atomic Swap
+opcode <<0b00001:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amoswap.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    mem64[addr] = read_reg(rs2);
+    write_reg(rd, old);
+  }
+}
+
+// AMOADD.D rd, rs2, (rs1) - Atomic Add
+opcode <<0b00000:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amoadd.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    mem64[addr] = (old + read_reg(rs2));
+    write_reg(rd, old);
+  }
+}
+
+// AMOXOR.D rd, rs2, (rs1) - Atomic XOR
+opcode <<0b00100:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amoxor.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    mem64[addr] = (old ^ read_reg(rs2));
+    write_reg(rd, old);
+  }
+}
+
+// AMOAND.D rd, rs2, (rs1) - Atomic AND
+opcode <<0b01100:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amoand.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    mem64[addr] = (old & read_reg(rs2));
+    write_reg(rd, old);
+  }
+}
+
+// AMOOR.D rd, rs2, (rs1) - Atomic OR
+opcode <<0b01000:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amoor.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    mem64[addr] = (old | read_reg(rs2));
+    write_reg(rd, old);
+  }
+}
+
+// AMOMIN.D rd, rs2, (rs1) - Atomic Min (signed)
+opcode <<0b10000:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amomin.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    new = sext(old, 64) < signed_reg(rs2) ? old : read_reg(rs2);
+    mem64[addr] = new;
+    write_reg(rd, old);
+  }
+}
+
+// AMOMAX.D rd, rs2, (rs1) - Atomic Max (signed)
+opcode <<0b10100:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amomax.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    new = sext(old, 64) > signed_reg(rs2) ? old : read_reg(rs2);
+    mem64[addr] = new;
+    write_reg(rd, old);
+  }
+}
+
+// AMOMINU.D rd, rs2, (rs1) - Atomic Min Unsigned
+opcode <<0b11000:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amominu.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    new = old < read_reg(rs2) ? old : read_reg(rs2);
+    mem64[addr] = new;
+    write_reg(rd, old);
+  }
+}
+
+// AMOMAXU.D rd, rs2, (rs1) - Atomic Max Unsigned
+opcode <<0b11100:5, aqrl:2, rs2:5, rs1:5, 0b011:3, rd:5, 0b0101111:7>> {
+  name 'amomaxu.d';
+  suffix aqrl[aqrl];
+  fmt = "$gpr[rd],$gpr[rs2],($gpr[rs1])";
+  sem {
+    addr = read_reg(rs1);
+    old = mem64[addr];
+    new = old > read_reg(rs2) ? old : read_reg(rs2);
+    mem64[addr] = new;
+    write_reg(rd, old);
+  }
+}
+
+// ============================================================================
+// FLOATING POINT
+// ============================================================================
+// FCVT.L.S - to an integer
+opcode <<0b1100000:7, 0b00010:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.l.s';
+  fmt = "$gpr[rd],$freg[rs1]$round";
+  sem {
+    result = to_int_flags(32, read_f32(rs1), 0, rounding_mode(round:mode_used), 64, 1);
+    set_flags(64, result);
+    write_reg(rd, result);
+  }
+}
+
+// FCVT.S.L - from an integer
+opcode <<0b1101000:7, 0b00010:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.s.l';
+  fmt = "$freg[rd],$gpr[rs1]$round";
+  sem {
+    result = from_int(32, signed_reg(rs1), 0, rounding_mode(round:mode_used));
+    set_flags(32, result);
+    write_f32(rd, result);
+  }
+}
+
+// FCVT.LU.S - to an integer
+opcode <<0b1100000:7, 0b00011:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.lu.s';
+  fmt = "$gpr[rd],$freg[rs1]$round";
+  sem {
+    result = to_int_flags(32, read_f32(rs1), 0, rounding_mode(round:mode_used), 64, 0);
+    set_flags(64, result);
+    write_reg(rd, result);
+  }
+}
+
+// FCVT.S.LU - from an integer
+opcode <<0b1101000:7, 0b00011:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.s.lu';
+  fmt = "$freg[rd],$gpr[rs1]$round";
+  sem {
+    result = from_int(32, read_reg(rs1), 0, rounding_mode(round:mode_used));
+    set_flags(32, result);
+    write_f32(rd, result);
+  }
+}
+
+// FCVT.L.D - to an integer
+opcode <<0b1100001:7, 0b00010:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.l.d';
+  fmt = "$gpr[rd],$freg[rs1]$round";
+  sem {
+    result = to_int_flags(64, read_f64(rs1), 0, rounding_mode(round:mode_used), 64, 1);
+    set_flags(64, result);
+    write_reg(rd, result);
+  }
+}
+
+// FCVT.D.L - from an integer
+opcode <<0b1101001:7, 0b00010:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.d.l';
+  fmt = "$freg[rd],$gpr[rs1]$round";
+  sem {
+    result = from_int(64, signed_reg(rs1), 0, rounding_mode(round:mode_used));
+    set_flags(64, result);
+    write_f64(rd, result);
+  }
+}
+
+// FCVT.LU.D - to an integer
+opcode <<0b1100001:7, 0b00011:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.lu.d';
+  fmt = "$gpr[rd],$freg[rs1]$round";
+  sem {
+    result = to_int_flags(64, read_f64(rs1), 0, rounding_mode(round:mode_used), 64, 0);
+    set_flags(64, result);
+    write_reg(rd, result);
+  }
+}
+
+// FCVT.D.LU - from an integer
+opcode <<0b1101001:7, 0b00011:5, rs1:5, round_dyn round, rd:5, 0b1010011:7>> {
+  name 'fcvt.d.lu';
+  fmt = "$freg[rd],$gpr[rs1]$round";
+  sem {
+    result = from_int(64, read_reg(rs1), 0, rounding_mode(round:mode_used));
+    set_flags(64, result);
+    write_f64(rd, result);
+  }
+}
+
+// FMV.X.D - the bits
+opcode <<0b1110001:7, 0b00000:5, rs1:5, 0b000:3, rd:5, 0b1010011:7>> {
+  name 'fmv.x.d';
+  fmt = "$gpr[rd],$freg[rs1]";
+  sem {
+    write_reg(rd, freg[rs1]);
+  }
+}
+
+// FMV.D.X
+opcode <<0b1111001:7, 0b00000:5, rs1:5, 0b000:3, rd:5, 0b1010011:7>> {
+  name 'fmv.d.x';
+  fmt = "$freg[rd],$gpr[rs1]";
+  sem {
+    freg[rd] = read_reg(rs1);
+  }
+}
+
+// ============================================================================
+// LOADING LARGE IMMEDIATES
+// ============================================================================
+// addiw, for the numbers just below 0x80000000
+pseudo li rd,imm {
+  where imm >= -0x80000000 && imm < 0x80000000;
+  expand {
+    lui rd, imm + 0x800 >> 12 & 0xFFFFF;
+    addiw rd, rd, sext(imm, 12);
+  }
+}
+
+// Any number, always with 8 instructions
+pseudo li rd,imm {
+  expand {
+    lui rd, (((imm - sext(imm, 8) >> 8) - sext(imm - sext(imm, 8) >> 8, 12) >> 12) - sext((imm - sext(imm, 8) >> 8) - sext(imm - sext(imm, 8) >> 8, 12) >> 12, 12) >> 12) + 0x800 >> 12 & 0xFFFFF;
+    addiw rd, rd, sext((((imm - sext(imm, 8) >> 8) - sext(imm - sext(imm, 8) >> 8, 12) >> 12) - sext((imm - sext(imm, 8) >> 8) - sext(imm - sext(imm, 8) >> 8, 12) >> 12, 12) >> 12), 12);
+    slli rd, rd, 12;
+    addi rd, rd, sext((imm - sext(imm, 8) >> 8) - sext(imm - sext(imm, 8) >> 8, 12) >> 12, 12);
+    slli rd, rd, 12;
+    addi rd, rd, sext(imm - sext(imm, 8) >> 8, 12);
+    slli rd, rd, 8;
+    addi rd, rd, sext(imm, 8);
+  }
+}
